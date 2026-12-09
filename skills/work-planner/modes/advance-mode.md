@@ -25,6 +25,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Apply [Read Board State](../artifacts/board.md#read-board-state "ƒ") for the current board items and Status field.
 - Apply [Fetch All Delivery Pull Requests](../artifacts/pull-request.md#fetch-all-delivery-pull-requests "ƒ") for the [repositories](../artifacts/board.md#repositories) and items Read Board State provided.
 - Apply [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links "ƒ") for those pull requests, which is where the issue each one delivers is read.
+- Fetch the published agent review records linked from each open hot-fix delivering pull request into one [Published Reviews](../artifacts/board-queue.md#published-reviews) file; absent or unreadable evidence holds that hot-fix out of In Review.
 - Apply [Read Board Configuration](../artifacts/board.md#read-board-configuration "ƒ") for the board fields.
 - Run [Find User](../artifacts/board.md#find-user "ƒ") for the assignee login.
 

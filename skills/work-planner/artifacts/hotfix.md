@@ -62,9 +62,13 @@ Apply [Read Tracker Issue](issue.md#read-tracker-issue "ƒ") for the current sta
 
 Apply [Read Board State](board.md#read-board-state "ƒ") for the board in [Board Evidence](#board-evidence) to obtain the issue’s item and Status. A hot-fix with no item has no Status.
 
-#### 3. Apply Required Status
+#### 3. Read Review Evidence
 
-- Apply the [status change](board-status.md#status-change) [Board Status](#board-status) gives that state and Status:
+For each open [delivering pull request](#delivering-pull-request), Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") and Run [Validate Agent Review](agent-review.md#validate-agent-review "ƒ") with its metadata and the published agent review records it links. Missing or unreadable evidence is a finding, which holds the hot-fix out of In Review.
+
+#### 4. Apply Required Status
+
+- Apply the [status change](board-status.md#status-change) [Board Status](#board-status) gives that state, Status and review evidence:
 
 ##### A Status
 
@@ -78,7 +82,7 @@ Apply [Read Board State](board.md#read-board-state "ƒ") for the board in [Board
 
 - Change nothing; the hot-fix already stands off the board.
 
-#### 4. Provide Settled Board
+#### 5. Provide Settled Board
 
 Provide [Board Result](#board-result) with the settled item, its removal, or the unchanged board.
 
@@ -198,7 +202,7 @@ The supplied source or hot-fix issue's repository, number and URL.
 
 ### Board Status
 
-- An open hot-fix stands In Review while a [delivering pull request](#delivering-pull-request) of it is open and it meets [Item Status](board-status.md#item-status)'s In Review condition, and In Progress while one is open and it does not. The pull request's draft state decides nothing.
+- An open hot-fix stands In Review while a [delivering pull request](#delivering-pull-request) of it is open, it meets [Item Status](board-status.md#item-status)'s In Review condition, and each open delivering pull request has current published [agent review evidence](agent-review.md#review-record). It stands In Progress while one is open and any of these fails. The pull request's draft state decides nothing.
 - With no delivering pull request open, an open hot-fix holding In Progress or In Review is In Progress, and any other is Ready, whatever any initiative's or epic's [priority](work-priority.md#priority-sets). It reaches the board as its [placement](placement.md#disposition-conditions) orders.
 - A closed hot-fix takes the status [Closure](board-status.md#closure) gives a closed issue.
 - No initiative or epic waits on a hot-fix, and a hot-fix waits on none.

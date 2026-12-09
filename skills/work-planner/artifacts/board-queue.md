@@ -14,6 +14,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
   --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-link-snapshot "○")' &#92;
+  --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")' &#92;
   --board [**&lt;board-identity&gt;**](#board-identity "○") &#92;
   --fields '[**&lt;board-fields-file&gt;**](#board-fields "○")' &#92;
   --out '[**&lt;output-directory&gt;**](#output-directory "○")' &#92;
@@ -96,6 +97,10 @@ The supplied complete initiative and hot-fix pull request records, one JSON obje
 ### Issue Link Snapshot
 
 The complete supplied pull-request issue-link snapshot at its local JSON path. eg `links.json`
+
+### Published Reviews
+
+The JSON list of published agent-review records linked from each open hot-fix delivering pull request, at its local file path. eg `reviews.json`
 
 ### Board Fields
 

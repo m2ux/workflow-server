@@ -10,6 +10,7 @@ other public name, and only the registry imports it.
 """
 import re
 
+from agent_review import check
 from kinds import OFF_BOARD, Key, Review, Tips
 from priority import label as _label
 
@@ -49,17 +50,18 @@ def faults(issue: dict) -> list[str]:
     return found
 
 
-def board_status(issue: dict, held: str | None, delivering: list[dict]) -> str | None:
-    """The status Board Status gives a hot-fix holding held, with its delivering pull requests: Done
-    when closed as completed, OFF_BOARD when closed otherwise; when open, In Review while a delivering
-    pull request is open and every acceptance criterion is ticked, In Progress while one is open with a
-    criterion unticked or the hot-fix holds In Progress or In Review, else Ready. A pull request's
+def board_status(issue: dict, held: str | None, delivering: list[dict], reviews: list[dict]) -> str | None:
+    """The status Board Status gives a hot-fix holding held, with its delivering pull requests and the
+    published agent review records: Done when closed as completed, OFF_BOARD when closed otherwise; when
+    open, In Review while a delivering pull request is open, every acceptance criterion is ticked and
+    each open delivering pull request has current agent review evidence, In Progress while one is open
+    and any of these fails or the hot-fix holds In Progress or In Review, else Ready. A pull request's
     draft state decides nothing: it leaves draft once the hot-fix stands In Review."""
     from board import criteria_met  # board's imports load the kind registry, which loads this module
     if issue['state'] == 'closed':
         return 'Done' if issue.get('state_reason') == 'completed' else OFF_BOARD
     pending = [p for p in delivering if (p.get('state') or 'open') == 'open' and not p.get('merged_at')]
-    if pending and criteria_met(issue):
+    if pending and criteria_met(issue) and not any(check(p, reviews) for p in pending):
         return 'In Review'
     return 'In Progress' if pending or held in ('In Progress', 'In Review') else 'Ready'
 

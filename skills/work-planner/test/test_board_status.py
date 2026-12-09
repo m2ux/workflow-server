@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import epic_body, hotfix, initiative_body, issue, item, links, pr, run, url
+from fixtures import epic_body, hotfix, initiative_body, issue, item, links, pr, reviewed, run, url
 from test_board_queue import delivering, staged, ticked
 from test_command_contracts import arguments
 from test_kind_operations import operations
@@ -189,7 +189,7 @@ class HotfixDecisions(Documented):
     """The queue, documented in Board Queue and held to Board Status's jurisdiction, gives a hot-fix the
     status its own Board Status gives it, and Closure gives a closed one."""
 
-    def queue(self, records, prs=()):
+    def queue(self, records, prs=(), reviews=()):
         rows = staged(*records)
         return self.execute('board-queue.md', 'Compute Board Queue', {
             'board-items-file': self.snapshot('items.json', rows),
@@ -197,6 +197,7 @@ class HotfixDecisions(Documented):
             'issue-link-snapshot-file': self.snapshot('links.json', [
                 {'repo': 'o/r', 'number': p['number'], 'closingIssuesReferences': p['closingIssuesReferences']}
                 for p in prs]),
+            'review-records-file': self.snapshot('reviews.json', list(reviews)),
             'board-identity': 'users/o/projectsV2/9',
             'board-fields-file': self.snapshot('fields.json', FIELDS),
             'output-directory': str(self.root / 'calls'),
@@ -211,9 +212,10 @@ class HotfixDecisions(Documented):
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → Done', done.stdout)
         self.assertIn('remove #5 [F05] Key Validation: Reject Bad Keys (closed, not completed)', done.stdout)
 
-    def test_ticked_criteria_stand_it_in_review_an_unticked_one_in_progress_and_a_hold_stays(self):
+    def test_ticked_and_reviewed_stand_it_in_review_an_unticked_one_in_progress_and_a_hold_stays(self):
+        reviewed_draft = delivering(951, 4, draft=True)
         done = self.queue([(ticked(hotfix(4)), 'In Progress'), (hotfix(5), 'Ready'), (hotfix(6), 'In Progress')],
-                          [delivering(951, 4, draft=True), delivering(952, 5)])
+                          [reviewed_draft, delivering(952, 5)], [reviewed(reviewed_draft)])
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → In Review', done.stdout)
         self.assertIn('[F05] Key Validation: Reject Bad Keys: Ready → In Progress', done.stdout)
@@ -224,6 +226,7 @@ class HotfixDecisions(Documented):
             'board-items-file': self.snapshot('items.json', staged((hotfix(4), 'Ready'))),
             'pull-request-records-file': self.snapshot('prs.json', json.dumps(delivering(951, 4)) + '\n'),
             'issue-link-snapshot-file': self.snapshot('links.json', '{'),
+            'review-records-file': self.snapshot('reviews.json', []),
             'board-identity': 'users/o/projectsV2/9',
             'board-fields-file': self.snapshot('fields.json', FIELDS),
             'output-directory': str(self.root / 'calls'),
