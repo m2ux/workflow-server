@@ -1,0 +1,64 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1744",
+    "head": "8fed3b95ac638d92f1e54a7f9ad797cb030be026",
+    "base": "d6993fd77abd2b8af2224a6fe6f2170151290f43",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-09-1743-f26-criteria-before-review/agent-review.json",
+    "reviewer": "Delivery session (head 6bd9440), Claude Code independent review sub-agent (head 8cf54d3, fix round to 6ef5e29), delivery session (fix round to 8fed3b9)",
+    "reviewed_at": "2026-12-09T15:00:00+00:00",
+    "scope": "Complete diff d6993fd77..8fed3b95a in skills/work-planner. Scripts: kinds.py Kind.board_status, hotfix.py board_status, board-queue.py, deliver.py ready_merges and its callers, sync.py --tick, agent_review.check and load_records, board.py criteria_met. Documents: hotfix.md (whole), board-status.md Item Status and Write Jurisdiction, pull-request.md State and Published Reviews, board-queue.md, delivery-plan.md merge lines, board-delivery.md Record Epic Review, epic-integration.md (whole), issue-delivery.md, task-merge.md, advance-mode.md, deliver-mode.md steps 7-10, sync-mode.md review fetch, hoist-mode.md Settle call. Greps of skills/ for every board_status, ready_merges and Compute Board Queue caller, the renumbered hotfix.md step anchors, and prose deriving hot-fix In Review from draft state or marking ready before In Review. Rejected as no defect: a pull request record lacking head or base SHAs (check returns a finding, so the hot-fix holds In Progress); a hot-fix with no criteria never reaching In Review (criteria_met needs one); the deferred import in hotfix.board_status (breaks an import cycle, as its comment says); Record Epic Review accepting a draft pull request; dangling anchors (none link the numbered steps).",
+    "criteria": "AC1: test_hotfix BoardStatus and ThroughTheRegistry give an open hot-fix with a criterion unticked In Progress whatever the draft state, and In Review only with every criterion ticked and current agent review evidence on each open delivering pull request; stale, blocked and absent records hold it In Progress. AC2: Review Hot-fix Before Merge verifies criteria, runs Sync Hot-fix Issue, saves the body and settles the board before Mark Review Ready; Epic Integration records In Review before Mark Review Ready. AC3: pull-request.md State states that an epic review or hot-fix delivering pull request is marked ready only while its issue stands In Review; board-status.md Item Status states the In Review condition once and defers the hot-fix case to hotfix.md Board Status; check_skill_files reports 0 findings.",
+    "validation": "At 8fed3b9: python3 -m pytest skills/work-planner/test ran 1218 passed, 1 skipped (optional live Development-link test), 11595 subtests passed; skills/scripts/check_skill_files.py skills/work-planner: 65 files, 0 findings; focused criterion tests 69 passed. The repository runs no CI checks on this pull request.",
+    "findings": [
+      {
+        "description": "The issue's Proposal requires current agent review evidence for a hot-fix in In Review; hotfix.board_status read the criteria alone, so a hot-fix ticked before review (as #1743 was) would stand In Review unreviewed. board_status now takes the published review records and requires current evidence on each open delivering pull request.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/8cf54d3a71ebdd5332b87e31ba1bc83af6ad8d72"
+      },
+      {
+        "description": "Sync Hot-fix Issue refused an already-ticked criterion id, so a repeated review after a fix round, and Issue Delivery after merge, failed. sync.py accepts an already-ticked id unchanged.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "Epic Integration gated Mark Review Ready on In Review while exempting an absent board item, so an epic off the board handed off a draft. It marks ready when the board or board item is confirmed absent.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "Restore Draft left the hot-fix In Review on the board after returning its pull request to draft. It now settles the board item after the draft readback.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "A hot-fix demoted from In Review kept a ready pull request that deliver.py still offered for merge. ready_merges offers a hot-fix pull request only while its hot-fix stands In Review.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "An Advance recompute omitting the review records silently demoted every In Review hot-fix. board-queue.py requires --agent-reviews and Advance names the retained snapshot on each recompute.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "Item Status restated the hot-fix In Review condition that hotfix.md Board Status owns. It defers to Board Status.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6ef5e299a5172d6308902666b455f9413f88b297"
+      },
+      {
+        "description": "delivery-plan.md's merge line omitted the In Review condition, and sync.py's --tick docstring omitted that an already-ticked id is accepted unchanged.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/8fed3b95ac638d92f1e54a7f9ad797cb030be026"
+      }
+    ]
+  }
+]
