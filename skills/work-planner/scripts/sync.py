@@ -64,7 +64,8 @@ Reported for each acceptance criterion of a task, epic or initiative:
 Epic criteria also tick automatically when their covering rows are delivered and every observing
 check in their linked pull requests has passed. Each covering row needs an observation, and only
 its Coverage can receive evidence. Existing criterion ticks are preserved.
---tick ticks the named criteria in the body written to --fix, and refuses one not ready to verify.
+--tick ticks the named criteria in the body written to --fix, accepts one already ticked unchanged, and
+refuses one not ready to verify.
 Tick a criterion only once it is confirmed to hold. A task is closable when every criterion is ticked
 and every row is delivered. An epic is closable when those hold and every epic base its pull requests
 target has merged into its long-lived branch. A pull request whose head is an epic base
