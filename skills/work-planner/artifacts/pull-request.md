@@ -561,7 +561,7 @@ gh pr ready [**&lt;pull-request-number&gt;**](#identity "○") --undo --repo [**
 
 ### State
 
-A pull request is open, draft, ready for review, merged or closed without merge. A draft is never merged. A merged result identifies the verified head, target and merge commit. An epic review is draft from the first task merge until every task is delivered, every epic criterion is verified and ticked, and current agent review evidence passes.
+A pull request is open, draft, ready for review, merged or closed without merge. A draft is never merged. A merged result identifies the verified head, target and merge commit. An epic review is draft from the first task merge until every task is delivered, every epic criterion is verified and ticked, and current agent review evidence passes. An epic review, or a hot-fix's [delivering pull request](hotfix.md#delivering-pull-request), is marked ready for review only while its issue stands In Review, which [Item Status](board-status.md#item-status) grants only with every criterion ticked; the issue is recorded In Review first and the pull request leaves draft after.
 
 ### Scope
 
