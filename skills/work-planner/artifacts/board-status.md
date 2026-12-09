@@ -124,7 +124,7 @@ An issue closed as completed is Done. Every board item whose issue is closed any
 
 ### Item Status
 
-An open initiative whose criteria are all ticked is In Review. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress.
+An open issue stands In Review only with every acceptance criterion it carries ticked; an unticked criterion keeps it out of In Review whatever its pull requests' state. An open initiative whose criteria are all ticked is In Review. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress. An open hot-fix whose criteria are all ticked is In Review as its [Board Status](hotfix.md#board-status) places it.
 
 An open epic with a criterion unticked is In Progress while it is [active](board-queue.md#epic-activity). An inactive one keeps Ready or Backlog; In Progress and In Review become Backlog, and one not yet on the board is added at Backlog.
 

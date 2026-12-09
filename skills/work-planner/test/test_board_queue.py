@@ -59,6 +59,12 @@ def delivering(number: int, fixed: int, draft: bool = False) -> dict:
     return record
 
 
+def ticked(issue: dict) -> dict:
+    """The issue with every acceptance criterion ticked."""
+    issue['body'] = issue['body'].replace('- [ ] **AC', '- [x] **AC')
+    return issue
+
+
 def queue_arguments(root: Path, items: list[dict], prs: list[dict] | None = None,
                     unplanned: tuple[str, ...] = (), fields: list[dict] = FIELDS) -> list[str]:
     """The queue's input files, written under root, and the arguments naming them."""
@@ -833,15 +839,15 @@ class HotFixes(unittest.TestCase):
         self.assertNotIn('[F04]', out)
         self.assertIn('[F05] Key Validation: Reject Bad Keys: In Review → In Progress', out)
 
-    def test_a_ready_delivering_pull_request_stands_it_in_review_and_a_draft_in_progress(self):
-        ready = delivering(951, 4)
-        draft = delivering(952, 5, draft=True)
-        out = queue(staged((hotfix(4), 'In Progress'), (hotfix(5), 'Ready')), [ready, draft])
+    def test_ticked_criteria_stand_it_in_review_and_an_unticked_one_in_progress(self):
+        draft = delivering(951, 4, draft=True)
+        ready = delivering(952, 5)
+        out = queue(staged((ticked(hotfix(4)), 'In Progress'), (hotfix(5), 'In Review')), [draft, ready])
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → In Review', out)
-        self.assertIn('[F05] Key Validation: Reject Bad Keys: Ready → In Progress', out)
+        self.assertIn('[F05] Key Validation: Reject Bad Keys: In Review → In Progress', out)
 
-    def test_a_hot_fix_in_review_with_a_ready_delivering_pull_request_keeps_it(self):
-        out = queue(staged((hotfix(4), 'In Review')), [delivering(951, 4)])
+    def test_a_ticked_hot_fix_in_review_with_a_delivering_pull_request_keeps_it(self):
+        out = queue(staged((ticked(hotfix(4)), 'In Review')), [delivering(951, 4)])
         self.assertNotIn('[F04]', out)
         self.assertIn('current: 1, to do: 0', out)
 

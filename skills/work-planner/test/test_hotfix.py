@@ -100,14 +100,19 @@ class BoardStatus(unittest.TestCase):
                 with self.subTest(held=held, merged=bool(delivering)):
                     self.assertEqual(board_status(hotfix(), held, delivering), wanted)
 
-    def test_a_ready_delivering_pull_request_stands_it_in_review_and_a_draft_in_progress(self):
+    def test_every_criterion_ticked_stands_it_in_review_whatever_the_draft_state(self):
         ready = pr(951, '[F04] Reject Bad Keys', base='main')
         draft = pr(952, '[F04] Reject Bad Keys', base='main', draft=True)
+        unticked, ticked = hotfix(), hotfix()
+        ticked['body'] = ticked['body'].replace('- [ ] ', '- [x] ')
+        partly = hotfix()
+        partly['body'] = partly['body'].replace('- [ ] ', '- [x] ', 1)
         for held in (None, 'Ready', 'In Progress', 'In Review'):
-            with self.subTest(held=held):
-                self.assertEqual(board_status(hotfix(), held, [ready]), 'In Review')
-                self.assertEqual(board_status(hotfix(), held, [draft]), 'In Progress')
-                self.assertEqual(board_status(hotfix(), held, [draft, ready]), 'In Review')
+            for delivering in ([ready], [draft], [draft, ready]):
+                with self.subTest(held=held, draft=[p.get('draft', False) for p in delivering]):
+                    self.assertEqual(board_status(ticked, held, delivering), 'In Review')
+                    self.assertEqual(board_status(partly, held, delivering), 'In Progress')
+                    self.assertEqual(board_status(unticked, held, delivering), 'In Progress')
 
     def test_a_closed_hot_fix_is_done_or_off_the_board(self):
         ready = [pr(951, '[F04] Reject Bad Keys', base='main')]
@@ -189,7 +194,10 @@ class ThroughTheRegistry(unittest.TestCase):
                          ['no Target: lines in the Overview; it names one target branch'])
 
     def test_board_status(self):
-        self.assertEqual(self.kind.board_status(hotfix(), None, [pr(951, '[F04] Fix', base='main')]), 'In Review')
+        ticked = hotfix()
+        ticked['body'] = ticked['body'].replace('- [ ] ', '- [x] ')
+        self.assertEqual(self.kind.board_status(ticked, None, [pr(951, '[F04] Fix', base='main')]), 'In Review')
+        self.assertEqual(self.kind.board_status(hotfix(), None, [pr(951, '[F04] Fix', base='main')]), 'In Progress')
         self.assertEqual(self.kind.board_status(hotfix('closed', 'not_planned'), 'Ready', []), OFF_BOARD)
 
     def test_linking_and_delivering_pull_requests(self):

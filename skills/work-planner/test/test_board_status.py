@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 
 from fixtures import epic_body, hotfix, initiative_body, issue, item, links, pr, run, url
-from test_board_queue import delivering, staged
+from test_board_queue import delivering, staged, ticked
 from test_command_contracts import arguments
 from test_kind_operations import operations
 
@@ -211,9 +211,9 @@ class HotfixDecisions(Documented):
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → Done', done.stdout)
         self.assertIn('remove #5 [F05] Key Validation: Reject Bad Keys (closed, not completed)', done.stdout)
 
-    def test_a_ready_delivery_stands_it_in_review_a_draft_in_progress_and_a_hold_stays(self):
-        done = self.queue([(hotfix(4), 'In Progress'), (hotfix(5), 'Ready'), (hotfix(6), 'In Progress')],
-                          [delivering(951, 4), delivering(952, 5, draft=True)])
+    def test_ticked_criteria_stand_it_in_review_an_unticked_one_in_progress_and_a_hold_stays(self):
+        done = self.queue([(ticked(hotfix(4)), 'In Progress'), (hotfix(5), 'Ready'), (hotfix(6), 'In Progress')],
+                          [delivering(951, 4, draft=True), delivering(952, 5)])
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → In Review', done.stdout)
         self.assertIn('[F05] Key Validation: Reject Bad Keys: Ready → In Progress', done.stdout)
