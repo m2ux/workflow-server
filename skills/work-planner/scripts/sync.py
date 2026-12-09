@@ -64,7 +64,8 @@ Reported for each acceptance criterion of a task, epic or initiative:
 Epic criteria also tick automatically when their covering rows are delivered and every observing
 check in their linked pull requests has passed. Each covering row needs an observation, and only
 its Coverage can receive evidence. Existing criterion ticks are preserved.
---tick ticks the named criteria in the body written to --fix, and refuses one not ready to verify.
+--tick ticks the named criteria in the body written to --fix, accepts one already ticked unchanged, and
+refuses one not ready to verify.
 Tick a criterion only once it is confirmed to hold. A task is closable when every criterion is ticked
 and every row is delivered. An epic is closable when those hold and every epic base its pull requests
 target has merged into its long-lived branch. A pull request whose head is an epic base
@@ -1056,7 +1057,8 @@ def main() -> int:
             report['ticked early'].append(f"{tag}{n} ({', '.join(pending)} {why})")
 
     to_tick = {int(t.strip()[len(tag):]) for t in args.tick.split(',') if t.strip()}
-    refused = sorted(to_tick - ready)
+    # A criterion already ticked stays ticked: naming it again changes nothing.
+    refused = sorted(to_tick - ready - {n for n, is_ticked in ticked.items() if is_ticked})
     if refused:
         sys.exit(f'{ready_key.replace("ready to", "not ready to")}, so not ticked: '
                  + ', '.join(f'{tag}{n}' for n in refused))

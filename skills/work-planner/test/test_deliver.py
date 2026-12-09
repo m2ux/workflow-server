@@ -986,7 +986,7 @@ class HotFixUnits(unittest.TestCase):
             pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='feature/x'),
                      pr(952, '[F05] Reject Bad Keys', body=PLAN, base='workspace')]
             out = survey(staged((hotfix(4, target='feature/x'), 'In Progress'),
-                                (hotfix(5, target='workspace'), 'In Progress')),
+                                (hotfix(5, target='workspace'), 'In Review')),
                          pulls, *names, held=(links(951, 4), links(952, 5)), code=1)
         self.assertNotIn('merge #951', out)
         self.assertIn('  undeclared F04 #4: its target feature/x is no long-lived branch config/branches declares', out)
@@ -1028,11 +1028,18 @@ class HotFixUnits(unittest.TestCase):
                  pr(953, '[F09] Reject Bad Keys', body=PLAN, base='workspace'),
                  pr(954, '[F04] Reject Bad Keys', base='workspace'),
                  pr(955, '[F04] Reject Bad Keys', body=PLAN, base='workspace')]
-        out = survey(staged((hotfix(4, target='workspace'), 'In Progress')), pulls,
+        out = survey(staged((hotfix(4, target='workspace'), 'In Review')), pulls,
                      held=tuple(links(n, 4) for n in (951, 952, 953, 954)))
         self.assertIn('  merge #951 F04: base workspace', out)
         for number in (952, 953, 954, 955):
             self.assertNotIn(f'merge #{number}', out)
+
+    def test_a_ready_hot_fix_pull_request_is_no_merge_candidate_until_its_hot_fix_stands_in_review(self):
+        pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='workspace')]
+        for held in ('In Progress', 'Ready'):
+            with self.subTest(held=held):
+                out = survey(staged((hotfix(4, target='workspace'), held)), pulls, held=(links(951, 4),))
+                self.assertNotIn('merge #951', out)
 
     def test_a_draft_hot_fix_pull_request_is_never_a_merge_candidate(self):
         pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='workspace', draft=True)]
@@ -1259,7 +1266,8 @@ class KindRegistry(unittest.TestCase):
         pulls = [pr(951, '[S01] Stub Work', body=PLAN, base='workspace')]
         with mock.patch.dict(kinds.KINDS, {'stub': 'stubkind'}), mock.patch.dict(sys.modules, {'stubkind': stub}):
             lines, available, *_ = deliver.kind_units({('o/r', 4): found}, {}, [], 'o/r', TODAY, (), '')
-            merges = deliver.ready_merges({('o/r', 4): found}, pulls, ('workspace',), 'o/r')
+            merges = deliver.ready_merges({('o/r', 4): found}, {('o/r', 4): 'In Review'}, pulls,
+                                          ('workspace',), 'o/r')
         self.assertEqual(available, 1)
         self.assertEqual([line.split(', record')[0] for line in lines],
                          ['  unit S01 #4: unlaned, coverage AC1'])

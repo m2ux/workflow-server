@@ -1962,8 +1962,8 @@ class IssueWithoutRepository(unittest.TestCase):
 class HotFixDelivery(unittest.TestCase):
     """A hot-fix is recorded as a task issue whose delivery is the pull request linking it."""
 
-    def run_hotfix(self, pulls: list[dict], held: list[dict], *args: str):
-        record = hotfix(4, target='workspace')
+    def run_hotfix(self, pulls: list[dict], held: list[dict], *args: str, record: dict | None = None):
+        record = record or hotfix(4, target='workspace')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
@@ -1981,6 +1981,15 @@ class HotFixDelivery(unittest.TestCase):
         self.assertIn('linked: F04 delivered by #950', done.stdout)
         self.assertIn('closable: yes', done.stdout)
         self.assertIn('- [x] **AC1.** Holds.', fixed)
+
+    def test_a_criterion_already_ticked_is_named_again_without_refusal(self):
+        record = hotfix(4, target='workspace')
+        record['body'] = record['body'].replace('- [ ] **AC1.**', '- [x] **AC1.**')
+        done, fixed = self.run_hotfix([pr(950, '[F04] Reject Bad Keys', base='workspace', draft=True)],
+                                      [links(950, 4)], '--pr', '950', '--tick', 'AC1,AC2', record=record)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('- [x] **AC1.** Holds.', fixed)
+        self.assertIn('- [x] **AC2.** Also holds.', fixed)
 
     def test_a_pull_request_not_linking_it_is_refused(self):
         done, _ = self.run_hotfix([pr(950, '[F04] Reject Bad Keys', base='workspace')], [links(950, 7)], '--pr', '950')

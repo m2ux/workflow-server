@@ -12,7 +12,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest import mock
 
-from fixtures import SCRIPTS, epic_body, hotfix, initiative_body, issue, item, pr, run, url
+from fixtures import SCRIPTS, epic_body, hotfix, initiative_body, issue, item, pr, reviewed, run, url
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
@@ -59,11 +59,19 @@ def delivering(number: int, fixed: int, draft: bool = False) -> dict:
     return record
 
 
+def ticked(issue: dict) -> dict:
+    """The issue with every acceptance criterion ticked."""
+    issue['body'] = issue['body'].replace('- [ ] **AC', '- [x] **AC')
+    return issue
+
+
 def queue_arguments(root: Path, items: list[dict], prs: list[dict] | None = None,
-                    unplanned: tuple[str, ...] = (), fields: list[dict] = FIELDS) -> list[str]:
+                    unplanned: tuple[str, ...] = (), fields: list[dict] = FIELDS,
+                    reviews: list[dict] | None = None) -> list[str]:
     """The queue's input files, written under root, and the arguments naming them."""
     items_path, prs_path, fields_path = root / 'items.json', root / 'prs.json', root / 'fields.json'
-    links_path = root / 'links.json'
+    links_path, reviews_path = root / 'links.json', root / 'reviews.json'
+    reviews_path.write_text(json.dumps(reviews or []))
     items_path.write_text(json.dumps(items))
     prs_path.write_text(''.join(json.dumps(row) + '\n' for row in prs or []))
     links_path.write_text(json.dumps([{'repo': 'o/r', 'number': row['number'],
@@ -72,15 +80,16 @@ def queue_arguments(root: Path, items: list[dict], prs: list[dict] | None = None
     fields_path.write_text(json.dumps(fields))
     extra = [arg for spec in unplanned for arg in ('--unplanned', spec)]
     return ['--items', str(items_path), '--prs', str(prs_path), '--links', str(links_path),
+            '--agent-reviews', str(reviews_path),
             '--board', 'users/o/projectsV2/9', '--fields', str(fields_path),
             '--out', str(root / 'out'), '--assignee', 'me', *extra]
 
 
 def queue_run(items: list[dict], prs: list[dict] | None = None, unplanned: tuple[str, ...] = (),
-              fields: list[dict] = FIELDS):
+              fields: list[dict] = FIELDS, reviews: list[dict] | None = None):
     """The complete queue run, for a test reading its exit status as well as its output."""
     with tempfile.TemporaryDirectory() as tmp:
-        return run('board-queue.py', *queue_arguments(Path(tmp), items, prs, unplanned, fields))
+        return run('board-queue.py', *queue_arguments(Path(tmp), items, prs, unplanned, fields, reviews))
 
 
 def board_queue() -> types.ModuleType:
@@ -101,8 +110,8 @@ def queue_here(items: list[dict]) -> str:
 
 
 def queue(items: list[dict], prs: list[dict] | None = None, unplanned: tuple[str, ...] = (),
-          fields: list[dict] = FIELDS) -> str:
-    done = queue_run(items, prs, unplanned, fields)
+          fields: list[dict] = FIELDS, reviews: list[dict] | None = None) -> str:
+    done = queue_run(items, prs, unplanned, fields, reviews)
     if done.returncode != 0:
         raise AssertionError(done.stderr or done.stdout)
     return done.stdout
@@ -833,15 +842,26 @@ class HotFixes(unittest.TestCase):
         self.assertNotIn('[F04]', out)
         self.assertIn('[F05] Key Validation: Reject Bad Keys: In Review → In Progress', out)
 
-    def test_a_ready_delivering_pull_request_stands_it_in_review_and_a_draft_in_progress(self):
-        ready = delivering(951, 4)
-        draft = delivering(952, 5, draft=True)
-        out = queue(staged((hotfix(4), 'In Progress'), (hotfix(5), 'Ready')), [ready, draft])
+    def test_ticked_and_reviewed_stand_it_in_review_and_an_unticked_one_in_progress(self):
+        draft = delivering(951, 4, draft=True)
+        ready = delivering(952, 5)
+        out = queue(staged((ticked(hotfix(4)), 'In Progress'), (hotfix(5), 'In Review')), [draft, ready],
+                    reviews=[reviewed(draft), reviewed(ready)])
         self.assertIn('[F04] Key Validation: Reject Bad Keys: In Progress → In Review', out)
-        self.assertIn('[F05] Key Validation: Reject Bad Keys: Ready → In Progress', out)
+        self.assertIn('[F05] Key Validation: Reject Bad Keys: In Review → In Progress', out)
 
-    def test_a_hot_fix_in_review_with_a_ready_delivering_pull_request_keeps_it(self):
-        out = queue(staged((hotfix(4), 'In Review')), [delivering(951, 4)])
+    def test_a_ticked_hot_fix_without_current_review_evidence_leaves_in_review(self):
+        stale, unreviewed = delivering(951, 4), delivering(952, 5)
+        record = reviewed(stale)
+        stale['head']['sha'] = 'c' * 40
+        out = queue(staged((ticked(hotfix(4)), 'In Review'), (ticked(hotfix(5)), 'In Review')),
+                    [stale, unreviewed], reviews=[record])
+        self.assertIn('[F04] Key Validation: Reject Bad Keys: In Review → In Progress', out)
+        self.assertIn('[F05] Key Validation: Reject Bad Keys: In Review → In Progress', out)
+
+    def test_a_ticked_hot_fix_in_review_with_a_reviewed_delivering_pull_request_keeps_it(self):
+        pull = delivering(951, 4)
+        out = queue(staged((ticked(hotfix(4)), 'In Review')), [pull], reviews=[reviewed(pull)])
         self.assertNotIn('[F04]', out)
         self.assertIn('current: 1, to do: 0', out)
 
@@ -876,7 +896,7 @@ class KindRegistry(unittest.TestCase):
         stand_in = types.ModuleType('stand_in')
         stand_in.tag = lambda item: 'Z01' if (item.get('title') or '').startswith('[Z01]') else None
         stand_in.delivering_pulls = lambda prs, key, found: []
-        stand_in.board_status = lambda found, held, delivering: (
+        stand_in.board_status = lambda found, held, delivering, reviews: (
             'Ready' if found['state'] == 'open' else kinds.OFF_BOARD)
         dropped = issue(7, '[Z01] Gone: Work', 'closed')
         items = staged((issue(6, '[Z01] Stand In: Work'), 'Backlog'), (dropped, 'Ready'))

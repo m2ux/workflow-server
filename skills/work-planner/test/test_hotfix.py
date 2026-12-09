@@ -6,7 +6,7 @@ import inspect
 import sys
 import unittest
 
-from fixtures import SCRIPTS, hotfix_body, issue, pr
+from fixtures import SCRIPTS, hotfix_body, issue, pr, reviewed
 from fixtures import hotfix as hotfix_issue
 
 sys.path.insert(0, str(SCRIPTS))
@@ -98,23 +98,42 @@ class BoardStatus(unittest.TestCase):
                              ('In Progress', 'In Progress'), ('In Review', 'In Progress')):
             for delivering in ([], merged):
                 with self.subTest(held=held, merged=bool(delivering)):
-                    self.assertEqual(board_status(hotfix(), held, delivering), wanted)
+                    self.assertEqual(board_status(hotfix(), held, delivering, []), wanted)
 
-    def test_a_ready_delivering_pull_request_stands_it_in_review_and_a_draft_in_progress(self):
+    def test_every_criterion_ticked_and_reviewed_stands_it_in_review_whatever_the_draft_state(self):
         ready = pr(951, '[F04] Reject Bad Keys', base='main')
         draft = pr(952, '[F04] Reject Bad Keys', base='main', draft=True)
+        reviews = [reviewed(ready), reviewed(draft)]
+        unticked, ticked = hotfix(), hotfix()
+        ticked['body'] = ticked['body'].replace('- [ ] ', '- [x] ')
+        partly = hotfix()
+        partly['body'] = partly['body'].replace('- [ ] ', '- [x] ', 1)
         for held in (None, 'Ready', 'In Progress', 'In Review'):
-            with self.subTest(held=held):
-                self.assertEqual(board_status(hotfix(), held, [ready]), 'In Review')
-                self.assertEqual(board_status(hotfix(), held, [draft]), 'In Progress')
-                self.assertEqual(board_status(hotfix(), held, [draft, ready]), 'In Review')
+            for delivering in ([ready], [draft], [draft, ready]):
+                with self.subTest(held=held, draft=[p.get('draft', False) for p in delivering]):
+                    self.assertEqual(board_status(ticked, held, delivering, reviews), 'In Review')
+                    self.assertEqual(board_status(partly, held, delivering, reviews), 'In Progress')
+                    self.assertEqual(board_status(unticked, held, delivering, reviews), 'In Progress')
+
+    def test_a_ticked_hot_fix_lacking_current_review_evidence_on_any_open_delivery_is_in_progress(self):
+        ticked = hotfix()
+        ticked['body'] = ticked['body'].replace('- [ ] ', '- [x] ')
+        current, other = pr(951, '[F04] Reject Bad Keys', base='main'), pr(952, '[F04] Reject Bad Keys', base='main')
+        record = reviewed(current)
+        stale = {**record, 'head': 'c' * 40}
+        blocked = {**record, 'findings': [{'description': 'Breaks.', 'severity': 'blocking', 'disposition': 'open'}]}
+        reviewed(other)
+        for reviews, delivering in (([], [current]), ([stale], [current]), ([blocked], [current]),
+                                    ([record], [current, other])):
+            with self.subTest(reviews=reviews, delivering=[p['number'] for p in delivering]):
+                self.assertEqual(board_status(ticked, 'In Review', delivering, reviews), 'In Progress')
 
     def test_a_closed_hot_fix_is_done_or_off_the_board(self):
         ready = [pr(951, '[F04] Reject Bad Keys', base='main')]
-        self.assertEqual(board_status(hotfix('closed', 'completed'), 'In Progress', []), 'Done')
-        self.assertEqual(board_status(hotfix('closed', 'completed'), 'In Review', ready), 'Done')
-        self.assertEqual(board_status(hotfix('closed', 'not_planned'), 'Ready', ready), OFF_BOARD)
-        self.assertEqual(board_status(hotfix('closed', 'completed', aim=None), 'Ready', []), 'Done')
+        self.assertEqual(board_status(hotfix('closed', 'completed'), 'In Progress', [], []), 'Done')
+        self.assertEqual(board_status(hotfix('closed', 'completed'), 'In Review', ready, []), 'Done')
+        self.assertEqual(board_status(hotfix('closed', 'not_planned'), 'Ready', ready, []), OFF_BOARD)
+        self.assertEqual(board_status(hotfix('closed', 'completed', aim=None), 'Ready', [], []), 'Done')
 
 
 class DeliveringPulls(unittest.TestCase):
@@ -189,8 +208,14 @@ class ThroughTheRegistry(unittest.TestCase):
                          ['no Target: lines in the Overview; it names one target branch'])
 
     def test_board_status(self):
-        self.assertEqual(self.kind.board_status(hotfix(), None, [pr(951, '[F04] Fix', base='main')]), 'In Review')
-        self.assertEqual(self.kind.board_status(hotfix('closed', 'not_planned'), 'Ready', []), OFF_BOARD)
+        ticked = hotfix()
+        ticked['body'] = ticked['body'].replace('- [ ] ', '- [x] ')
+        pull = pr(951, '[F04] Fix', base='main')
+        reviews = [reviewed(pull)]
+        self.assertEqual(self.kind.board_status(ticked, None, [pull], reviews), 'In Review')
+        self.assertEqual(self.kind.board_status(ticked, None, [pull], []), 'In Progress')
+        self.assertEqual(self.kind.board_status(hotfix(), None, [pull], reviews), 'In Progress')
+        self.assertEqual(self.kind.board_status(hotfix('closed', 'not_planned'), 'Ready', [], []), OFF_BOARD)
 
     def test_linking_and_delivering_pull_requests(self):
         pulls = [linked(pr(951, '[F04] Fix', base='main'), 4), linked(pr(952, '[F04] Fix', base='workspace'), 4)]

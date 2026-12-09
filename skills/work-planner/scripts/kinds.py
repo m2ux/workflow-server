@@ -49,10 +49,11 @@ class Kind(Protocol):
     def target(self, issue: dict) -> str:
         """The long-lived branch the issue's work lands on, or '' when its body names none."""
 
-    def board_status(self, issue: dict, held: str | None, delivering: list[dict]) -> str | None:
-        """The theme board Status the issue holds, given the Status it holds now (None off the board) and
-        its delivering pull requests: a Status name, OFF_BOARD when it leaves the board, or None when the
-        kind sets none."""
+    def board_status(self, issue: dict, held: str | None, delivering: list[dict],
+                     reviews: list[dict]) -> str | None:
+        """The theme board Status the issue holds, given the Status it holds now (None off the board), its
+        delivering pull requests and the published agent review records: a Status name, OFF_BOARD when it
+        leaves the board, or None when the kind sets none."""
 
     def linking_pulls(self, prs: list[dict], key: Key) -> list[dict]:
         """The pull requests whose Development field links the issue at key, by number."""

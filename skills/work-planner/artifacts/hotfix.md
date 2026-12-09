@@ -24,7 +24,9 @@ One hot-fix's draft [delivering pull request](#delivering-pull-request) taken th
 - Run [Validate Agent Review](agent-review.md#validate-agent-review "ƒ") with that metadata and [Published Reviews](pull-request.md#published-reviews).
 - On a finding, continue directly to Restore Draft below.
 
-- For a draft with passing evidence, Run [Mark Review Ready](pull-request.md#mark-review-ready "ƒ") with the node id its metadata names.
+- With passing evidence, Apply [Verify Selected Criteria](acceptance-criteria.md#verify-selected-criteria "ƒ") for every criterion the hot-fix carries against the pull request's head, Run [Sync Hot-fix Issue](#sync-hot-fix-issue "ƒ") with the pull request and the verified criterion ids, Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") with the provided body, and Apply [Settle Hot-fix Board Status](#settle-hot-fix-board-status "ƒ").
+- On a criterion left unverified, or a settled Status other than In Review, retain it as a finding and continue directly to Restore Draft below.
+- For a draft whose hot-fix stands In Review, Run [Mark Review Ready](pull-request.md#mark-review-ready "ƒ") with the node id its metadata names.
 - On a failed ready write, retain its failure and continue directly to Restore Draft below.
 
 - Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") again with the same identity.
@@ -41,7 +43,7 @@ One hot-fix's draft [delivering pull request](#delivering-pull-request) taken th
 - For an open, ready pull request, Run [Mark Review Draft](pull-request.md#mark-review-draft "ƒ") with its identity.
 - After a selected restoration write, including a failed write, Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") with the same identity.
 - If the restoration write failed, metadata is unreadable, or the readback is closed or ready, provide the unresolved restoration discrepancy as [Failure](pull-request.md#failure) and stop before repair. Report draft state only when the readback confirms it.
-- With a successful selected write and confirmed open draft, or a confirmed open draft requiring no write, continue to Repair Findings below.
+- With a successful selected write and confirmed open draft, or a confirmed open draft requiring no write, Apply [Settle Hot-fix Board Status](#settle-hot-fix-board-status "ƒ") and continue to Repair Findings below.
 
 #### 4. Repair Findings
 
@@ -60,9 +62,13 @@ Apply [Read Tracker Issue](issue.md#read-tracker-issue "ƒ") for the current sta
 
 Apply [Read Board State](board.md#read-board-state "ƒ") for the board in [Board Evidence](#board-evidence) to obtain the issue’s item and Status. A hot-fix with no item has no Status.
 
-#### 3. Apply Required Status
+#### 3. Read Review Evidence
 
-- Apply the [status change](board-status.md#status-change) [Board Status](#board-status) gives that state and Status:
+For each open [delivering pull request](#delivering-pull-request), Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") and Run [Validate Agent Review](agent-review.md#validate-agent-review "ƒ") with its metadata and the published agent review records it links. Missing or unreadable evidence is a finding, which holds the hot-fix out of In Review.
+
+#### 4. Apply Required Status
+
+- Apply the [status change](board-status.md#status-change) [Board Status](#board-status) gives that state, Status and review evidence:
 
 ##### A Status
 
@@ -76,7 +82,7 @@ Apply [Read Board State](board.md#read-board-state "ƒ") for the board in [Board
 
 - Change nothing; the hot-fix already stands off the board.
 
-#### 4. Provide Settled Board
+#### 5. Provide Settled Board
 
 Provide [Board Result](#board-result) with the settled item, its removal, or the unchanged board.
 
@@ -127,7 +133,7 @@ A repository-qualified reference to the hot-fix's delivering pull request.
 
 - A pull request delivers a hot-fix when its title opens with the hot-fix's prefix, `[F00] Purpose`, it lives in the hot-fix's repository, its base is the hot-fix's [target](hotfix-body.md#target), and its Development field links the hot-fix.
 - It is opened from the hot-fix's [branch](#branch), as a draft.
-- It is marked ready for review only once its review cycle is complete: its current [agent review](agent-review.md#review-record) meets the [Review Rule](#review-rule).
+- It is marked ready for review only once its review cycle is complete, its current [agent review](agent-review.md#review-record) meeting the [Review Rule](#review-rule), and the hot-fix stands In Review, as [State](pull-request.md#state) requires.
 - A reopened hot-fix still counts a delivering pull request merged before it reopened, since the issue records no reopen time.
 - A pull request into a branch the body named as its target before an edit stops counting, since the body names the current target.
 
@@ -196,7 +202,7 @@ The supplied source or hot-fix issue's repository, number and URL.
 
 ### Board Status
 
-- An open hot-fix stands In Review while a [delivering pull request](#delivering-pull-request) of it is open and ready for review, and In Progress while one is an open draft.
-- Otherwise an open hot-fix is Ready, whatever any initiative's or epic's [priority](work-priority.md#priority-sets), and In Progress once it holds In Progress or In Review. It reaches the board as its [placement](placement.md#disposition-conditions) orders.
+- An open hot-fix stands In Review while a [delivering pull request](#delivering-pull-request) of it is open, it meets [Item Status](board-status.md#item-status)'s In Review condition, and each open delivering pull request has current published [agent review evidence](agent-review.md#review-record). It stands In Progress while one is open and any of these fails. The pull request's draft state decides nothing.
+- With no delivering pull request open, an open hot-fix holding In Progress or In Review is In Progress, and any other is Ready, whatever any initiative's or epic's [priority](work-priority.md#priority-sets). It reaches the board as its [placement](placement.md#disposition-conditions) orders.
 - A closed hot-fix takes the status [Closure](board-status.md#closure) gives a closed issue.
 - No initiative or epic waits on a hot-fix, and a hot-fix waits on none.
