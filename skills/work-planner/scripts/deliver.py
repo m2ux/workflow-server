@@ -286,10 +286,11 @@ def kind_units(issues: dict, status: dict, prs: list[dict], home: str, when: str
     return lines, available, undeclared, held, unrecorded
 
 
-def ready_merges(issues: dict, pulls: list[dict], names: tuple[str, ...], repository: str) -> list[str]:
+def ready_merges(issues: dict, status: dict, pulls: list[dict], names: tuple[str, ...],
+                 repository: str) -> list[str]:
     """Open pull requests, never a draft, whose test plan has passed: a task's into its epic base, and
     one titled with a registered kind's tag into the target of an open issue of that kind it delivers,
-    when target_fault finds nothing against that target."""
+    standing In Review, when target_fault finds nothing against that target."""
     epics, kinded = {}, {}
     for key, issue in issues.items():
         parsed = tags(issue.get('title') or '')
@@ -305,6 +306,7 @@ def ready_merges(issues: dict, pulls: list[dict], names: tuple[str, ...], reposi
         if kind := kind_of(pull):
             operations = interface(kind)
             if (any(operations.delivering_pulls([pull], key, issue)
+                    and status.get(key) == 'In Review'
                     and not target_fault(key, operations.target(issue), names, repository)[0]
                     for key, issue in kinded.get(kind, {}).items()) and testplan.passed(pull.get('body') or '')):
                 found.append((pull['number'], f"  merge #{pull['number']} {operations.tag(pull)}: base {base}"))
@@ -465,7 +467,7 @@ def survey(args: argparse.Namespace) -> int:
     undeclared += unnamed
     for line in dict.fromkeys(board.outputs.lines):
         print(f'  output {line}')
-    merging = ready_merges(issues, prs, lived, repository)
+    merging = ready_merges(issues, status, prs, lived, repository)
     for line in merging:
         print(line)
     for note in dict.fromkeys(board.unresolved):

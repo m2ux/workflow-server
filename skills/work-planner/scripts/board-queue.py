@@ -397,9 +397,9 @@ def main() -> int:
     parser.add_argument('--others', nargs='*', default=[])
     parser.add_argument('--unplanned', action='append', default=[])
     args = parser.parse_args()
-    for name in ('items', 'prs', 'links', 'board', 'fields', 'out', 'assignee'):
+    for name in ('items', 'prs', 'links', 'agent_reviews', 'board', 'fields', 'out', 'assignee'):
         if not getattr(args, name):
-            sys.exit(f'--{name} is required')
+            sys.exit(f"--{name.replace('_', '-')} is required")
 
     issues = {}
     for path in args.others:

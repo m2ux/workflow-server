@@ -43,7 +43,7 @@ One hot-fix's draft [delivering pull request](#delivering-pull-request) taken th
 - For an open, ready pull request, Run [Mark Review Draft](pull-request.md#mark-review-draft "ƒ") with its identity.
 - After a selected restoration write, including a failed write, Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") with the same identity.
 - If the restoration write failed, metadata is unreadable, or the readback is closed or ready, provide the unresolved restoration discrepancy as [Failure](pull-request.md#failure) and stop before repair. Report draft state only when the readback confirms it.
-- With a successful selected write and confirmed open draft, or a confirmed open draft requiring no write, continue to Repair Findings below.
+- With a successful selected write and confirmed open draft, or a confirmed open draft requiring no write, Apply [Settle Hot-fix Board Status](#settle-hot-fix-board-status "ƒ") and continue to Repair Findings below.
 
 #### 4. Repair Findings
 

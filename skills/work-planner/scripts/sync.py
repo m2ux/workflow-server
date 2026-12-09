@@ -1056,7 +1056,8 @@ def main() -> int:
             report['ticked early'].append(f"{tag}{n} ({', '.join(pending)} {why})")
 
     to_tick = {int(t.strip()[len(tag):]) for t in args.tick.split(',') if t.strip()}
-    refused = sorted(to_tick - ready)
+    # A criterion already ticked stays ticked: naming it again changes nothing.
+    refused = sorted(to_tick - ready - {n for n, is_ticked in ticked.items() if is_ticked})
     if refused:
         sys.exit(f'{ready_key.replace("ready to", "not ready to")}, so not ticked: '
                  + ', '.join(f'{tag}{n}' for n in refused))
