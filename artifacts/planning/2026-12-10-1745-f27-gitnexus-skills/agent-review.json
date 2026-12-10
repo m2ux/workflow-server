@@ -1,0 +1,47 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1746",
+    "base": "78805b633035927a2da8ef5552b875fe778c13cb",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-10-1745-f27-gitnexus-skills/agent-review.json",
+    "reviewer": "Claude Code (independent read-only review agent)",
+    "reviewed_at": "2026-12-10",
+    "head": "3e8533ec3ec71ca6e8d453239a392f3f32a729d3",
+    "scope": "Cycle 1: the diff 78805b633...3e8533ec3 against workspace: removal of the six files under skills/gitnexus and the /skills/gitnexus ignore rule. Inspected: references to the path across the workspace (docs, AGENTS.md, CLAUDE.md, settings template, deploy-workspace.sh, skills/scripts and skills/test), the rule against a link, a folder and neighbouring paths, and remote branches that edited the folder.",
+    "criteria": "AC1 against git ls-tree; AC2 against .gitignore and git check-ignore.",
+    "validation": "Superseded by the record at 3a7e80306ff4895424d1c3d8a8dacd1060121486, which carries the validation of the merged head.",
+    "findings": [
+      {
+        "description": "A fresh deploy gets no GitNexus skills and nothing names where they come from.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/3a7e80306ff4895424d1c3d8a8dacd1060121486"
+      },
+      {
+        "description": "A checkout holding the unmodified tracked copy loses it at its next workspace merge without notice in the pull request.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/pull/1746"
+      },
+      {
+        "description": "T2 tested a link at the path, while AC2 also names a folder.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-10-1745-f27-gitnexus-skills/validation.md#t2"
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1746",
+    "base": "78805b633035927a2da8ef5552b875fe778c13cb",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-10-1745-f27-gitnexus-skills/agent-review.json",
+    "reviewer": "Claude Code (independent read-only review agent)",
+    "reviewed_at": "2026-12-10",
+    "head": "3a7e80306ff4895424d1c3d8a8dacd1060121486",
+    "scope": "Cycle 2, gated on blocking defects: the full diff 78805b633...3a7e80306 against workspace, adding the README tree line. Inspected: skill loading through .agents/skills and .claude/skills, deploy-workspace.sh, the README tree rendering, the pull request body and the validation. Recorded, not findings: the GitNexus 1.6.13-rc.260 comparison was not re-run offline; the README line is wider than its neighbours; the settings template allows two of the GitNexus skills, as intended.",
+    "criteria": "AC1 against git ls-files; AC2 against git check-ignore for the path and a file under it.",
+    "validation": "At 3a7e80306ff4895424d1c3d8a8dacd1060121486 under the workspace sandbox with no network: no file tracked under skills/gitnexus; a link and a folder at the path are ignored with git status clean; check_skill_files.py skills 85 files, 25 findings, identical to the base's remaining 25; test_check_skill_files.py 319 passed.",
+    "findings": []
+  }
+]
