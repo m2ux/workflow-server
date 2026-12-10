@@ -14,6 +14,7 @@ This workspace is tailored towards the use of the Cursor IDE. To use with Claude
 ├── .agents/                       # Agent config (Codex shaped)
 ├── rules/                         # Agent rules source
 ├── skills/                        # Agent skills source
+│   └── gitnexus                   # User managed, untracked: link to your GitNexus checkout's gitnexus-claude-plugin/skills
 ├── config/                        # Reusable config (various IDEs)
 ├── hooks/                         # Hook scripts (Claude shaped for now. TBD: needs generalising)
 ├── docs/                          # Workspace documentation
