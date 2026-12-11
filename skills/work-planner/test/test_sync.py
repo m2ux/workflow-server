@@ -1862,7 +1862,17 @@ class InitiativeBranch(unittest.TestCase):
         home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
         out = self.run_initiative([home_review], epic_repo='o/other')
         self.assertIn('unevaluable: o/other: it holds an epic of the initiative and --prs holds none of its pull '
-                      'requests, so its initiative branches are unread', out)
+                      'requests titled [I01, so its initiative branches are unread', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_a_stray_linked_pull_request_does_not_read_a_repository(self):
+        """o/other's only given pull request is one a row links, with no initiative prefix: its epic and
+        initiative reviews were never fetched, so its initiative branches stay unread."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        stray = pr(500, 'Fix the parser', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                   head='fix-parser')
+        out = self.run_initiative([home_review, stray], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
         self.assertIn('closable: no (initiative branches unevaluable)', out)
 
     def test_an_initiative_review_of_another_repository_is_named_with_it(self):

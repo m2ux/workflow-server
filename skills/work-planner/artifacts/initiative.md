@@ -24,7 +24,7 @@ Initiative completion requires every linked epic to be closed as completed, ever
 | Ticked early | The initiative criterion is ticked and an epic whose Coverage cites it is undelivered. |
 | Unmerged | Once every epic is delivered and every criterion ticked, a declared [initiative branch](delivery-branches.md#initiative-branches), in a repository holding it, that its [initiative review](pull-request.md#initiative-review) there has not merged into its long-lived branch, naming the repository where it is not the initiative's own, as `o/other:i07/main`, and an open pull request that merges it. A draft pull request is named draft. |
 | Target | An open or merged pull request from a declared initiative branch into anything but its long-lived branch, naming where it goes and where it belongs, and its repository where that is not the initiative's own, as `o/other#991`. |
-| Unevaluable | A repository holding an epic of the initiative none of whose pull requests the run was given, so its initiative branches are unread; the initiative is not closable. |
+| Unevaluable | Of an initiative declaring an [initiative branch](delivery-branches.md#initiative-branches), a repository holding one of its epics none of whose pull requests the run was given carries the initiative's prefix, as [Fetch Initiative Pull Requests](pull-request.md#fetch-initiative-pull-requests "ƒ") fetches them, so its initiative branches are unread; the initiative is not closable. |
 | No epic | A pull request [No epic](epic.md#delivery-findings) defines. |
 | Retitle | A pull request whose title names an epic of the initiative by a task id, `[I07:E00:W01]`, with the `[I07:E00]` title it takes. |
 

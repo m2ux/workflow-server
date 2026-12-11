@@ -58,7 +58,7 @@ The reference to an epic-delivering pull request, whose title carries that epic'
 
 ### Selected Repositories
 
-The selected repositories whose delivery evidence is gathered.
+The selected repositories whose delivery evidence is gathered. For an initiative declaring an [initiative branch](delivery-branches.md#initiative-branches), they include every repository holding one of its epics.
 
 ### Initiative Prefix
 

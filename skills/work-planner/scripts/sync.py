@@ -62,8 +62,8 @@ is closable once every criterion is ticked, every epic row is delivered, and eac
 declares has merged into its long-lived branch in every repository holding it: each initiative review pull
 request, whose head is the initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
 reported unmerged, naming an open pull request that merges it; a repository holding an epic of the
-initiative, as --epics records it, whose pull requests --prs lacks is reported unevaluable, and the
-initiative is not closable. An initiative sync needs --prs, and an
+initiative, as --epics records it, none of whose pull requests in --prs carries the initiative's prefix
+is reported unevaluable, and the initiative is not closable. An initiative sync needs --prs, and an
 epic sync --initiative, since without either a declared initiative branch would read as none. An open
 or merged pull request from an initiative branch into any other branch is reported target.
 
@@ -368,8 +368,9 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str,
     """Each declared initiative branch, in each repository holding it, not yet merged into its long-lived
     branch, naming an open pull request that merges it; each open or merged pull request from an
     initiative branch into any other branch, naming where it goes and where it belongs; and each
-    repository of epic_repos, those holding an epic of the initiative, whose pull requests prs lacks, so
-    its initiative branches are unread.
+    repository of epic_repos, those holding an epic of the initiative, none of whose pull requests in prs
+    carries the initiative's prefix, [I07, as Fetch Initiative Pull Requests fetches them, so its initiative
+    branches are unread.
 
     An initiative branch lives in every repository the initiative changes: each repository holding an epic
     review merged or open into it, or an initiative review of it, or the initiative's own repository, home,
@@ -387,7 +388,8 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str,
         base = (pr.get('base') or {}).get('ref') or ''
         repo = pr_repo(pr)
         repo = '' if repo.lower() in ('', home.lower()) else repo
-        given.add(repo.lower())
+        if re.match(rf'\[I{initiative}(?!\d)', pr.get('title') or ''):
+            given.add(repo.lower())
         live = pr.get('merged_at') or pr.get('state') == 'open'
         if live and base in lived and re.fullmatch(rf'i{initiative}/e\d\d/{re.escape(lived[base])}', head):
             held.add((repo, base))
@@ -406,8 +408,8 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str,
         elif pr.get('state') == 'open':
             opened.setdefault(key, (pr['number'], bool(pr.get('draft'))))
     held |= {('', branch) for branch in lived if not any(ref == branch for _, ref in held)}
-    unread = [f'{repo}: it holds an epic of the initiative and --prs holds none of its pull requests, so its '
-              'initiative branches are unread'
+    unread = [f'{repo}: it holds an epic of the initiative and --prs holds none of its pull requests titled '
+              f'[I{initiative}, so its initiative branches are unread'
               for repo in sorted(epic_repos) if repo.lower() not in given and repo.lower() != home.lower()]
     return pending_refs(held, merged, opened, home), lines, unread
 
