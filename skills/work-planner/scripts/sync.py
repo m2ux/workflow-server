@@ -111,65 +111,19 @@ import re
 import sys
 from pathlib import Path
 
-from title_tags import PREFIX
-from tooling import TOOLING_BRANCH, git, long_lived_names, read_branches
-from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, ref_initiative, repositories
-from format import Review, Template, AC, LINK, TICK, cited, join_sections, row, row_id
-from body_text import cell, cells, id_cell, split_sections
+from title_tags import PR_REF, PREFIX
+from tooling import RECORDS_BRANCH, TOOLING_BRANCH, git, long_lived_names, read_branches
+from initiative_branch import branches as declared_branches, epic_base, merge_target, repositories
+from format import Review, Template
+from body_text import AC, LINK, TICK, TICKED, Unreadable, cell, cited, id_cell, join_sections, row, row_id, split_sections, table
 from kinds import interface, kind_of
+from issue_records import (ISSUE_URL, PULL_URL, attach_links, completed, issue_done, issue_key, links_issue, load_issues,
+                           pr_repo, records)
 import testplan
 
-PR_REF = re.compile(r'^\[I(\d\d):E(\d\d)\]')
-TICKED = re.compile(r'^- \[[xX]\] ')
-ISSUE_URL = re.compile(r'/issues/(\d+)$')
-PULL_URL = re.compile(r'/pull/(\d+)$')
 COMMIT = re.compile(r'[0-9a-f]{40}')
-PULL_REF = re.compile(r'github\.com/([^/]+/[^/]+)/pull/\d+')
 BELONGS = re.compile(r'\b(?:belongs? to|left to|owned by)\s+(W\d\d)\b', re.IGNORECASE)
 LONG_LIVED: tuple[str, ...] = ()
-# The planning-records branch: direct pushes and no epic base, as Planning-Records Branch in artifacts/delivery-branches.md states.
-RECORDS_BRANCH = 'engineering'
-
-
-def attach_links(prs: list[dict], path: str) -> None:
-    """Give each pull request the closing issue references GitHub holds for it.
-
-    The file is what Fetch Pull Request Issue Links writes: an array of
-    {repo, number, closingIssuesReferences: [{repo, number}]}. A pull request the file does not
-    name holds no link."""
-    held = {(entry.get('repo', '').lower(), entry['number']): entry.get('closingIssuesReferences') or []
-            for entry in json.loads(Path(path).read_text())}
-    for pr in prs:
-        pr['closingIssuesReferences'] = held.get((pr_repo(pr).lower(), pr['number']), [])
-
-
-def links_issue(pr: dict, key: tuple[str, int]) -> bool:
-    """Whether the issue is among the pull request's closing issue references, which is what its
-    Development field shows. Repository names match in any case."""
-    repo, number = key
-    return any(ref.get('number') == number and (ref.get('repo') or '').lower() == repo.lower()
-               for ref in pr.get('closingIssuesReferences') or [])
-
-
-def issue_key(issue: dict) -> tuple[str, int]:
-    """The issue as repository and number, the form links_issue matches."""
-    return issue['repository_url'].split('/repos/', 1)[1], issue['number']
-
-
-def issue_done(issue: dict) -> bool:
-    return issue['state'] == 'closed' and issue.get('state_reason') == 'completed'
-
-
-def load_issues(paths: list[str]) -> list[dict]:
-    return [json.loads(Path(path).read_text()) for path in paths]
-
-
-def completed(paths: list[str]) -> dict[int, bool]:
-    states = {}
-    for path in paths:
-        issue = json.loads(Path(path).read_text())
-        states[issue['number']] = issue['state'] == 'closed' and issue.get('state_reason') == 'completed'
-    return states
 
 
 def for_epic(prs: list[dict], initiative: str, epic: str) -> dict[int, dict]:
@@ -190,7 +144,7 @@ def for_epic(prs: list[dict], initiative: str, epic: str) -> dict[int, dict]:
 def delivery_branch(pr: dict, initiative: str) -> str:
     """The long-lived branch a pull request delivers to: its base, or the branch its epic base names."""
     ref = (pr.get('base') or {}).get('ref') or ''
-    return epic_base(ref, initiative) or ref
+    return epic_base(ref, initiative, names=LONG_LIVED) or ref
 
 
 def compose_id(task: str, text: str, deliveries: list[tuple[str, str]], by_url: dict, initiative: str) -> str:
@@ -336,24 +290,6 @@ def initiative_delivery(rows, header, epics, report):
     return delivered
 
 
-def epic_base(ref: str, initiative: str, epic: str | None = None) -> str | None:
-    """The long-lived branch when ref is an epic base of this initiative, else None.
-
-    When epic is given, the base must be that epic's. An epic base is iNN/eYY/<branch>."""
-    prefix = f'i{initiative}/'
-    if not ref.startswith(prefix):
-        return None
-    parts = ref[len(prefix):].split('/')
-    if len(parts) != 2 or parts[1] not in LONG_LIVED:
-        return None
-    name = parts[0]
-    if len(name) != 3 or name[0] != 'e' or not name[1:].isdigit():
-        return None
-    if epic is not None and name[1:] != epic:
-        return None
-    return parts[1]
-
-
 def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: set[str],
                        declared: dict[str, str]) -> tuple[list[str], list[str], list[str]]:
     """Each declared initiative branch, in each repository holding it, not yet merged into its long-lived
@@ -382,8 +318,8 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: 
         if re.match(rf'\[I{initiative}(?!\d)', pr.get('title') or ''):
             given.add(repo.lower())
         live = pr.get('merged_at') or pr.get('state') == 'open'
-        reviewed = EPIC_BASE.match(head)
-        if live and base in lived and ref_initiative(head) == initiative and reviewed and reviewed[1] == lived[base]:
+        reviewed = epic_base(head, initiative)
+        if live and base in lived and reviewed and reviewed == lived[base]:
             held.add((repo, base))
         if head not in lived:
             continue
@@ -404,11 +340,6 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: 
               f'[I{initiative}, so its initiative branches are unread'
               for repo in sorted(epic_repos) if repo.lower() not in given and repo.lower() != home.lower()]
     return pending_refs(held, merged, opened, home), lines, unread
-
-
-def pr_repo(pr: dict) -> str:
-    home = PULL_REF.search(pr.get('html_url') or '')
-    return home[1] if home else ''
 
 
 def pending_refs(associated: set[tuple[str, str]], merged: set[tuple[str, str]],
@@ -446,9 +377,9 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str,
         title = PR_REF.match(pr.get('title') or '')
         if not title or title.groups() != (initiative, epic):
             continue
-        if epic_base(base, initiative, epic):
+        if epic_base(base, initiative, epic, names=LONG_LIVED):
             associated.add((repo, base))
-        long_lived = epic_base(head, initiative, epic)
+        long_lived = epic_base(head, initiative, epic, names=LONG_LIVED)
         if long_lived:
             associated.add((repo, head))
         if long_lived and pr.get('merged_at') and base in (long_lived, merge_target(head, declared)):
@@ -497,10 +428,10 @@ def draft_bases(prs: list[dict], initiative: str, epic: str, home: str, declared
         title = PR_REF.match(pr.get('title') or '')
         if not title or title.groups() != (initiative, epic):
             continue
-        long_lived = epic_base(base, initiative, epic)
+        long_lived = epic_base(base, initiative, epic, names=LONG_LIVED)
         if pr.get('merged_at') and long_lived:
             landed[(repo, base)] = merge_target(base, declared)
-        merging = epic_base(head, initiative, epic)
+        merging = epic_base(head, initiative, epic, names=LONG_LIVED)
         if merging and merge_target(head, declared) == base and pr.get('state') == 'open':
             covered.add((repo, head))
     drafts, unread = [], []
@@ -535,11 +466,11 @@ def misrouted(prs: list[dict], initiative: str, epic: str, declared: dict[str, s
             continue
         base = (pr.get('base') or {}).get('ref') or ''
         head = (pr.get('head') or {}).get('ref') or ''
-        lived = epic_base(head, initiative, epic)
+        lived = epic_base(head, initiative, epic, names=LONG_LIVED)
         if lived and base != merge_target(head, declared) and not (pr.get('merged_at') and base == lived):
             lines.append(f"#{pr['number']} merges {head} into {base or 'no base'}; "
                          f"it targets {merge_target(head, declared)}")
-        elif not lived and not epic_base(base, initiative, epic):
+        elif not lived and not epic_base(base, initiative, epic, names=LONG_LIVED):
             bases = ' or '.join(f'i{initiative}/e{epic}/{branch}' for branch in belongs(head, base, heads))
             lines.append(f"#{pr['number']} targets {base or 'no base'}; it targets "
                          f"{'one of ' if ' or ' in bases else ''}{bases}")
@@ -618,9 +549,9 @@ def review_references(prs: list[dict], initiative: str, epic: str, home: str) ->
         title = PR_REF.match(pr.get('title') or '')
         if not title or title.groups() != (initiative, epic):
             continue
-        if pr.get('merged_at') and epic_base(base, initiative, epic):
+        if pr.get('merged_at') and epic_base(base, initiative, epic, names=LONG_LIVED):
             landed.setdefault((repo, base), set()).add(pr['number'])
-        if epic_base(head, initiative, epic) and pr.get('state') == 'open':
+        if epic_base(head, initiative, epic, names=LONG_LIVED) and pr.get('state') == 'open':
             reviews.append(pr)
     lines = []
     for pr in sorted(reviews, key=lambda p: p['number']):
@@ -674,7 +605,7 @@ def review_changes(prs: list[dict], initiative: str, epic: str, home: str,
     absent, unevaluable = [], []
     for pr in sorted(prs, key=lambda p: p['number']):
         head = pr.get('head') or {}
-        if not (epic_base(head.get('ref') or '', initiative, epic) and pr.get('state') == 'open'):
+        if not (epic_base(head.get('ref') or '', initiative, epic, names=LONG_LIVED) and pr.get('state') == 'open'):
             continue
         paths = named_files(pr.get('body') or '')
         if not paths:
@@ -692,7 +623,7 @@ def review_changes(prs: list[dict], initiative: str, epic: str, home: str,
         extensions = {n.rsplit('.', 1)[-1] for n in names if '.' in n}
         held = files | {f.rsplit('/', depth)[0] for f in files for depth in range(1, f.count('/') + 1)}
         roots = {f.split('/', 1)[0] for f in files if '/' in f}
-        long_lived = epic_base(head['ref'], initiative, epic)
+        long_lived = epic_base(head['ref'], initiative, epic, names=LONG_LIVED)
         for span in paths:
             path = head_path(span, long_lived, extensions, roots)
             if path is not None and path.rstrip('/') not in (held if '/' in path else names):
@@ -708,7 +639,7 @@ def unlinked_reviews(prs: list[dict], initiative: str, epic: str, key: tuple[str
     lines = []
     for pr in sorted(prs, key=lambda p: p['number']):
         head = (pr.get('head') or {}).get('ref') or ''
-        if not epic_base(head, initiative, epic):
+        if not epic_base(head, initiative, epic, names=LONG_LIVED):
             continue
         if (pr.get('merged_at') or pr.get('state') == 'open') and not links_issue(pr, key):
             lines.append(f"#{pr['number']} does not link E{epic} #{key[1]}")
@@ -871,37 +802,6 @@ def list_long_lived(project: str, revisions: list[str]) -> int:
     return 0
 
 
-def pull_requests(path: str) -> list[dict]:
-    """Pull requests written as JSON lines, as `gh api --paginate ... --jq '.[] | ...'` writes them."""
-    return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
-
-
-class Unreadable(ValueError):
-    """A body whose Work Breakdown the scripts cannot read."""
-
-
-def table(sections):
-    lines = next((l for h, l in sections if h == 'Work Breakdown'), None)
-    if lines is None:
-        return None, None, None, None
-    start = next((i for i, l in enumerate(lines) if l.startswith('|')), None)
-    if start is None:
-        raise Unreadable('Work Breakdown has no table')
-    end = start
-    while end < len(lines) and lines[end].startswith('|'):
-        end += 1
-    grid = [cells(l) for l in lines[start:end]]
-    if 'Task' in grid[0]:
-        for r in grid[2:]:
-            ident = id_cell(grid[0], r)
-            found = LINK.findall(ident)
-            if len({text for text, _ in found}) > 1:
-                raise Unreadable(f'{row_id(ident)}: every link on a task row names that row; resolve the others')
-            if len({href for _, href in found}) < len(found):
-                raise Unreadable(f'{row_id(ident)}: a task row links each delivery once; resolve the repeated links')
-    return lines, start, end, grid
-
-
 def normalize_closed_table(issue, sections, report):
     """Normalize a closed epic's table using the shared format rules before delivery reads it."""
     review = Review(issue)
@@ -994,7 +894,7 @@ def main() -> int:
         sys.exit(f'a {kind} needs --prs')
     if (work or kind == 'epic') and args.prs and not args.links:
         sys.exit('--prs needs --links, which holds the issue each pull request links')
-    prs = pull_requests(args.prs) if args.prs else []
+    prs = records(args.prs) if args.prs else []
     if args.links:
         attach_links(prs, args.links)
     if work:

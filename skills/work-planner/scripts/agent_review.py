@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-from initiative_branch import epic_base_of, merge_target
+from initiative_branch import epic_base, merge_target
 from title_tags import tags
 from kinds import Review, Tips, interface, kind_of
 
@@ -106,7 +106,7 @@ def integration(pr, initiative, epic, declared):
     """Whether the pull request merges an epic base of Ixx:Eyy, i{xx}/e{yy}/<branch>, into its merge target,
     as initiative_branch.merge_target gives it from the initiative's declared branches, declared."""
     head, base = (pr.get('head') or {}).get('ref', ''), (pr.get('base') or {}).get('ref', '')
-    return epic_base_of(head, initiative, epic) and base == merge_target(head, declared)
+    return bool(epic_base(head, initiative, epic)) and base == merge_target(head, declared)
 
 
 def epic_check(epic, prs, records, declared):

@@ -8,12 +8,10 @@ logic through interface; it imports no kind module and keeps no list of kinds of
 from importlib import import_module
 from typing import NamedTuple, Protocol
 
+from issue_records import Key
+
 # The status board_status gives an item that leaves its theme board.
 OFF_BOARD = 'off the board'
-# An issue's repository, as owner/name, and its number.
-Key = tuple[str, int]
-
-
 class Review(NamedTuple):
     """The agent review rule for one pull request."""
 

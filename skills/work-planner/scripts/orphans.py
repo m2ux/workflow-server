@@ -27,28 +27,15 @@ offer. A candidate with planning is subsumed and closed when hoisted into an ini
 comments is not listed.
 """
 import argparse
-import json
 import re
 import sys
-from pathlib import Path
 
+from issue_records import records
 from kinds import kind_of
 
 AGENT_ENGINEERING = re.compile(r'^\[I\d\d(?::E\d\d(?::W\d\d)?)?\] ')
 OPEN_INITIATIVE_OR_EPIC = re.compile(r'^\[I\d\d(?::E\d\d)?\] ')
 PLANNING = re.compile(r'https://github\.com/[^)\s]*/(?:tree|blob)/[^)\s]*planning/[^)\s]*')
-
-
-def pages(text: str) -> list[dict]:
-    """Every issue in a file of concatenated JSON arrays."""
-    decoder, items, i = json.JSONDecoder(), [], 0
-    while i < len(text):
-        if text[i].isspace():
-            i += 1
-            continue
-        page, i = decoder.raw_decode(text, i)
-        items += page if isinstance(page, list) else [page]
-    return items
 
 
 def cited(body: str, repo: str) -> set[int]:
@@ -71,7 +58,7 @@ def main() -> int:
     parser.add_argument('issues', help='every issue, as the paginated REST listing returns them')
     args = parser.parse_args()
 
-    issues = [i for i in pages(Path(args.issues).read_text()) if 'pull_request' not in i]
+    issues = [i for i in records(args.issues) if 'pull_request' not in i]
     if not issues:
         print('no issues')
         return 1

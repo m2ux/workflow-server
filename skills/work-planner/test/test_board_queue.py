@@ -19,7 +19,7 @@ import board  # noqa: E402
 import title_tags  # noqa: E402
 import kinds  # noqa: E402
 import priority  # noqa: E402
-import sync  # noqa: E402
+import issue_records  # noqa: E402
 
 
 RECORD = 'https://github.com/o/r/tree/engineering/artifacts/planning/2026-11-01-2-i01-e00-w01-go/'
@@ -913,8 +913,8 @@ class SharedRules(unittest.TestCase):
     def test_tags_identity_and_priority_come_from_their_single_homes(self):
         module = board_queue()
         self.assertIs(module.tags, title_tags.tags)
-        self.assertIs(module.PULL_REF, sync.PULL_REF)
-        self.assertIs(module.issue_key, sync.issue_key)
+        self.assertIs(module.PULL_REF, issue_records.PULL_REF)
+        self.assertIs(module.issue_key, issue_records.issue_key)
         self.assertIs(module.rank, priority.rank)
         for copy in ('PREFIX', 'key_of'):
             with self.subTest(copy=copy):

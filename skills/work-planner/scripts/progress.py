@@ -83,13 +83,12 @@ from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
 from board import Board, Resolution, linked_issue
-from title_tags import PREFIX, tags
+from title_tags import PR_REF, PREFIX, tags, title_name, untagged
 from kinds import interface, kind_of
-from statuses import Key, label, pages, status_of
-from format import LINK, phrase, title_name, untagged
-from body_text import cell, id_cell
+from statuses import label, status_of
+from body_text import LINK, Unreadable, cell, id_cell, phrase
 from priority import execution_key
-from sync import PR_REF, PULL_REF, PULL_URL, Unreadable, attach_links, issue_key, links_issue, pull_requests
+from issue_records import PULL_REF, PULL_URL, Key, attach_links, issue_key, links_issue, records
 
 SHOWN = 5
 DONE, WORKING, REVIEW, DRAFT, READY = '✅', '🔄', '👀', '📝', '▶️'
@@ -202,7 +201,7 @@ def main() -> int:
             sys.exit(f'--initiative {args.initiative}: not an initiative reference such as I08 or owner/repo:I08')
         only_repo, only = (m[1] or '').lower() or None, m[2].zfill(2)
 
-    items = [i for i in pages(args.items)
+    items = [i for i in records(args.items)
              if i.get('content_type') == 'Issue' and (i.get('content') or {}).get('repository_url')]
     if items and not any(f.get('name') == 'Status' for i in items for f in i.get('fields', [])):
         sys.exit("the items carry no Status field; fetch them with fields=<the board's Status field id>")
@@ -212,7 +211,7 @@ def main() -> int:
         given = json.loads(Path(path).read_text())
         if (t := tags(given['title'])) and not t[1]:
             issues.setdefault(issue_key(given), given)
-    prs = pull_requests(args.prs)
+    prs = records(args.prs)
     attach_links(prs, args.links)
     unresolved: list[str] = []
     home = Counter(k[0] for k in issues).most_common(1)[0][0] if issues else ''

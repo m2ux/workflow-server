@@ -20,8 +20,8 @@ import json
 import sys
 from pathlib import Path
 
-from development import ISSUE, read, records, report
-from sync import issue_key
+from development import ISSUE, read, report
+from issue_records import issue_key, records
 
 
 def main() -> int:

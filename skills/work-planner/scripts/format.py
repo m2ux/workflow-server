@@ -111,10 +111,12 @@ import re
 import sys
 from pathlib import Path
 
-from body_text import cell, cells, id_cell, prose, split_sections, work_table
+from body_text import (AC, LINK, TICK, cell, cells, description, done_mark, id_cell, join_sections, prose, row,
+                       row_id, split_sections, work_table)
 import initiative_branch
 from lane import read_lanes
 from kinds import KINDS, interface, kind_of
+from title_tags import WRITTEN, title_name, untagged
 from tooling import Required, origin_repository, read_branches, required_criteria
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / 'artifacts'
@@ -125,7 +127,6 @@ BODY_ARTIFACTS = {
     'task': 'task-body.md',
     'issue': 'standalone-body.md',
 }
-PREFIX = re.compile(r'^\[(I\d\d)((?:[: ][EW]\d\d)*)\]')
 PROPOSAL = re.compile(r'^\[P\d\d\]')
 LEVELS = {0: 'initiative', 1: 'epic', 2: 'task'}
 MAX_CRITERIA = 3
@@ -140,9 +141,6 @@ HISTORY = re.compile(r'\bmoved to\b|\(was [EW]?\d|\bwas W\d\d|\brenumbered\b|\bf
                      r'\bno longer\b|\bdischarged\b|\bsuperseded\b|\bsubsumed\b|\bused to\b', re.I)
 PLAN_ID = re.compile(r'(?<![\w:])E\d\d(?:[: ]W\d\d)?\b|(?<![\w:])W\d\d\b|\bAC\d+\b')
 ROW_ID = {'initiative': re.compile(r'E\d\d'), 'epic': re.compile(r'W\d\d')}
-TICK = '✓'
-CHECKBOX = {'[ ]': '', '[x]': TICK, '[X]': TICK}
-AC = re.compile(r'^- \[[ xX]\] \*\*AC(\d+)\.\*\*')
 REF = re.compile(r'^- \*\*R(\d+)\.\*\*')
 LEAD = re.compile(r'^(\s*)(- )?(\*\*[^*]+?[.:!?]\*\*)[ \t]+(\S.*)$')
 LEAD_ALONE = re.compile(r'^(\s*)- \*\*[^*]+?[.:!?]\*\*$')
@@ -151,24 +149,11 @@ SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[A-Z\[`#])')
 OUTCOMES = re.compile(r'→ (AC\d+(?:, AC\d+)*)')
 COVERAGE = re.compile(r'AC\d+(?:, AC\d+)*')
 TASK_RANGE = re.compile(r'W(\d\d)[–-]W(\d\d)')
-LINK = re.compile(r'\[([^\]]*)\]\(([^)]*)\)')
 EPIC_REF = re.compile(r'(?<![\w:])(?:I(\d\d):)?E(\d\d)(?::W\d\d)?(?![\w:])')
 DEPENDENCY = {
     'epic': re.compile(r'W\d\d(?:[–-]W\d\d)?|E\d\d:W\d\d|I\d\d:E\d\d(?::W\d\d)?|#\d+'),
     'initiative': re.compile(r'E\d\d|I\d\d:E\d\d|#\d+'),
 }
-
-
-def join_sections(preamble: list[str], sections: list[list]) -> str:
-    parts = ['\n'.join(preamble).strip('\n')] if '\n'.join(preamble).strip() else []
-    for heading, lines in sections:
-        content = '\n'.join(lines).strip('\n')
-        parts.append(f'## {heading}\n\n{content}' if content else f'## {heading}')
-    return '\n\n'.join(parts) + '\n'
-
-
-def row(values: list[str]) -> str:
-    return '|' + '|'.join(f' {v} ' if v else ' ' for v in values) + '|'
 
 
 def template_body(kind: str) -> str:
@@ -244,59 +229,6 @@ def initiative_rows(body: str) -> list[str]:
     return work_table(body)[1]
 
 
-def title_name(title: str) -> str:
-    """The name a prefixed title gives its issue: the text between its [I07:E00] prefix or registered
-    kind's tag and the first colon."""
-    return untagged(PREFIX.sub('', title)).strip().split(': ', 1)[0].strip()
-
-
-def untagged(title: str) -> str:
-    """The title after the tag of the registered kind it opens with, or the whole title when it opens
-    with none."""
-    item = {'title': title}
-    kind = kind_of(item)
-    return title.removeprefix(f'[{interface(kind).tag(item)}]') if kind else title
-
-
-def description(line: str, header: list[str]) -> str:
-    """A row's Description phrase, without the criteria it cites."""
-    return phrase(cell(header, cells(line), 'Description'))
-
-
-def phrase(text: str) -> str:
-    """A Description cell's phrase, without the criteria it cites."""
-    return text.split(' →', 1)[0].strip()
-
-
-def cited(text: str) -> list[int]:
-    """The acceptance criteria a Coverage cell names."""
-    return [int(n) for n in re.findall(r'\bAC(\d+)', text)]
-
-
-def done_mark(value: str) -> str | None:
-    """The Done cell as the table writes it: empty, or a tick. None when the cell is something else."""
-    if value in ('', TICK):
-        return value
-    return CHECKBOX.get(value)
-
-
-def row_id(text: str) -> str:
-    """The id a cell names: the text of its first link, or the cell itself where it has none."""
-    found = LINK.search(text)
-    return found[1] if found else text.strip()
-
-
-def hrefs(ident: str) -> list[str]:
-    """The targets an id cell links."""
-    return [found[2] for found in LINK.finditer(ident)]
-
-
-def reservation(ident: str) -> str | None:
-    """The planning folder the id links, which holds the work. A file in a record is not one."""
-    return next((href for href in hrefs(ident)
-                 if '/artifacts/planning/' in href and not href.endswith('.md')), None)
-
-
 def id_form(text: str) -> str:
     """The id a cell names once its links are read, where every link names that same id."""
     bare = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', text)
@@ -367,7 +299,7 @@ class Review:
             fixed = self.run_standalone_kind(kind, untagged(title))
             self.decide.extend(f'{kind}: {fault}' for fault in interface(kind).faults(self.issue))
             return fixed
-        m = PREFIX.match(title)
+        m = WRITTEN.match(title)
         if not m:
             self.kind, self.number = 'issue', None
             name, colon, subtitle = title.partition(': ')
@@ -419,7 +351,7 @@ class Review:
         if ': ' not in title[m.end():]:
             self.decide.append('title has no "Name: Subtitle" after the prefix')
         else:
-            self.check_title_shape(name, PREFIX.sub('', title).partition(': ')[2])
+            self.check_title_shape(name, WRITTEN.sub('', title).partition(': ')[2])
         if self.kind == 'epic' and self.initiative:
             header, rows = work_table(self.initiative['body'] or '')
             for line in rows:
@@ -695,7 +627,7 @@ class Review:
         if self.required.unevaluable:
             self.decide.append(f'required criteria unevaluable: {self.required.unevaluable}')
             return
-        found = PREFIX.match(self.issue['title'])
+        found = WRITTEN.match(self.issue['title'])
         parts = re.findall(r'[EW]\d\d', found[2]) if found else []
         if not found or len(parts) != 1:
             return
@@ -705,8 +637,7 @@ class Review:
             if not (pr.get('title') or '').startswith(prefix):
                 continue
             ref = (pr.get('base') or {}).get('ref') or ''
-            base = re.fullmatch(r'i\d\d/(?:e\d\d/)?(.+)', ref)
-            reached.setdefault(base[1] if base else ref, []).append(pr['number'])
+            reached.setdefault(initiative_branch.landing(ref), []).append(pr['number'])
         text = '\n'.join(criteria).casefold()
         for entry in self.required.criteria:
             if entry['phrase'].casefold() in text:

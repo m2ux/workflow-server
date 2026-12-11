@@ -1,6 +1,6 @@
-"""The helpers progress.py shares with board.py, sync.py and format.py, the title tags title_tags.py owns,
-the completion and issue identity it reaches through sync.py, and the title-tag, pull-request home and
-epic pull-request title patterns every script reaches through their one definition, imported by sync.py.
+"""The body helpers body_text.py owns, the title tags title_tags.py owns, the completion and issue identity
+issue_records.py owns, and the title-tag, pull-request home and epic pull-request title patterns every
+script reaches through their one definition.
 """
 import importlib.util
 import json
@@ -13,14 +13,13 @@ from fixtures import parent, SCRIPTS, issue, links as held_links, pr, run
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
-import sync  # noqa: E402
+import issue_records  # noqa: E402
 from board import Board  # noqa: E402
 import title_tags  # noqa: E402
 from title_tags import is_initiative, tags  # noqa: E402
 from statuses import status_of  # noqa: E402
-from format import description, phrase  # noqa: E402
-from body_text import cell  # noqa: E402
-from sync import Unreadable, attach_links, issue_done, issue_key, links_issue  # noqa: E402
+from body_text import Unreadable, cell, description, phrase  # noqa: E402
+from issue_records import attach_links, issue_done, issue_key, links_issue  # noqa: E402
 
 
 class LinksIssue(unittest.TestCase):
@@ -121,9 +120,9 @@ class TitleTags(unittest.TestCase):
 
 
 class CompletionAndIdentity(unittest.TestCase):
-    def test_board_reaches_the_single_implementations_in_sync(self):
-        self.assertIs(board.issue_done, sync.issue_done)
-        self.assertIs(board.issue_key, sync.issue_key)
+    def test_board_reaches_the_single_implementations_in_issue_records(self):
+        self.assertIs(board.issue_done, issue_records.issue_done)
+        self.assertIs(board.issue_key, issue_records.issue_key)
         for copy in ('completed', 'key_of'):
             with self.subTest(copy=copy):
                 self.assertFalse(hasattr(board, copy))
@@ -149,8 +148,8 @@ def loaded(path: Path):
 class SharedPatterns(unittest.TestCase):
     def test_tag_parsing_and_pull_request_homes_import_the_definitions(self):
         for script, name, home in (('sync.py', 'PREFIX', title_tags), ('progress.py', 'PREFIX', title_tags),
-                                   ('progress.py', 'PULL_REF', sync), ('board-queue.py', 'PULL_REF', sync),
-                                   ('deliver.py', 'PR_REF', sync), ('renumber.py', 'PR_REF', sync)):
+                                   ('progress.py', 'PULL_REF', issue_records), ('board-queue.py', 'PULL_REF', issue_records),
+                                   ('deliver.py', 'PR_REF', title_tags), ('renumber.py', 'PR_REF', title_tags)):
             with self.subTest(script=script, name=name):
                 self.assertIs(getattr(loaded(SCRIPTS / script), name), getattr(home, name))
 

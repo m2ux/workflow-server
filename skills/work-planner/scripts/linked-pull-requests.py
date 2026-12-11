@@ -25,10 +25,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from development import ISSUE, Key, read, records, report
-from format import hrefs
-from body_text import cells, id_cell, split_sections
-from sync import issue_key, pr_repo
+from development import ISSUE, read, report
+from body_text import cells, hrefs, id_cell, split_sections
+from issue_records import issue_key, Key, pr_repo, records
 
 PULL = re.compile(r'^https://github\.com/([^/]+/[^/]+)/pull/(\d+)$')
 

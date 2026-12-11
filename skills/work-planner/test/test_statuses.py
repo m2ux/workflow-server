@@ -13,7 +13,7 @@ from fixtures import SCRIPTS, issue
 sys.path.insert(0, str(SCRIPTS))
 import kinds  # noqa: E402
 import statuses  # noqa: E402
-import sync  # noqa: E402
+import issue_records  # noqa: E402
 from statuses import DELIVERY, DISPATCH, PLACED, QUEUE, Changes, Jurisdiction, StatusField  # noqa: E402
 
 HOME = 'o/r'
@@ -213,7 +213,7 @@ class KindRegistry(unittest.TestCase):
 
 class SharedRules(unittest.TestCase):
     def test_issue_identity_is_syncs(self):
-        self.assertIs(statuses.issue_key, sync.issue_key)
+        self.assertIs(statuses.issue_key, issue_records.issue_key)
         self.assertFalse(hasattr(statuses, 'key_of'))
 
 

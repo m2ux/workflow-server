@@ -25,13 +25,10 @@ The sweep reads files only; it makes no network call and changes no issue. Exit 
 issue is unsupported or unevaluable. Exit 1 means at least one is, or the evidence is unreadable.
 """
 import argparse
-import json
 import sys
-from pathlib import Path
 
 from closure import UNCAPTURED, blockers, snapshot
-from development import records
-from sync import issue_key
+from issue_records import issue_key, records
 
 
 KINDS = ('unsupported', 'unevaluable', 'not planned')

@@ -11,7 +11,8 @@ other public name, and only the registry imports it.
 import re
 
 from agent_review import check
-from body_text import label_field, label_lines, malformed_label, prose, split_sections
+from body_text import criteria_met, label_field, label_lines, malformed_label, open_questions, prose, split_sections
+from issue_records import issue_done, links_issue, pr_repo
 from kinds import OFF_BOARD, Key, Review, Tips
 from priority import label as _label
 
@@ -42,9 +43,9 @@ def faults(issue: dict) -> list[str]:
     named = _targets(issue)
     if len(named) != 1:
         found.append(f'{len(named) or "no"} Target: lines in the Overview; it names one target branch')
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    if any(line.strip() for heading, lines in sections if heading == 'Open Questions' for line in lines):
+    if open_questions(issue):
         found.append('open questions remain')
+    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
     for heading, lines in sections:
         if heading == 'Acceptance Criteria' and not any(_ITEM.match(line) for line in lines):
             found.append('no acceptance criterion')
@@ -58,9 +59,8 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
     each open delivering pull request has current agent review evidence, In Progress while one is open
     and any of these fails or the hot-fix holds In Progress or In Review, else Ready. A pull request's
     draft state decides nothing: it leaves draft once the hot-fix stands In Review."""
-    from board import criteria_met  # board's imports load the kind registry, which loads this module
     if issue['state'] == 'closed':
-        return 'Done' if issue.get('state_reason') == 'completed' else OFF_BOARD
+        return 'Done' if issue_done(issue) else OFF_BOARD
     pending = [p for p in delivering if (p.get('state') or 'open') == 'open' and not p.get('merged_at')]
     if pending and criteria_met(issue) and not any(check(p, reviews) for p in pending):
         return 'In Review'
@@ -89,7 +89,6 @@ def issue_fields(body: str) -> list[str]:
 
 def linking_pulls(prs: list[dict], key: Key) -> list[dict]:
     """The pull requests whose Development field links the hot-fix, by number."""
-    from sync import links_issue  # sync imports format, which imports this module
     return sorted((p for p in prs if links_issue(p, key)), key=lambda p: p['number'])
 
 
@@ -97,7 +96,6 @@ def delivery_fault(pull: dict, key: Key, issue: dict) -> str:
     """Why the pull request does not deliver the hot-fix, or '' when it does: its title opens with the
     hot-fix's tag, it lives in the hot-fix's repository, its base is the hot-fix's target, and its
     Development field links the hot-fix."""
-    from sync import links_issue, pr_repo  # sync imports format, which imports this module
     fixed, branch = tag(issue), target(issue)
     base = (pull.get('base') or {}).get('ref') or ''
     if tag(pull) != fixed:

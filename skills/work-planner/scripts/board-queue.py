@@ -32,15 +32,14 @@ from collections import Counter
 from pathlib import Path
 
 from agent_review import load_records
-from board import READY_UNDER, Board, Resolution, criteria_met, delivers, epic_state, linked_issue, rows, units
+from board import READY_UNDER, Board, Resolution, delivers, epic_state, linked_issue, rows, units
 from title_tags import is_initiative, tags
 from lane import check_unit, label as lane_label, read_lanes
 from priority import rank
-from format import row_id
-from body_text import cell, id_cell
+from body_text import Unreadable, cell, criteria_met, id_cell, row_id
 from kinds import OFF_BOARD, interface, kind_of
 from statuses import PLACED, QUEUE, Changes, Jurisdiction, StatusField, board_items, label
-from sync import PULL_REF, Unreadable, attach_links, issue_key, pull_requests
+from issue_records import PULL_REF, attach_links, issue_key, records
 
 
 def pending(prs: list[dict], tag: str, epics: set[str], repos: set[str]) -> list[str]:
@@ -412,7 +411,7 @@ def main() -> int:
         status[key] = held
         item_ids[key] = item_id
     home = Counter(key[0] for key in issues).most_common(1)[0][0] if issues else ''
-    prs = pull_requests(args.prs)
+    prs = records(args.prs)
     attach_links(prs, args.links)
     queue = Queue(issues, status, prs, load_records(args.agent_reviews), home,
                   named_keys(args.unplanned, issues, status, 'unplanned'))

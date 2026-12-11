@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 from kinds import kind_of
-from sync import issue_key
+from issue_records import Key, issue_done, issue_key, records
 
 DELIVERY, QUEUE, DISPATCH = 'delivery', 'queue', 'dispatch'
 STATUSES = ('Backlog', 'Ready', 'In Progress', 'Done')
@@ -33,23 +33,8 @@ DISPATCHED = ('In Progress', 'In Review')
 OPTIONAL = {'In Review': 'In Progress'}
 TASK = re.compile(r'^\[I\d\d:E\d\d:W\d\d\]')
 
-Key = tuple[str, int]
-
-
 class Jurisdiction(Exception):
     """A Status change the calling mode does not own."""
-
-
-def pages(path: str) -> list:
-    """A paginated REST response: JSON arrays written one after another."""
-    text, decoder, items, i = Path(path).read_text(), json.JSONDecoder(), [], 0
-    while True:
-        while i < len(text) and text[i].isspace():
-            i += 1
-        if i >= len(text):
-            return items
-        page, i = decoder.raw_decode(text, i)
-        items.extend(page)
 
 
 def label(key: Key, home: str) -> str:
@@ -69,7 +54,7 @@ def status_of(item: dict) -> str | None:
 
 def board_items(path: str):
     """Each issue on the board: its key, item id, Status and the issue itself."""
-    for item in pages(path):
+    for item in records(path):
         content = item.get('content') or {}
         if item.get('content_type') == 'Issue' and content.get('repository_url'):
             yield issue_key(content), item['id'], status_of(item), content
@@ -92,7 +77,7 @@ class StatusField:
     """A board's Status field: its id, its options, and the body file each Status is written with."""
 
     def __init__(self, fields: str, out: str, required: tuple[str, ...]):
-        field = next((f for f in pages(fields) if f.get('name') == 'Status'), None)
+        field = next((f for f in records(fields) if f.get('name') == 'Status'), None)
         if not field:
             sys.exit('the board has no Status field')
         self.id = field['id']
@@ -137,7 +122,7 @@ class Changes:
         if self.scope == QUEUE:
             opened = issue['state'] == 'open'
             settled = kind_of(issue) is not None and (opened if wanted == 'In Review'
-                                                      else not opened and issue.get('state_reason') == 'completed')
+                                                      else issue_done(issue))
             if wanted in DECIDED and not settled:
                 raise Jurisdiction(f'{name}: the queue does not set {wanted}')
             if task:

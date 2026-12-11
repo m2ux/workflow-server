@@ -28,7 +28,8 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from development import ISSUE, PULL_REQUEST, End, Key, read
+from development import ISSUE, PULL_REQUEST, End, read
+from issue_records import Key
 
 MUTATIONS = {'add': 'addCloseIssueReferences', 'remove': 'removeCloseIssueReferences'}
 SUBJECT = re.compile(r'([\w.-]+/[\w.-]+)#(\d+)')

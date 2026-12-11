@@ -35,8 +35,8 @@ import json
 import re
 import sys
 from pathlib import Path
+from title_tags import PR_REF
 
-from sync import PR_REF
 
 EPIC_REF = re.compile(r'\bE(\d\d)\b')
 DELIVERED_ROW = re.compile(r'^\| (?:\[[ xX]\] \| )?\[W(\d\d)\]\([^)]*/(?:pull|commit)/', re.MULTILINE)
