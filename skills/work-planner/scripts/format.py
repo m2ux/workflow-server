@@ -92,8 +92,9 @@ Left to decide, since each needs new content or a judgement:
     subtitle runs past ten
   - an issue several row ids link, which backs several tasks and so belongs under References
   - an unfilled {{...}} field or #E00 placeholder
-  - an initiative Overview's Branch: line, in any case and bulleted or not, that does not read
-    Branch: `i<its number>/<long-lived branch>`, or that names a long-lived branch another one names
+  - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
+    read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
+    another names
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
     initiative's table does not list, or any at all when an epic is checked without --initiative
   - an epic lacking a criterion its project requires, and required criteria that are unevaluable
@@ -289,9 +290,9 @@ def overview_values(body: str, field: str) -> list[str]:
 # An initiative branch: i<initiative-number>/<long-lived branch>, as Initiative Branches in
 # artifacts/delivery-branches.md names it.
 INITIATIVE_BRANCH = re.compile(r'^i(\d\d)/(?!e\d\d$)([^/]+)$')
-# A Branch: line in any form, bulleted or indented and in any case: one that does not read as
-# Branch: `<branch>` declares nothing and is a fault.
-BRANCH_FIELD = re.compile(r'^\s*(?:[-*+]\s+)?Branch:', re.I)
+# A line opening with the label Branch:, capitalised as declared, plain, indented, bulleted or bold: one
+# that does not read Branch: `<branch>` from its start declares nothing and is a fault.
+BRANCH_FIELD = re.compile(r'^\s*(?:[-*+]\s+)?(?:\*\*|__)?Branch:')
 DECLARED_BRANCH = re.compile(r'^Branch: `([^`\s]+)`\s*$')
 
 
@@ -309,8 +310,8 @@ def initiative_branches(initiative: dict) -> dict[str, str]:
 
 
 def branch_faults(initiative: dict) -> list[str]:
-    """Each Branch: line of an initiative's Overview, in any form, that declares no initiative branch, and
-    each long-lived branch two of them name."""
+    """Each line of an initiative's Overview opening with the Branch: label, plain, indented, bulleted or
+    bold, that declares no initiative branch, quoted as written, and each long-lived branch two name."""
     number = PREFIX.match(initiative.get('title') or '')
     own = number[1][1:] if number else 'NN'
     faults, seen = [], set()
@@ -319,8 +320,8 @@ def branch_faults(initiative: dict) -> list[str]:
             continue
         declared = DECLARED_BRANCH.match(line)
         if not declared:
-            faults.append(f'{line.strip()} declares no initiative branch; '
-                          f'it reads Branch: `i{own}/<long-lived branch>`')
+            faults.append(f'{line!r} declares no initiative branch; '
+                          f'it reads Branch: `i{own}/<long-lived branch>` at the start of a line')
             continue
         value = declared[1]
         named = INITIATIVE_BRANCH.match(value)

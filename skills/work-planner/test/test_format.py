@@ -1099,14 +1099,20 @@ class InitiativeBranches(unittest.TestCase):
 
     def test_a_branch_line_in_another_form_is_left_to_decide(self):
         from format import initiative_branches
-        for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', 'branch: `i07/main`', '- Branch: `i07/main`'):
+        for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', '- Branch: `i07/main`', '**Branch:** `i07/main`',
+                     '- **Branch:** `i07/main`', '  Branch: `i07/main`'):
             with self.subTest(line=line):
                 given = self.initiative(line)
                 self.assertEqual(initiative_branches(given), {})
                 r = Review(given)
                 r.run()
-                self.assertIn(f'{line} declares no initiative branch; it reads Branch: `i07/<long-lived branch>`',
-                              r.decide)
+                self.assertIn(f'{line!r} declares no initiative branch; '
+                              'it reads Branch: `i07/<long-lived branch>` at the start of a line', r.decide)
+
+    def test_prose_opening_with_the_word_branch_is_no_declaration(self):
+        r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))
+        r.run()
+        self.assertFalse([d for d in r.decide if 'initiative branch' in d], r.decide)
 
     def test_one_branch_per_long_lived_branch(self):
         r = Review(self.initiative('Branch: `i07/main`', 'Branch: `i07/main`'))
