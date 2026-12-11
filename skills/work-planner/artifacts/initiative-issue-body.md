@@ -86,10 +86,13 @@ Report an initiative's delivery state against its epics, tick Done on an epic ro
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
+  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
 </pre></big>
 
 - Omit `--fix` when only a delivery report is requested.
+
+- An initiative declaring an [initiative branch](#initiative-branch) stays open until its [initiative review](pull-request.md#initiative-review) pull request has merged that branch into its long-lived branch. Once every epic is delivered and every criterion ticked, each branch still unmerged is reported `unmerged`, naming an open pull request that merges it; a pull request from it into any other branch is reported `target`. Without `--prs`, those merges are `not checked` and the initiative is not closable.
 
 - It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
 
@@ -132,6 +135,8 @@ gh api 'repos/[**&lt;owner&gt;**](#source-evidence "○")/[**&lt;repository&gt;*
 
 {{One paragraph: what the initiative achieves, stated as the end state. Name the goal the reviews will test against.}}
 
+Branch: `i{{NN}}/{{LONG_LIVED}}`
+
 ## Problem
 
 {{One sentence on the friction, then one bullet per facet. Each bullet opens with a bold statement, and its body is on the next line.}}
@@ -163,6 +168,14 @@ gh api 'repos/[**&lt;owner&gt;**](#source-evidence "○")/[**&lt;repository&gt;*
 - **R1.** [{{Title}}]({{URL}}) — {{What the reader finds there.}}
 - **R2.** **Source.** [{{Title}}]({{URL}}) — {{The requirements this initiative's criteria answer to.}}
 ````
+
+### Initiative Branch
+
+The optional `Branch:` lines of the Overview, one for each [initiative branch](delivery-branches.md#initiative-branches) the initiative declares, each naming its branch in a code span, eg `i07/main`.
+
+- Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes, and no two name one long-lived branch.
+- An initiative integrating each epic into its long-lived branch carries no `Branch:` line: delete the template's line.
+- The scripts read the declaration from these lines alone. Adding one to an initiative already under way follows [Adopt Initiative Branch](delivery-branches.md#adopt-initiative-branch "ƒ").
 
 ### Titles
 
@@ -240,6 +253,10 @@ The scoped proposal where there is one, the confirmed goal clauses, requirement 
 ### Initiative Record
 
 The supplied complete current initiative issue JSON. eg `issue-936.json`
+
+### Pull Request Records
+
+The supplied current pull request records of the initiative, as [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") fetches them. eg `prs.json`
 
 ### Epic Records
 

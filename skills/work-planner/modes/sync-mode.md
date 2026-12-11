@@ -175,6 +175,10 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 - When a tick changed the initiative, Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with its output body file, so the board sync reads every criterion ticked.
 
+#### Open the Initiative Review
+
+- When it reports an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) unmerged and names no open pull request, Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to open its [initiative review](../artifacts/pull-request.md#initiative-review) as a draft, and report it to the user, whose merge closes the initiative.
+
 #### Close Complete Initiative
 
 - Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative when it reports closable.

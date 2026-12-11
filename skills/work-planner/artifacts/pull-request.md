@@ -10,7 +10,7 @@ One delivery pull request's confirmed merge, human handoff or classified refusal
 
 #### 1. Read Target Review Requirements
 
-- When the pull request is an epic review, its head an [epic base](delivery-branches.md#epic-bases), provide [Merge Result](#merge-result) with outcome `human-handoff` and the verified head, and return without a merge attempt. The user reviews and merges every epic review pull request, whatever its target's protection.
+- When the pull request is an epic review, its head an [epic base](delivery-branches.md#epic-bases), or an [initiative review](#initiative-review), its head an [initiative branch](delivery-branches.md#initiative-branches), provide [Merge Result](#merge-result) with outcome `human-handoff` and the verified head, and return without a merge attempt. The user reviews and merges every epic and initiative review pull request, whatever its target's protection.
 - Read the supplied [Target Requirements](#target-requirements) alongside the [Verified Head](#verified-head) and confirm the supplied [Merge Authorization](#merge-authorization) against [Merge Permission](#merge-permission).
 - When the target is the default branch or requires an approving review from a person, provide [Merge Result](#merge-result) with outcome `human-handoff`, the verified head and target requirements, and return without a merge attempt. The reviewer owns the merge even when every other condition holds.
 - An agent cannot approve a [pull request](#identity) it opened.
@@ -304,20 +304,21 @@ gh api &#92;
 
 ### Open Epic Pull Request
 
-Create the draft pull request from an epic base to its long-lived target and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Create the draft review pull request from an epic base to its [merge target](delivery-branches.md#merge-target), or from an initiative branch to its long-lived branch, and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
 
 <big><pre>
 gh api &#92;
   --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls &#92;
   -f title='[**&lt;title&gt;**](#title "○")' &#92;
   -f head='[**&lt;epic-base&gt;**](#head-branch "○")' &#92;
-  -f base='[**&lt;long-lived-base&gt;**](#base-branch "○")' &#92;
+  -f base='[**&lt;review-base&gt;**](#base-branch "○")' &#92;
   -F draft=true &#92;
   -F 'body=@[**&lt;body-file&gt;**](#body-file "○")' &#92;
   --jq .html_url
 </pre></big>
 
-- Supply the epic prefix and name as [title](#title "○"), the epic base as head, its long-lived branch as base, and the populated review [body file](#body-file "○").
+- Supply the epic prefix and name as [title](#title "○"), the epic base as head, its merge target as base, and the populated review [body file](#body-file "○").
+- For an [initiative review](#initiative-review), supply the initiative prefix and name as title, the initiative branch as head and its long-lived branch as base.
 - `draft` is true, including when the work is already complete.
 
 ### Merge Pull Request
@@ -697,7 +698,7 @@ The task branch or epic-base head selected for creation. eg `task-branch: i07/e0
 
 ### Base Branch
 
-The task base, epic’s long-lived target or replacement base selected by the operation. eg `target-branch: i07/e00/main`, `base: i07/e00/main`, `long-lived-base: main`
+The task base, review pull request's target or replacement base selected by the operation. eg `target-branch: i07/e00/main`, `base: i07/e00/main`, `review-base: main`, `review-base: i07/main`
 
 ### Selected Changes
 
@@ -763,7 +764,15 @@ The operation and error, discrepancy or missing evidence that prevents a verifie
 
 ### Merge Permission
 
-Delivery requires the user's authorization for the selected target and the harness capability to execute its mutation. A task merges into its [epic base](delivery-branches.md#epic-bases), and a [hot-fix](hotfix.md#delivery-unit) into its declared long-lived target, within the authorization and harness permission granted for that target. A target that requires an approving review is merged by its reviewer. An epic review pull request is the user's to merge, as [Read Target Review Requirements](#1-read-target-review-requirements) states.
+Delivery requires the user's authorization for the selected target and the harness capability to execute its mutation. A task merges into its [epic base](delivery-branches.md#epic-bases), and a [hot-fix](hotfix.md#delivery-unit) into its declared long-lived target, within the authorization and harness permission granted for that target. A target that requires an approving review is merged by its reviewer. An epic or initiative review pull request is the user's to merge, as [Read Target Review Requirements](#1-read-target-review-requirements) states.
 
 - **Claude Code.**
   User settings (`~/.claude/settings.json`) grant it with an `autoMode.allow` rule and an `autoMode.environment` entry, each array keeping `"$defaults"`; auto mode reads neither from project settings. `claude auto-mode config` prints the rules in effect. eg `{"autoMode": {"environment": ["$defaults", "Source control: github.com/m2ux/workflow-server. Epic bases named iNN/eNN/<branch> carry no review requirement; the default branch requires an approving review"], "allow": ["$defaults", "Merging a task pull request into an epic base iNN/eNN/<branch> of github.com/m2ux/workflow-server is allowed: the work-planner skill's Deliver mode authorizes it and the base requires no review"]}}`
+
+### Initiative Review
+
+The pull request that carries an initiative's whole work from one of its [initiative branches](delivery-branches.md#initiative-branches) into that branch's long-lived branch.
+
+- Titled with the initiative's prefix and name, `[I07] Name`, its head the initiative branch and its base the long-lived branch.
+- Opened as a draft once every epic of the initiative is delivered, with [Open Epic Pull Request](#open-epic-pull-request "ƒ"), and linked to the initiative's issue.
+- It is the user's to review and merge, as an epic review is. [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ") holds the initiative open until it merges.

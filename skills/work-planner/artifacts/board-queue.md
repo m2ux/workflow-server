@@ -39,7 +39,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Each hot-fix stands where its [Board Status](hotfix.md#board-status) places it, as [Membership](board.md#membership) states.
 
 - On an initiative Ready or In Progress, an [active](#epic-activity) epic is In Progress even with open questions. A delivered task row alone is not activity.
-- On that initiative, an inactive epic can start when every entry of its initiative row's Depends on cell is delivered, every prerequisite epic that row names is closed as completed, all of each prerequisite's bases have merged into their long-lived branches, and the epic's Open Questions section is empty.
+- On that initiative, an inactive epic can start when every entry of its initiative row's Depends on cell is delivered, every prerequisite epic that row names is closed as completed, all of each prerequisite's bases have merged into their [merge target](delivery-branches.md#merge-target), its initiative branch where the initiative declares one, and the epic's Open Questions section is empty.
 - Of the epics that can start, those carrying the highest [Epic Priority](work-priority.md#epic-priority) number are next and Ready, all together. The highest counts the epics already In Progress, so an epic of a lower number waits while a higher one runs.
 - An epic with no priority label is never Ready, whatever its siblings' state, so one that can start stays in Backlog.
 - Any other Ready or In Progress epic of that initiative moves to Backlog.

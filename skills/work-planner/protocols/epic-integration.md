@@ -18,7 +18,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Follow [Change Overview](change-overview.md "ƒ") with the review pull request identity.
 - Resume with its published overview so the complete review body cites the task merges and carries that overview.
 - Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the pull request.
-- Confirm its head is the epic base and its target is the corresponding long-lived branch.
+- Confirm its head is the epic base and its target is that base's [merge target](../artifacts/delivery-branches.md#merge-target).
 
 ### 2. Refresh and Validate
 

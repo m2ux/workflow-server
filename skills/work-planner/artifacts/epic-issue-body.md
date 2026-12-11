@@ -59,7 +59,7 @@ For each epic pull request reaching a branch the declaration names, Apply [Read 
 
 #### 4. Read Delivery Reach
 
-Read reach from each epic pull request's base, through an epic base or initiative branch. Without pull requests, no criterion is lacking.
+Read reach from each epic pull request's base, through an epic base or [initiative branch](delivery-branches.md#initiative-branches). Without pull requests, no criterion is lacking.
 
 #### 5. Identify Required Criteria
 
@@ -124,6 +124,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
   --tasks '[**&lt;task-json-file&gt;**](#task-records "○")' &#92;
   --link '[**&lt;task-pull-request-map&gt;**](#delivery-matches "○")' &#92;
+  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
   --revision '[**&lt;epic-base-revision&gt;**](#epic-bases "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
@@ -132,7 +133,8 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - A row whose id links its task [issue links](#issue-links "○") the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
 - An unmerged epic base keeps the epic open, even when every row is delivered and every criterion is ticked.
-- An epic base is reported `draft` only where it holds a commit its long-lived branch lacks. The base is read at the `--revision` naming it and the long-lived branch beside it on the same remote, so `origin/i07/e00/main` is compared with `origin/main`; a base no `--revision` names is reported `unevaluable`.
+- Each base is read against its [merge target](delivery-branches.md#merge-target), which the [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
+- An epic base is reported `draft` only where it holds a commit its merge target lacks. The base is read at the `--revision` naming it and its merge target beside it on the same remote, so `origin/i07/e00/main` is compared with `origin/main`, or `origin/i07/main` where the initiative declares that branch; a base no `--revision` names is reported `unevaluable`.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before the run.
 - The long-lived branch names are the ones [Branches](delivery-branches.md#branches) declares; the `source` line names their path, commit and repository. Repeat `--revision` for every fetched epic base, such as `origin/i07/e00/main`, whose commits the draft check reads.
 - An absent, empty or unreadable statement is reported `unevaluable` with its source. Without the long-lived branch names, the run names each check it did not make as `not checked`, and an epic that would otherwise be closable is not.
@@ -347,6 +349,10 @@ Each task's delivery state consists of its Task-cell references, reservation or 
 ### Epic Record
 
 The supplied complete current epic issue JSON. eg `issue-943.json`
+
+### Initiative Record
+
+The supplied complete current issue JSON of the epic's initiative, whose Overview declares its [initiative branches](delivery-branches.md#initiative-branches). eg `issue-936.json`
 
 ### Initiative Context
 

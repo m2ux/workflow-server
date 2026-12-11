@@ -28,7 +28,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Use the current delivery and criterion evidence and confirmed base-merge records.
   - Apply [Check Epic Readiness](../artifacts/epic.md#check-epic-readiness "ƒ") against current delivery and verification evidence.
   - Reconcile the expected bases with the task delivery targets.
-  - Confirm from [Base Merges](../artifacts/epic.md#base-merges) that every base has merged into its corresponding long-lived branch. An unknown or incomplete base list, or missing merge evidence, leaves completion unconfirmed even when every task is delivered and every criterion is ticked.
+  - Confirm from [Base Merges](../artifacts/epic.md#base-merges) that every base has merged into its [merge target](../artifacts/delivery-branches.md#merge-target). An unknown or incomplete base list, or missing merge evidence, leaves completion unconfirmed even when every task is delivered and every criterion is ticked.
   - Retain the completion result in [Delivery State](../artifacts/epic.md#delivery-state), identifying remaining blockers. Passing normal delivery checks supplies the evidence for [Close](#4-close); the tracker issue's current Development-link gate still governs the write.
 
 #### Initiative Completion

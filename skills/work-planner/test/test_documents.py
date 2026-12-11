@@ -624,3 +624,46 @@ class DeclarationHome(unittest.TestCase):
         section = field(ROOT / 'artifacts' / 'issue-body.md', 'Check Body Format')
         self.assertIn('--project', section)
         self.assertNotIn('--revision', section)
+
+
+INITIATIVE_BODY = ROOT / 'artifacts' / 'initiative-issue-body.md'
+INITIATIVE_BRANCH = re.compile(r'(?i)initiative branch')
+
+
+class InitiativeBranchHome(unittest.TestCase):
+    """Delivery Branches defines the initiative branch, its name and the merge target an epic base takes from it;
+    the initiative template declares it; and every other file naming an initiative branch links its definition."""
+
+    def test_delivery_branches_defines_the_branch_and_its_name(self):
+        section = field(DELIVERY_BRANCHES, 'Initiative Branches')
+        self.assertIn('`i<initiative-number>/<long-lived branch>`', section)
+        self.assertIn('initiative-issue-body.md#initiative-branch', section)
+        self.assertIn('initiative branch', field(DELIVERY_BRANCHES, 'Merge Target'))
+        self.assertIn('#merge-target', field(DELIVERY_BRANCHES, 'Epic Bases'))
+        self.assertIn('initiative branches', field(DELIVERY_BRANCHES, 'Branches'))
+
+    def test_the_initiative_template_declares_it(self):
+        template = field(INITIATIVE_BODY, 'Template')
+        overview = template.split('## Overview', 1)[1].split('## Problem', 1)[0]
+        self.assertRegex(overview, r'(?m)^Branch: `i\{\{NN\}\}/\{\{LONG_LIVED\}\}`$')
+        self.assertIn('delivery-branches.md#initiative-branches', field(INITIATIVE_BODY, 'Initiative Branch'))
+
+    def test_no_other_file_heads_the_definition(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
+                continue
+            titles = {title for _, _, title in checker.scan(path)[2]}
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertFalse({'Initiative Branches', 'Merge Target'} & titles)
+
+    def test_every_file_naming_an_initiative_branch_links_its_definition(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
+                continue
+            lines, fenced, _ = checker.scan(path)
+            if not any(INITIATIVE_BRANCH.search(line) for index, line in enumerate(lines) if index not in fenced):
+                continue
+            linked = {(path.parent / target.partition('#')[0]).resolve()
+                      for _, target in checker.targets(path, lines, fenced)}
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertIn(DELIVERY_BRANCHES.resolve(), linked)

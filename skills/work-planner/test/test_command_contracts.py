@@ -137,9 +137,12 @@ class DocumentedCommandBehavior(unittest.TestCase):
         output = self.root / 'updated initiative.md'
         record = issue(1, '[I01] First: Initiative',
                        body=initiative_body((f'[E00]({url("issues", 2)})', '')))
+        pulls = self.root / 'prs.json'
+        pulls.write_text('')
         done = self.execute('initiative-issue-body.md', 'Sync Initiative', {
             'initiative-json-file': self.snapshot('initiative.json', record),
             'epic-json-file': self.snapshot('epic.json', issue(2, '[I01:E00] First: Epic', 'closed')),
+            'pull-request-records-file': str(pulls),
             'output-body-file': str(output),
         })
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -242,6 +245,8 @@ class DocumentedCommandBehavior(unittest.TestCase):
             'pull-request-records-file': str(pulls_path),
             'issue-link-snapshot-file': self.snapshot('links.json', []),
             'task-json-file': '', 'task-pull-request-map': 'W01=950,W01=951',
+            'initiative-json-file': self.snapshot('initiative.json', issue(936, '[I07] Queue Plan: Initiative',
+                                                                           body=initiative_body())),
             'checkout': str(checkout),
             'epic-base-revision': ['i07/e00/main', 'i07/e00/workflows'],
             'output-body-file': str(self.root / 'synced epic.md'),
