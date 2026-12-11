@@ -11,6 +11,7 @@ other public name, and only the registry imports it.
 import re
 
 from agent_review import check
+from body_text import label_field, label_lines, malformed_label, prose, split_sections
 from kinds import OFF_BOARD, Key, Review, Tips
 from priority import label as _label
 
@@ -36,9 +37,7 @@ def faults(issue: dict) -> list[str]:
     """The conditions of a hot-fix body that no other kind carries, each the issue fails: one Target:
     line, no open question, and an Acceptance Criteria section holding a criterion. format.py reports
     these beside its own checks."""
-    from format import split_sections  # format imports this module
-    from format import label_lines, malformed_label  # format imports this module
-    found = [malformed_label(line, 'Target', 'target branch', '<long-lived branch>')
+    found = [malformed_label(line, _LABEL['label'], 'target branch', '<long-lived branch>')
              for line in label_lines(issue.get('body') or '', **_LABEL)[1]]
     named = _targets(issue)
     if len(named) != 1:
@@ -70,7 +69,6 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
 
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
-    from format import label_lines  # format imports this module
     return label_lines(issue.get('body') or '', **_LABEL)[0]
 
 
@@ -81,9 +79,8 @@ def target(issue: dict) -> str:
 
 
 def issue_fields(body: str) -> list[str]:
-    """Each section of a pull request body holding a line opening with the Target: label in any case, as format.label_field finds it, outside fenced code,
-    the field a hot-fix's Overview carries."""
-    from format import label_field, prose, split_sections  # format imports this module
+    """Each section of a pull request body holding a line opening with the Target: label in any case, as
+    body_text.label_field finds it, outside fenced code: the field a hot-fix's Overview carries."""
     _, sections = split_sections((body or '').replace('\r\n', '\n'))
     field = label_field(**_LABEL)
     held = [heading for heading, lines in sections if any(field.match(line) for line in prose(lines))]

@@ -8,10 +8,12 @@ names the repositories an initiative changes (repositories), and gives an epic b
 """
 import re
 
-from format import PREFIX, cells, id_cell, label_lines, work_table, malformed_label
+from body_text import cells, id_cell, label_lines, malformed_label, work_table
 from title_tags import is_initiative, tags
 from tooling import undeclared
 
+# The Branch: field's label and its case rule, as Initiative Branch states them: read as declared.
+_LABEL = {'label': 'Branch'}
 # An initiative branch: i<initiative-number>/<long-lived branch>.
 INITIATIVE_BRANCH = re.compile(r'^i(\d\d)/(?!e\d\d$)([^/]+)$')
 # An epic base: i<initiative-number>/e<epic-number>/<long-lived branch>, its last segment the long-lived branch;
@@ -24,11 +26,11 @@ def branches(initiative: dict) -> dict[str, str]:
     """Each long-lived branch the initiative declares an initiative branch for, mapped to that branch: every
     Branch: line of its Overview naming i<its number>/<long-lived>. A line of any other form declares nothing,
     and an initiative with none has no initiative branch."""
-    number = PREFIX.match(initiative.get('title') or '')
+    number = (tags(initiative.get('title') or '') or ('',))[0]
     found = {}
-    for value in label_lines(initiative.get('body') or '', 'Branch')[0]:
+    for value in label_lines(initiative.get('body') or '', **_LABEL)[0]:
         named = INITIATIVE_BRANCH.match(value)
-        if number and named and f'I{named[1]}' == number[1]:
+        if number and named and named[1] == number:
             found.setdefault(named[2], value)
     return found
 
@@ -81,10 +83,9 @@ def faults(initiative: dict, checkouts: list | None = None) -> list[str]:
     them, or None without --project. The names are checked only against a readable checkout of every
     repository holding an epic; otherwise, while the initiative declares a branch, they are reported
     unchecked, naming each repository missing, and a checkout of another repository is named and set aside."""
-    number = PREFIX.match(initiative.get('title') or '')
-    own = number[1][1:] if number else 'NN'
-    values, malformed = label_lines(initiative.get('body') or '', 'Branch')
-    found = [malformed_label(line, 'Branch', 'initiative branch', f'i{own}/<long-lived branch>')
+    own = (tags(initiative.get('title') or '') or ('NN',))[0]
+    values, malformed = label_lines(initiative.get('body') or '', **_LABEL)
+    found = [malformed_label(line, _LABEL['label'], 'initiative branch', f'i{own}/<long-lived branch>')
              for line in malformed]
     lived = declared_names(initiative, checkouts, found) if values else None
     seen = set()

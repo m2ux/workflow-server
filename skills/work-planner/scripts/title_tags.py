@@ -1,5 +1,6 @@
-"""The tags an agent-engineering title opens with, [I07], [I07:E00] or [I07:E00:W01]: the one home of
-reading them, which board.py, initiative_branch.py and every other script import.
+"""The tags an agent-engineering title opens with, [I07], [I07:E00] or [I07:E00:W01], read into their
+numbers: tags and is_initiative, and the pattern sync.py and board-reading scripts take. format.py checks a
+title's shape with a pattern of its own.
 """
 import re
 

@@ -18,7 +18,8 @@ from board import Board  # noqa: E402
 import title_tags  # noqa: E402
 from title_tags import is_initiative, tags  # noqa: E402
 from statuses import status_of  # noqa: E402
-from format import cell, description, phrase  # noqa: E402
+from format import description, phrase  # noqa: E402
+from body_text import cell  # noqa: E402
 from sync import Unreadable, attach_links, issue_done, issue_key, links_issue  # noqa: E402
 
 
@@ -113,9 +114,9 @@ class TitleTags(unittest.TestCase):
             with self.subTest(title=title):
                 self.assertFalse(is_initiative(issue(1, title)))
 
-    def test_the_queue_reaches_the_initiative_test_board_owns(self):
+    def test_the_queue_reaches_the_initiative_test_title_tags_owns(self):
         queue = loaded(SCRIPTS / 'board-queue.py')
-        self.assertIs(queue.is_initiative, board.is_initiative)
+        self.assertIs(queue.is_initiative, title_tags.is_initiative)
         self.assertFalse(queue.is_initiative(issue(1, '[I01:W02] Malformed')))
 
 
@@ -147,11 +148,11 @@ def loaded(path: Path):
 
 class SharedPatterns(unittest.TestCase):
     def test_tag_parsing_and_pull_request_homes_import_the_definitions(self):
-        self.assertIs(title_tags.PREFIX, sync.PREFIX)
-        for script, name in (('progress.py', 'PREFIX'), ('progress.py', 'PULL_REF'), ('board-queue.py', 'PULL_REF'),
-                             ('deliver.py', 'PR_REF'), ('renumber.py', 'PR_REF')):
+        for script, name, home in (('sync.py', 'PREFIX', title_tags), ('progress.py', 'PREFIX', title_tags),
+                                   ('progress.py', 'PULL_REF', sync), ('board-queue.py', 'PULL_REF', sync),
+                                   ('deliver.py', 'PR_REF', sync), ('renumber.py', 'PR_REF', sync)):
             with self.subTest(script=script, name=name):
-                self.assertIs(getattr(loaded(SCRIPTS / script), name), getattr(sync, name))
+                self.assertIs(getattr(loaded(SCRIPTS / script), name), getattr(home, name))
 
 
 if __name__ == '__main__':

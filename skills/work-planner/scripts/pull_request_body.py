@@ -13,7 +13,8 @@ line, naming its section; any finding exits 1.
 import argparse
 from pathlib import Path
 
-from format import Template, split_sections
+from format import Template
+from body_text import split_sections
 from kinds import KINDS, interface
 from testplan import rows
 

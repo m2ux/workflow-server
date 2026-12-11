@@ -111,6 +111,8 @@ import re
 import sys
 from pathlib import Path
 
+from body_text import cell, cells, id_cell, prose, split_sections, work_table
+import initiative_branch
 from lane import read_lanes
 from kinds import KINDS, interface, kind_of
 from tooling import Required, origin_repository, read_branches, required_criteria
@@ -150,39 +152,11 @@ OUTCOMES = re.compile(r'→ (AC\d+(?:, AC\d+)*)')
 COVERAGE = re.compile(r'AC\d+(?:, AC\d+)*')
 TASK_RANGE = re.compile(r'W(\d\d)[–-]W(\d\d)')
 LINK = re.compile(r'\[([^\]]*)\]\(([^)]*)\)')
-FENCE = re.compile(r'^ {0,3}(?:```|~~~)')
 EPIC_REF = re.compile(r'(?<![\w:])(?:I(\d\d):)?E(\d\d)(?::W\d\d)?(?![\w:])')
 DEPENDENCY = {
     'epic': re.compile(r'W\d\d(?:[–-]W\d\d)?|E\d\d:W\d\d|I\d\d:E\d\d(?::W\d\d)?|#\d+'),
     'initiative': re.compile(r'E\d\d|I\d\d:E\d\d|#\d+'),
 }
-
-
-def split_sections(text: str) -> tuple[list[str], list[list]]:
-    """Return the lines before the first H2, and [heading, lines] for each H2 section."""
-    preamble, sections, fence = [], [], False
-    for line in text.split('\n'):
-        if FENCE.match(line):
-            fence = not fence
-        m = None if fence else re.match(r'^## (.+?)\s*$', line)
-        if m:
-            sections.append([m[1], []])
-        elif sections:
-            sections[-1][1].append(line)
-        else:
-            preamble.append(line)
-    return preamble, sections
-
-
-def prose(lines: list[str]) -> list[str]:
-    """A section's lines outside fenced code, a fence opening and closing as split_sections reads it."""
-    kept, fence = [], False
-    for line in lines:
-        if FENCE.match(line):
-            fence = not fence
-        elif not fence:
-            kept.append(line)
-    return kept
 
 
 def join_sections(preamble: list[str], sections: list[list]) -> str:
@@ -191,10 +165,6 @@ def join_sections(preamble: list[str], sections: list[list]) -> str:
         content = '\n'.join(lines).strip('\n')
         parts.append(f'## {heading}\n\n{content}' if content else f'## {heading}')
     return '\n\n'.join(parts) + '\n'
-
-
-def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip('|').split('|')]
 
 
 def row(values: list[str]) -> str:
@@ -258,14 +228,6 @@ class Template:
                              if h == 'Work Breakdown' and l.startswith('|')), None)
 
 
-def work_table(body: str) -> tuple[list[str], list[str]]:
-    """An issue body's Work Breakdown header and its data rows."""
-    _, sections = split_sections(body.replace('\r\n', '\n'))
-    lines = next((l for h, l in sections if h == 'Work Breakdown'), [])
-    table = [l for l in lines if l.startswith('|')]
-    return (cells(table[0]), table[2:]) if len(table) >= 2 else ([], [])
-
-
 def epic_issues(body: str) -> dict[str, int]:
     """Map each epic number in an initiative's Work Breakdown to the issue its row id links."""
     header, rows = work_table(body)
@@ -275,37 +237,6 @@ def epic_issues(body: str) -> dict[str, int]:
         if epic:
             found[epic[1]] = int(epic[2])
     return found
-
-
-def overview_lines(body: str) -> list[str]:
-    """The lines of the body's Overview outside fenced code."""
-    _, sections = split_sections((body or '').replace('\r\n', '\n'))
-    return prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
-
-
-def label_field(label: str, any_case: bool = False) -> re.Pattern:
-    """A line opening with label and a colon: plain, indented, bulleted or bold, and capitalised as declared,
-    or in any case where any_case holds, as the field's own definition states its case."""
-    return re.compile(rf'^\s*(?:[-*+]\s+)?(?:\*\*|__)?{re.escape(label)}:', re.I if any_case else 0)
-
-
-def label_lines(body: str, label: str, any_case: bool = False) -> tuple[list[str], list[str]]:
-    """The value each `<label>: `<value>`` line of the body's Overview names, in order, outside fenced code,
-    and each other Overview line opening with the label, which declares nothing, as label_field finds it."""
-    declared = re.compile(rf'^{re.escape(label)}: `([^`\s]+)`\s*$')
-    field = label_field(label, any_case)
-    values, malformed = [], []
-    for line in overview_lines(body):
-        if found := declared.match(line):
-            values.append(found[1])
-        elif field.match(line):
-            malformed.append(line)
-    return values, malformed
-
-
-def malformed_label(line: str, label: str, noun: str, form: str) -> str:
-    """The fault of a line opening with label that declares nothing, quoted as written."""
-    return f'{line!r} declares no {noun}; it reads {label}: `{form}` at the start of a line'
 
 
 def initiative_rows(body: str) -> list[str]:
@@ -332,12 +263,6 @@ def description(line: str, header: list[str]) -> str:
     return phrase(cell(header, cells(line), 'Description'))
 
 
-def cell(header: list[str], r: list[str], column: str) -> str:
-    """A table row's cell in the named column, empty where the table has none."""
-    at = header.index(column) if column in header else None
-    return r[at] if at is not None and at < len(r) else ''
-
-
 def phrase(text: str) -> str:
     """A Description cell's phrase, without the criteria it cites."""
     return text.split(' →', 1)[0].strip()
@@ -353,12 +278,6 @@ def done_mark(value: str) -> str | None:
     if value in ('', TICK):
         return value
     return CHECKBOX.get(value)
-
-
-def id_cell(header: list[str], r: list[str]) -> str:
-    """A row's id cell: the Task column, or the Epic column where the table has no Task."""
-    name = 'Task' if 'Task' in header else 'Epic' if 'Epic' in header else ''
-    return cell(header, r, name) if name else (r[0] if r else '')
 
 
 def row_id(text: str) -> str:
@@ -608,11 +527,10 @@ class Review:
     def check_branches(self) -> None:
         """The Initiative Branch field's validity: each fault initiative_branch.faults finds in the Branch: lines,
         against the --project checkouts."""
-        from initiative_branch import faults  # initiative_branch imports this module
         if self.branches is None and self.projects:
             self.branches = [(read_branches(project), origin_repository(project)) for project in self.projects]
             self.sources.extend(names.source for names, _ in self.branches)
-        self.decide.extend(faults(self.issue, self.branches))
+        self.decide.extend(initiative_branch.faults(self.issue, self.branches))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
         """An initiative's criteria are SMART, local, one invariant each, and carry no stale counts."""

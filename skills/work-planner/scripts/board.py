@@ -78,7 +78,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
+from format import AC, LINK, TICK, done_mark, hrefs, reservation, row_id
+from body_text import cell, id_cell, split_sections
 from initiative_branch import (EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, epic_base_of, merge_target,
                                ref_initiative)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label

@@ -26,7 +26,8 @@ import sys
 from pathlib import Path
 
 from development import ISSUE, Key, read, records, report
-from format import cells, hrefs, id_cell, split_sections
+from format import hrefs
+from body_text import cells, id_cell, split_sections
 from sync import issue_key, pr_repo
 
 PULL = re.compile(r'^https://github\.com/([^/]+/[^/]+)/pull/(\d+)$')

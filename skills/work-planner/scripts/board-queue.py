@@ -36,7 +36,8 @@ from board import READY_UNDER, Board, Resolution, criteria_met, delivers, epic_s
 from title_tags import is_initiative, tags
 from lane import check_unit, label as lane_label, read_lanes
 from priority import rank
-from format import cell, id_cell, row_id
+from format import row_id
+from body_text import cell, id_cell
 from kinds import OFF_BOARD, interface, kind_of
 from statuses import PLACED, QUEUE, Changes, Jurisdiction, StatusField, board_items, label
 from sync import PULL_REF, Unreadable, attach_links, issue_key, pull_requests

@@ -114,8 +114,8 @@ from pathlib import Path
 from title_tags import PREFIX
 from tooling import TOOLING_BRANCH, git, long_lived_names, read_branches
 from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, ref_initiative, repositories
-from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell,
-                    join_sections, row, row_id, split_sections)
+from format import Review, Template, AC, LINK, TICK, cited, join_sections, row, row_id
+from body_text import cell, cells, id_cell, split_sections
 from kinds import interface, kind_of
 import testplan
 
