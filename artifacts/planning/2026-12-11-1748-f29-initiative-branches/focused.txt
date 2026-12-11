@@ -24,8 +24,10 @@ test_initiative_syncs_pass_the_pull_request_records (test_documents.EpicDelivery
 Sync Initiative reads an initiative review among its pull requests, so every call supplies them. ... ok
 test_sync_epic_calls_pass_the_epic_bases (test_documents.EpicDeliveryCallers.test_sync_epic_calls_pass_the_epic_bases) ... ok
 test_sync_epic_takes_the_epic_bases (test_documents.EpicDeliveryCallers.test_sync_epic_takes_the_epic_bases) ... ok
+test_every_call_names_the_input (test_documents.InitiativeInputs.test_every_call_names_the_input) ... ok
+test_every_sync_command_block_passes_the_input (test_documents.InitiativeInputs.test_every_sync_command_block_passes_the_input) ... ok
 
 ----------------------------------------------------------------------
-Ran 24 tests in 2.166s
+Ran 26 tests in 1.008s
 
 OK
