@@ -1,0 +1,33 @@
+test_every_kind_module_supplies_the_operations_its_kind_answers_through_the_interface (test_kinds.RegistrationCoverage.test_every_kind_module_supplies_the_operations_its_kind_answers_through_the_interface) ... ok
+test_every_registered_kind_maps_to_its_own_module (test_kinds.RegistrationCoverage.test_every_registered_kind_maps_to_its_own_module) ... ok
+test_no_general_script_branches_on_a_kind_name (test_kinds.RegistrationCoverage.test_no_general_script_branches_on_a_kind_name) ... ok
+test_select_gives_each_issue_the_kind_that_claims_it (test_kinds.RegistrationCoverage.test_select_gives_each_issue_the_kind_that_claims_it) ... ok
+test_the_registry_reaches_each_kind_module (test_kinds.RegistrationCoverage.test_the_registry_reaches_each_kind_module) ... ok
+test_the_scan_finds_each_form_of_branch (test_kinds.RegistrationCoverage.test_the_scan_finds_each_form_of_branch) ... ok
+test_each_predicates_implementation_appears_in_its_home_alone (test_shared.OneImplementation.test_each_predicates_implementation_appears_in_its_home_alone) ... ok
+test_each_shared_name_is_defined_in_its_home_alone (test_shared.OneImplementation.test_each_shared_name_is_defined_in_its_home_alone) ... ok
+test_every_script_using_a_shared_name_imports_it_from_its_home (test_shared.OneImplementation.test_every_script_using_a_shared_name_imports_it_from_its_home) ... ok
+test_sync_and_the_board_agree_on_an_epic_base_of_an_undeclared_branch (test_shared.OneImplementation.test_sync_and_the_board_agree_on_an_epic_base_of_an_undeclared_branch) ... ok
+test_sync_holds_only_sync_reporting (test_shared.OneImplementation.test_sync_holds_only_sync_reporting) ... ok
+test_each_invocation_shape_has_one_specification (test_documents.OneSpecificationPerInvocation.test_each_invocation_shape_has_one_specification) ... ok
+test_the_epic_sync_is_specified_in_the_epic_body (test_documents.OneSpecificationPerInvocation.test_the_epic_sync_is_specified_in_the_epic_body) ... ok
+test_the_shape_reads_a_subcommand_and_a_record (test_documents.OneSpecificationPerInvocation.test_the_shape_reads_a_subcommand_and_a_record) ... ok
+test_align_mode_follows_review_pull_request (test_documents.OperationsOwnTheirOutput.test_align_mode_follows_review_pull_request) ... ok
+test_change_overview_applies_the_overview_population (test_documents.OperationsOwnTheirOutput.test_change_overview_applies_the_overview_population) ... ok
+test_every_draft_review_pull_request_is_opened_through_review_pull_request (test_documents.OperationsOwnTheirOutput.test_every_draft_review_pull_request_is_opened_through_review_pull_request) ... ok
+test_proposal_population_is_the_proposal_body_operation (test_documents.OperationsOwnTheirOutput.test_proposal_population_is_the_proposal_body_operation) ... ok
+test_sync_mode_follows_issue_delivery_and_review_pull_request (test_documents.OperationsOwnTheirOutput.test_sync_mode_follows_issue_delivery_and_review_pull_request) ... ok
+test_hot_fix_operations_change_only_its_board_item (test_documents.ProtocolShapedOperations.test_hot_fix_operations_change_only_its_board_item) ... ok
+test_no_artifact_holds_them_or_calls_a_protocol (test_documents.ProtocolShapedOperations.test_no_artifact_holds_them_or_calls_a_protocol) ... ok
+test_pull_request_operations_update_no_branch (test_documents.ProtocolShapedOperations.test_pull_request_operations_update_no_branch) ... ok
+test_reads_only_read (test_documents.ProtocolShapedOperations.test_reads_only_read) ... ok
+test_the_hot_fix_review_and_task_merge_are_protocols (test_documents.ProtocolShapedOperations.test_the_hot_fix_review_and_task_merge_are_protocols) ... ok
+test_delivery_branches_holds_the_rule (test_documents.PlanningRecordsBranchHome.test_delivery_branches_holds_the_rule) ... ok
+test_every_file_naming_the_branch_links_delivery_branches (test_documents.PlanningRecordsBranchHome.test_every_file_naming_the_branch_links_delivery_branches) ... ok
+test_no_file_links_the_rules_for_it (test_documents.PlanningRecordsBranchHome.test_no_file_links_the_rules_for_it) ... ok
+test_rules_links_it_without_restating_it (test_documents.PlanningRecordsBranchHome.test_rules_links_it_without_restating_it) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 1.027s
+
+OK

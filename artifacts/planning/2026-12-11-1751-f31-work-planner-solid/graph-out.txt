@@ -1,0 +1,64 @@
+agent_review top: ['review_records'] lazy: []
+align top: ['body_text'] lazy: []
+board top: ['body_text', 'initiative_branch', 'issue_records', 'review_records', 'statuses', 'title_tags', 'tooling'] lazy: []
+board-queue top: ['board', 'body_text', 'issue_records', 'kinds', 'lanes', 'priority', 'review_records', 'statuses', 'title_tags'] lazy: []
+body_text top: [] lazy: []
+closure top: ['body_text', 'issue_records'] lazy: []
+closure-sweep top: ['closure', 'issue_records'] lazy: []
+deliver top: ['board', 'body_text', 'deps', 'initiative_branch', 'issue_records', 'kinds', 'lanes', 'priority', 'review_records', 'statuses', 'testplan', 'title_tags', 'tooling'] lazy: []
+delivery-branches top: [] lazy: []
+deps top: ['body_text', 'lanes'] lazy: []
+development top: ['issue_records'] lazy: []
+development-link top: ['development', 'issue_records'] lazy: []
+dispatch top: ['kinds', 'lanes'] lazy: []
+epic top: ['lanes', 'title_tags'] lazy: []
+format top: ['body_text', 'initiative_branch', 'issue_records', 'kinds', 'templates', 'title_tags', 'tooling'] lazy: []
+hotfix top: ['body_text', 'issue_records', 'kinds', 'priority', 'review_records'] lazy: []
+initiative top: ['body_text', 'title_tags'] lazy: []
+initiative_branch top: ['body_text', 'title_tags', 'tooling'] lazy: []
+issue_records top: [] lazy: []
+kinds top: ['issue_records'] lazy: []
+lane top: ['lanes'] lazy: []
+lanes top: ['body_text'] lazy: []
+linked-pull-requests top: ['body_text', 'development', 'issue_records'] lazy: []
+links-by-issue top: ['development', 'issue_records'] lazy: []
+links-by-pull-request top: ['development', 'issue_records'] lazy: []
+orphans top: ['issue_records', 'kinds', 'title_tags'] lazy: []
+priority top: [] lazy: []
+progress top: ['board', 'body_text', 'issue_records', 'kinds', 'priority', 'statuses', 'title_tags'] lazy: []
+proposal top: ['initiative', 'issue_records'] lazy: []
+pull_request_body top: ['body_text', 'kinds', 'templates', 'testplan'] lazy: []
+renumber top: ['title_tags'] lazy: []
+review_records top: ['initiative_branch', 'kinds', 'title_tags'] lazy: []
+revision-check top: [] lazy: []
+standalone top: ['kinds', 'title_tags'] lazy: []
+statuses top: ['issue_records', 'kinds', 'title_tags'] lazy: []
+sync top: ['body_text', 'format', 'initiative_branch', 'issue_records', 'kinds', 'templates', 'testplan', 'title_tags', 'tooling'] lazy: []
+task top: ['title_tags'] lazy: []
+templates top: ['body_text', 'kinds'] lazy: []
+testplan top: ['body_text'] lazy: []
+title_tags top: ['issue_records', 'kinds'] lazy: []
+tooling top: [] lazy: []
+
+top-level cycles: []
+cycle incl lazy: hotfix -> kinds -> hotfix
+cycle incl lazy: kinds -> standalone -> kinds
+cycle incl lazy: kinds -> task -> title_tags -> kinds
+cycle incl lazy: hotfix -> review_records -> kinds -> hotfix
+cycle incl lazy: epic -> title_tags -> kinds -> epic
+cycle incl lazy: initiative -> title_tags -> kinds -> initiative
+cycle incl lazy: kinds -> standalone -> title_tags -> kinds
+cycle incl lazy: initiative -> title_tags -> kinds -> proposal -> initiative
+cycle incl lazy: hotfix -> review_records -> title_tags -> kinds -> hotfix
+cycle incl lazy: hotfix -> review_records -> initiative_branch -> title_tags -> kinds -> hotfix
+command scripts: ['agent_review', 'align', 'board', 'board-queue', 'closure', 'closure-sweep', 'deliver', 'delivery-branches', 'deps', 'development-link', 'dispatch', 'format', 'lane', 'linked-pull-requests', 'links-by-issue', 'links-by-pull-request', 'orphans', 'progress', 'pull_request_body', 'renumber', 'revision-check', 'sync', 'testplan']
+subject modules: ['body_text', 'development', 'epic', 'hotfix', 'initiative', 'initiative_branch', 'issue_records', 'kinds', 'lanes', 'priority', 'proposal', 'review_records', 'standalone', 'statuses', 'task', 'templates', 'title_tags', 'tooling']
+edge board-queue (command) -> board (command)
+edge closure-sweep (command) -> closure (command)
+edge deliver (command) -> board (command)
+edge deliver (command) -> deps (command)
+edge deliver (command) -> testplan (command)
+edge progress (command) -> board (command)
+edge pull_request_body (command) -> testplan (command)
+edge sync (command) -> format (command)
+edge sync (command) -> testplan (command)

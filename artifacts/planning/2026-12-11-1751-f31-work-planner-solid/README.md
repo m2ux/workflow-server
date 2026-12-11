@@ -12,6 +12,12 @@ A SOLID audit of the skill found nine structural defects in `workspace`: rules w
 
 | Artifact | What it holds |
 | --- | --- |
+| [F31 work item](f31.md) | Declared files, design and test plan |
+| [Validation](validation.md) | Tested revision and each test plan row's result |
+| [Focused Results](focused.txt) | The criterion tests' verbose output |
+| [Suite Results](suite.txt) | Complete Work Planner test result |
+| [Checker Output](check.txt) | Skill file checker result |
+| [Import Graph](graph-out.txt) | The scripts' import graph and layer edges at the tested head |
 
 ## Links
 
