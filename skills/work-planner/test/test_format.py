@@ -1128,9 +1128,40 @@ class InitiativeBranches(unittest.TestCase):
                       checked.stdout)
         self.assertNotIn('Branch: `i07/main` names', checked.stdout)
         self.assertNotIn('config/branches declares', unchecked.stdout)
-        self.assertIn('initiative branches unchecked: --project is a checkout of o/elsewhere, which neither the '
-                      'initiative nor its epics live in', elsewhere.stdout)
+        self.assertIn('initiative branches: --project is a checkout of o/elsewhere, which holds no epic of the '
+                      'initiative', elsewhere.stdout)
+        self.assertIn('initiative branches unchecked: no --project checkout of o/r', elsewhere.stdout)
         self.assertNotIn('config/branches declares', elsewhere.stdout)
+
+    def test_a_branch_is_checked_against_every_repository_holding_an_epic(self):
+        """The epics live in o/r and o/other, and a Depends on cell links o/third, which holds none: i07/develop
+        applies where o/other declares develop, so it is a fault only when no supplied checkout declares it, and
+        unchecked while a repository holding an epic has no checkout."""
+        from fixtures import declared, git
+        table = ('## Work Breakdown\n\n| Epic | Description | Coverage | Depends on | Done |\n'
+                 '| --- | --- | --- | --- | --- |\n'
+                 '| [E00](https://github.com/o/r/issues/2) | Work | AC1 | | |\n'
+                 '| [E01](https://github.com/o/other/issues/3) | Work | AC1 | '
+                 '[I05:E00](https://github.com/o/third/issues/9) | |\n')
+        given = self.initiative('Branch: `i07/develop`', 'Branch: `i07/mian`')
+        given['body'] += '\n' + table
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'issue.json'
+            path.write_text(json.dumps(given))
+            projects = []
+            for name, origin, lived in (('r', 'o/r', ('main',)), ('other', 'o/other', ('main', 'develop'))):
+                project = declared(root / name, *lived)
+                git(Path(project[1]), 'remote', 'add', 'origin', f'https://github.com/{origin}.git')
+                projects.append(project)
+            partial = run('format.py', str(path), *projects[0])
+            both = run('format.py', str(path), *projects[0], *projects[1])
+        self.assertIn('initiative branches unchecked: no --project checkout of o/other', partial.stdout)
+        self.assertNotIn('config/branches declares', partial.stdout)
+        self.assertNotIn('unchecked', both.stdout)
+        self.assertNotIn('Branch: `i07/develop` names', both.stdout)
+        self.assertIn('Branch: `i07/mian` names mian, which is no long-lived branch config/branches declares',
+                      both.stdout)
 
     def test_prose_opening_with_the_word_branch_is_no_declaration(self):
         r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))

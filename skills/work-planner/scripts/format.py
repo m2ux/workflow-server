@@ -94,9 +94,10 @@ Left to decide, since each needs new content or a judgement:
   - an unfilled {{...}} field or #E00 placeholder
   - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
     read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
-    another names; with --project, a checkout of one repository the initiative changes, one naming a
-    long-lived branch that repository's config/branches does not declare, as sync.read_branches reads it,
-    and the check unchecked when those names are unevaluable or the checkout's origin is another repository
+    another names; given a --project checkout of each repository holding an epic of the initiative, one
+    naming a long-lived branch none of their config/branches declares, as sync.read_branches reads them;
+    the check unchecked, naming each such repository without a readable checkout; and a checkout of
+    another repository named and set aside
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
     initiative's table does not list, or any at all when an epic is checked without --initiative
   - an epic lacking a criterion its project requires, and required criteria that are unevaluable
@@ -312,12 +313,12 @@ def initiative_branches(initiative: dict) -> dict[str, str]:
 
 
 def initiative_repositories(initiative: dict) -> set[str]:
-    """The repositories, owner/name in lower case, holding the initiative's issue or an epic its Work Breakdown
-    links: the repositories the initiative changes."""
-    found = {(initiative.get('repository_url') or '').split('/repos/', 1)[-1].lower()}
-    for line in work_table(initiative.get('body') or '')[1]:
-        found |= {repo.lower() for repo in re.findall(r'github\.com/([^/\s]+/[^/\s]+)/issues/\d+', line)}
-    return found - {''}
+    """The repositories, owner/name in lower case, holding an epic the Epic cell of an initiative's Work
+    Breakdown row links, or the initiative's own while it links none: the repositories it changes."""
+    header, rows = work_table(initiative.get('body') or '')
+    found = {repo.lower() for line in rows
+             for repo in re.findall(r'github\.com/([^/\s]+/[^/\s]+)/issues/\d+', id_cell(header, cells(line)))}
+    return found or {(initiative.get('repository_url') or '').split('/repos/', 1)[-1].lower()} - {''}
 
 
 def branch_faults(initiative: dict, lived: tuple[str, ...] | None = None) -> list[str]:
@@ -517,15 +518,15 @@ def required_criteria(project: str) -> Required:
 class Review:
     def __init__(self, issue: dict, initiative: dict | None = None, epics: list[dict] | None = None,
                  prs: list[dict] | None = None, required: Required | None = None,
-                 files: dict[int, list[str]] | None = None, branches=None):
+                 files: dict[int, list[str]] | None = None, branches: list | None = None):
         self.issue = issue
         self.initiative = initiative
         self.epics = {e['number']: title_name(e['title']) for e in epics or []}
         self.prs = prs or []
         self.required = required
-        # The long-lived branches the --project checkout's config/branches declares, as sync.read_branches
-        # reads them, and the repository its origin names, for an initiative; None without --project.
-        self.branches = branches
+        # For each --project checkout, the long-lived branches its config/branches declares, as
+        # sync.read_branches reads them, and the repository its origin names; empty without --project.
+        self.branches = branches or []
         self.files = files or {}
         self.fixed: list[str] = []
         self.apply: list[str] = []
@@ -689,17 +690,8 @@ class Review:
         self.check_outcomes(sections)
         if self.kind == 'initiative':
             lived = None
-            if self.branches is not None and overview_values(self.issue.get('body') or '', 'Branch'):
-                branches, checkout = self.branches
-                changed = initiative_repositories(self.issue)
-                if checkout.lower() not in changed:
-                    self.decide.append(f'initiative branches unchecked: --project is a checkout of '
-                                       f'{checkout or "no GitHub repository"}, which neither the initiative nor '
-                                       'its epics live in')
-                elif branches.problem:
-                    self.decide.append(f'initiative branches unchecked: {branches.source} {branches.problem}')
-                else:
-                    lived = branches.names
+            if self.branches and overview_values(self.issue.get('body') or '', 'Branch'):
+                lived = self.declared_names()
             self.decide.extend(branch_faults(self.issue, lived))
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
@@ -711,6 +703,28 @@ class Review:
         if re.search(r'#E\d\d\b', fixed):
             self.decide.append('unreplaced #Exx placeholder')
         return fixed
+
+    def declared_names(self) -> tuple[str, ...] | None:
+        """The long-lived branches the --project checkouts declare between them, one checkout for each
+        repository holding an epic of the initiative, or None, with why, while any such repository has no
+        readable checkout: a Branch: line applies only where the initiative's epics change its long-lived
+        branch, so a name is checked only against every repository it could apply in. A checkout of
+        another repository is named and set aside."""
+        changed = initiative_repositories(self.issue)
+        supplied = {}
+        for branches, checkout in self.branches:
+            if checkout.lower() in changed:
+                supplied[checkout.lower()] = branches
+            else:
+                self.decide.append(f'initiative branches: --project is a checkout of '
+                                   f'{checkout or "no GitHub repository"}, which holds no epic of the initiative')
+        missing = sorted(changed - set(supplied))
+        unread = [f'{branches.source} {branches.problem}' for branches in supplied.values() if branches.problem]
+        if missing or unread:
+            why = [f"no --project checkout of {', '.join(missing)}"] if missing else []
+            self.decide.append(f"initiative branches unchecked: {'; '.join(why + unread)}")
+            return None
+        return tuple(sorted({name for branches in supplied.values() for name in branches.names}))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
         """An initiative's criteria are SMART, local, one invariant each, and carry no stale counts."""
@@ -1224,21 +1238,21 @@ def main() -> int:
     parser.add_argument('--files', action='append', default=[], metavar='NUMBER=FILE',
                         help='epic: a pull request\'s changed files, one path per line; repeat for each '
                         'pull request reaching a declared branch')
-    parser.add_argument('--project', default='', help='epic: any checkout of the repository whose '
-                        'config/required-criteria.json declares the required criteria; initiative: a checkout '
-                        'of one repository the initiative or its epics live in, whose config/branches its '
-                        'Branch: lines are checked against')
+    parser.add_argument('--project', action='append', default=[], help='epic: any checkout of the repository '
+                        'whose config/required-criteria.json declares the required criteria; initiative: a '
+                        'checkout of each repository holding one of its epics, repeated, whose config/branches '
+                        'between them its Branch: lines are checked against')
     args = parser.parse_args()
 
     issue = json.loads(Path(args.issue).read_text())
     initiative = json.loads(Path(args.initiative).read_text()) if args.initiative else None
     epics = [json.loads(Path(e).read_text()) for e in args.epic or []]
     prs = [json.loads(l) for l in Path(args.prs).read_text().splitlines() if l.strip()] if args.prs else None
-    required = required_criteria(args.project) if args.project else None
+    required = required_criteria(args.project[0]) if args.project else None
     branches = None
     if args.project:
         from sync import origin_repository, read_branches  # sync imports this module
-        branches = (read_branches(args.project), origin_repository(args.project))
+        branches = [(read_branches(project), origin_repository(project)) for project in args.project]
     files = {}
     for given in args.files:
         number, _, path = given.partition('=')
