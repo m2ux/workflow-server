@@ -867,7 +867,7 @@ class ProducerOutputs(unittest.TestCase):
                 output = self.survey(base=base)
                 self.assertIn('blocked I07:E01:W02', output)
                 self.assertIn(f'output #944 W02: E00:W01 #9 {self.produced[:12]} unverified: it merged into '
-                              f'{base}, which is neither an epic base nor a long-lived branch', output)
+                              f'{base}, which is neither an epic base, an initiative branch nor a long-lived branch', output)
 
     def test_a_pushed_engineering_output_is_available_without_product_ancestry(self):
         self.point('engineering', self.produced)

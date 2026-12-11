@@ -206,7 +206,7 @@ def landing(base: str) -> str:
 
 def off_route(pull: dict) -> str:
     base = (pull.get('base') or {}).get('ref') or ''
-    return f'it merged into {base}, which is neither an epic base nor a long-lived branch'
+    return f'it merged into {base}, which is neither an epic base, an initiative branch nor a long-lived branch'
 
 
 class Outputs:
@@ -215,11 +215,13 @@ class Outputs:
 
     It is available when its commit is an ancestor of the consumer epic's base on the output's
     long-lived branch, as the remote holds it, or, while the consumer has no base there, of its
-    initiative's branch for that long-lived branch where the remote holds one, else of that branch. A linked commit is available on the remote planning-records branch, which has no epic
-    base. A merge into the producer's own base alone is not availability. Every reading is recorded
-    in lines, naming the producer row, the output, the consumer commit and the answer. An output with no commit, one the checkout
-    does not hold, one merged into a branch that is neither an epic base, an initiative branch nor a long-lived branch, such
-    as a task branch, or a reading with no project is unverified, and leaves the row unmet."""
+    initiative's branch for that long-lived branch where the remote holds one, else of that branch.
+    A linked commit is available on the remote planning-records branch, which has no epic base. A
+    merge into the producer's own base alone is not availability. Every reading is recorded in
+    lines, naming the producer row, the output, the consumer commit and the answer. An output with
+    no commit, one the checkout does not hold, one merged into a branch that is neither an epic
+    base, an initiative branch nor a long-lived branch, such as a task branch, or a reading with no
+    project is unverified, and leaves the row unmet."""
 
     def __init__(self, project: str = ''):
         self.project = project

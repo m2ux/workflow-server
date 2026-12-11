@@ -102,8 +102,8 @@ class RowPrerequisites(unittest.TestCase):
         board = Board({('o/other', 2): upstream, key: consumer}, [], 'o/r', pulls)
         self.assertIs(board.met(dependency, key, {}, 'consumer'), Resolution.UNMET)
         self.assertEqual(board.outputs.lines, ['consumer: I02:E00:W01 o/other#9 unverified: it merged into '
-                                               'i02/e00/w02-stack, which is neither an epic base nor a '
-                                               'long-lived branch'])
+                                               'i02/e00/w02-stack, which is neither an epic base, an initiative '
+                                               'branch nor a long-lived branch'])
 
     def test_an_integration_merged_before_the_delivery_does_not_carry_it(self):
         upstream = issue(2, '[I02:E00] Producer: Work', repo='o/other',

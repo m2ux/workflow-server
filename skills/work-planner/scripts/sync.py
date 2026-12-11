@@ -62,8 +62,8 @@ is closable once every criterion is ticked, every epic row is delivered, and eac
 declares has merged into its long-lived branch: its initiative review pull request, whose head is the
 initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
 reported unmerged, naming an open pull request that merges it. An initiative sync needs --prs, and an
-epic sync --initiative, since without either a declared initiative branch would read as none. An open or merged pull
-request from an initiative branch into any other branch is reported target.
+epic sync --initiative, since without either a declared initiative branch would read as none. An open
+or merged pull request from an initiative branch into any other branch is reported target.
 
 Reported for each acceptance criterion of a task, epic or initiative:
   - ready to verify: unticked after automatic evidence, and every row citing it is delivered (for a task issue, its pull
@@ -415,7 +415,8 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) 
 
     A base is associated when a pull request naming this epic targets it or names it as head. It has merged when a
     pull request with that head and the branch it merges into, as integration_target names it, as its base has
-    merged, or one into its long-lived branch: a base merged there stays merged. An open pull request that would merge it is named on the report line."""
+    merged, or one into its long-lived branch: a base merged there stays merged. An open pull request that
+    would merge it is named on the report line."""
     associated: set[tuple[str, str]] = set()
     merged: set[tuple[str, str]] = set()
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
