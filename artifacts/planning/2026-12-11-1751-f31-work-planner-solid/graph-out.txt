@@ -34,20 +34,20 @@ revision-check top: [] lazy: []
 standalone top: ['kinds', 'title_tags'] lazy: []
 statuses top: ['issue_records', 'kinds', 'title_tags'] lazy: []
 sync top: ['body_text', 'format', 'initiative_branch', 'issue_records', 'kinds', 'templates', 'testplan', 'title_tags', 'tooling'] lazy: []
-task top: ['title_tags'] lazy: []
+task top: ['issue_records', 'title_tags'] lazy: []
 templates top: ['body_text', 'kinds'] lazy: []
 testplan top: ['body_text'] lazy: []
-title_tags top: ['issue_records', 'kinds'] lazy: []
+title_tags top: ['kinds'] lazy: []
 tooling top: [] lazy: []
 
 top-level cycles: []
-cycle incl lazy: hotfix -> kinds -> hotfix
 cycle incl lazy: kinds -> standalone -> kinds
-cycle incl lazy: kinds -> task -> title_tags -> kinds
-cycle incl lazy: hotfix -> review_records -> kinds -> hotfix
+cycle incl lazy: hotfix -> kinds -> hotfix
 cycle incl lazy: epic -> title_tags -> kinds -> epic
 cycle incl lazy: initiative -> title_tags -> kinds -> initiative
 cycle incl lazy: kinds -> standalone -> title_tags -> kinds
+cycle incl lazy: kinds -> task -> title_tags -> kinds
+cycle incl lazy: hotfix -> review_records -> kinds -> hotfix
 cycle incl lazy: initiative -> title_tags -> kinds -> proposal -> initiative
 cycle incl lazy: hotfix -> review_records -> title_tags -> kinds -> hotfix
 cycle incl lazy: hotfix -> review_records -> initiative_branch -> title_tags -> kinds -> hotfix

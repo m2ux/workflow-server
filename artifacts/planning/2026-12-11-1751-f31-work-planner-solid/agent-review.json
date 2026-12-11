@@ -1,0 +1,52 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1753",
+    "head": "a92e4052cd292f211f598d009df52b76f3920735",
+    "base": "76ee5efb880d44c0509476f692f4b8ab6fa151e4",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/agent-review.json",
+    "reviewer": "Independent read-only review sub-agents: (1) full review of 76ee5efb..6b1bfb45; (2) fix-round review of 6b1bfb45..7e6679a5; (3) review of the nit fixes 7e6679a5..6acb14e4; (4) two checks of the docstring rewraps 6acb14e4..01301081 and 6acb14e4..a92e4052, the last clean. Fixes made by the delivery session.",
+    "reviewed_at": "2026-12-11T23:30:00+00:00",
+    "scope": "Complete diff 76ee5efb..6b1bfb45 in skills/work-planner, read in full for kinds.py, format.py (against the base), the six kind modules, title_tags.py, body_text.py, issue_records.py, templates.py, review_records.py and initiative_branch.py; diffs of sync.py, board.py, deliver.py, statuses.py, orphans.py, progress.py, board-queue.py, closure, development and links scripts, pull_request_body.py, testplan.py, tooling.py and lane.py/lanes.py; the whole prose diff and callers issue-delivery.md, review-pull-request.md, change-overview.md, epic.md and acceptance-criteria.md; the test diff for removed assertions. Fix rounds re-checked the change since each reviewed head and the findings it fixed. Behaviour changes judged intended: sync.for_epic sets apart an epic-base head whether or not its branch is declared, agreeing with board.delivers as the issue requires; deliver.epic_bases no longer offers a task branch as a base; landing replaces a last-segment split; records reads a single JSON object as one record; orphans reads [I07:W01] and a tag with no following space as plan-tagged, as format.py selects their kind. Rejected speculative edges: Check Epic Readiness saving a Normalized body (normalisation is for closed epics only); Change Overview's existing-record path (step 3 populates the record); a long-lived branch named like w01; a Kind operation name colliding with a kind module's import; a four-level tag labelled type:task. Rejected as pre-existing at the base: Tick Epic Criteria runs Sync Epic naming the project checkout and fetched epic bases, which Issue Delivery's Remaining Criteria chain does not supply; at 76ee5efb its command specification named the same inputs for the same callers, both flags are optional, and test_documents.EpicDeliveryCallers requires every Sync Epic call to name the bases. Arising standalone issue https://github.com/m2ux/workflow-server/issues/1754 holds the command-script library edges, the epic and initiative sync flows still in sync.py, and four prose writes outside their subject (Produce Agent Review's arising-issue save, Sync's theme board copy, Unit Dispatch's Delivery Brief, Change Overview's overview link), each present at 76ee5efb.",
+    "criteria": "AC1 test_kinds.RegistrationCoverage; AC2 test_shared.OneImplementation; AC3 check_skill_files.py, test_documents.ProtocolShapedOperations and inspection; AC4 test_documents.OneSpecificationPerInvocation and OperationsOwnTheirOutput; AC5 test_documents.PlanningRecordsBranchHome and inspection; AC6 full suite with existing assertions kept. Reviewer found AC2-AC6 met at 6b1bfb45 and AC1 met once findings 1-2 were fixed.",
+    "validation": "Full suite at a92e4052: 1308 tests, OK, 1 skipped. check_skill_files.py skills/work-planner: 68 files, 0 findings. Import graph: no module-load cycle; no subject module imports a command script. Reviewer differential run of format.Review over 864 title, label and body cases: no difference between base and 6b1bfb45. Reviewer selection and orphans differential runs: identical between 6b1bfb45 and 7e6679a5.",
+    "findings": [
+      {
+        "description": "kinds.Defaults could mask a missing operation: a module omitting unit would become a delivery unit, the default review rule held only the head, weaker than the general head-and-base rule, and the default delivery_fault contradicted unit.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/7e6679a5a1b91c5a325d04c4bf21891db6d93d7a"
+      },
+      {
+        "description": "AC1 leftovers: title_tags.plan_level held the task kind's type:task rule, and orphans.py checked type:proposal itself.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/7e6679a5a1b91c5a325d04c4bf21891db6d93d7a"
+      },
+      {
+        "description": "Align and Sync draft-review callers did not pass Review Pull Request the epic's issue and the task merges into the base.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/7e6679a5a1b91c5a325d04c4bf21891db6d93d7a"
+      },
+      {
+        "description": "Nits: initiative.py docstring said only the registry imports it; templates.BODY_ARTIFACTS served tests alone; format.py docstring repeated the registry and lacked blank lines before epic_issues.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/7e6679a5a1b91c5a325d04c4bf21891db6d93d7a"
+      },
+      {
+        "description": "Nits from the fix-round review: format.py docstring line over length, test_templates' misleading BODY_ARTIFACTS alias, and no test pinning that an [I07] tag labelled type:task selects the task kind.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6acb14e440264826eb10f1fce366d81dd059a212"
+      },
+      {
+        "description": "Nit: format.py's kind paragraph wrapped raggedly after the length fix.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/a92e4052cd292f211f598d009df52b76f3920735"
+      }
+    ]
+  }
+]

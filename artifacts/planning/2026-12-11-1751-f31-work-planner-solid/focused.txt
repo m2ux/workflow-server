@@ -1,3 +1,4 @@
+test_each_registered_module_states_whether_it_is_a_unit_and_a_unit_supplies_its_delivery_rules (test_kinds.RegistrationCoverage.test_each_registered_module_states_whether_it_is_a_unit_and_a_unit_supplies_its_delivery_rules) ... ok
 test_every_kind_module_supplies_the_operations_its_kind_answers_through_the_interface (test_kinds.RegistrationCoverage.test_every_kind_module_supplies_the_operations_its_kind_answers_through_the_interface) ... ok
 test_every_registered_kind_maps_to_its_own_module (test_kinds.RegistrationCoverage.test_every_registered_kind_maps_to_its_own_module) ... ok
 test_no_general_script_branches_on_a_kind_name (test_kinds.RegistrationCoverage.test_no_general_script_branches_on_a_kind_name) ... ok
@@ -28,6 +29,6 @@ test_no_file_links_the_rules_for_it (test_documents.PlanningRecordsBranchHome.te
 test_rules_links_it_without_restating_it (test_documents.PlanningRecordsBranchHome.test_rules_links_it_without_restating_it) ... ok
 
 ----------------------------------------------------------------------
-Ran 28 tests in 1.027s
+Ran 29 tests in 1.074s
 
 OK

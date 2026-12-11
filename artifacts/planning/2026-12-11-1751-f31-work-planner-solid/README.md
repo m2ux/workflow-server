@@ -13,11 +13,18 @@ A SOLID audit of the skill found nine structural defects in `workspace`: rules w
 | Artifact | What it holds |
 | --- | --- |
 | [F31 work item](f31.md) | Declared files, design and test plan |
+| [Agent Review](agent-review.json) | Exact-head review of PR #1753, its fixed findings and exclusions |
 | [Validation](validation.md) | Tested revision and each test plan row's result |
 | [Focused Results](focused.txt) | The criterion tests' verbose output |
 | [Suite Results](suite.txt) | Complete Work Planner test result |
 | [Checker Output](check.txt) | Skill file checker result |
 | [Import Graph](graph-out.txt) | The scripts' import graph and layer edges at the tested head |
+
+## Plan Changes
+
+| Change | State |
+| --- | --- |
+| Arising standalone issue [#1754](https://github.com/m2ux/workflow-server/issues/1754): command-script library edges, the epic and initiative sync flows in sync.py, and four prose writes outside their subject | Applied: saved on no board, as a standalone issue's Placement states |
 
 ## Links
 
@@ -25,4 +32,6 @@ A SOLID audit of the skill found nine structural defects in `workspace`: rules w
 | --- | --- |
 | Hot-fix issue | [F31 #1751](https://github.com/m2ux/workflow-server/issues/1751) |
 | Source audit | [F29 #1748](https://github.com/m2ux/workflow-server/issues/1748) |
+| Pull request | [#1753](https://github.com/m2ux/workflow-server/pull/1753) |
+| Arising issue | [#1754](https://github.com/m2ux/workflow-server/issues/1754) |
 | Theme board | [Project 17 — Process: How Work Is Planned and Delivered](https://github.com/users/m2ux/projects/17) |
