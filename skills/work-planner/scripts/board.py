@@ -214,8 +214,8 @@ class Outputs:
     the repository project locates.
 
     It is available when its commit is an ancestor of the consumer epic's base on the output's
-    long-lived branch, as the remote holds it, or, while the consumer has no base there, of its
-    initiative's branch for that long-lived branch where the remote holds one, else of that branch.
+    long-lived branch, as the remote holds it, or, while the consumer has no base there, of the
+    initiative branch its initiative declares for that long-lived branch, else of that branch.
     A linked commit is available on the remote planning-records branch, which has no epic base. A
     merge into the producer's own base alone is not availability. Every reading is recorded in
     lines, naming the producer row, the output, the consumer commit and the answer. An output with
@@ -223,8 +223,11 @@ class Outputs:
     base, an initiative branch nor a long-lived branch, such as a task branch, or a reading with no
     project is unverified, and leaves the row unmet."""
 
-    def __init__(self, project: str = ''):
+    def __init__(self, project: str = '', branches: dict[str, dict[str, str]] | None = None):
+        """branches maps each initiative number, such as 07, to the initiative branches it declares, by
+        long-lived branch, as format.initiative_branches reads them; an initiative it lacks declares none."""
         self.project = project
+        self.branches = branches or {}
         self.lines: list[str] = []
 
     def commit(self, revision: str) -> str:
@@ -234,8 +237,9 @@ class Outputs:
     def consumer(self, prefix: str, branch: str) -> list[tuple[str, str]]:
         """The (revision, commit) an output on branch is read against. Planning records use the
         remote branch directly; product outputs use the consumer's base when it exists, then the
-        initiative branch its base is cut from when the remote holds one."""
-        names = ([f'{REMOTE}/{prefix}/{branch}', f"{REMOTE}/{prefix.split('/')[0]}/{branch}"]
+        initiative branch its initiative declares for branch."""
+        declared = self.branches.get(prefix.split('/')[0][1:], {}).get(branch) if prefix else None
+        names = ([f'{REMOTE}/{prefix}/{branch}'] + ([f'{REMOTE}/{declared}'] if declared else [])
                  if prefix and branch != RECORDS_BRANCH else [])
         for revision in names + [f'{REMOTE}/{branch}']:
             if found := self.commit(revision):

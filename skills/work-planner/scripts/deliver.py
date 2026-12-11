@@ -29,7 +29,8 @@ whatever its siblings wait on. An entry naming another epic's row is delivered w
 each output it delivered is available on its declared branch in the repository --project locates,
 as board.Outputs reads it. Direct commits must reach the remote planning-records branch. Product
 outputs must reach this epic's base on their long-lived branch or, while this epic has no base there,
-its initiative's branch for it where the remote holds one, else that branch itself. The producer
+the initiative branch its initiative, given on the board or with --others, declares for it, else that
+branch itself. The producer
 epic's other rows and its closure gate nothing. Tasks that name each other in Joins are one unit,
 and a unit is one session's work.
 
@@ -387,7 +388,6 @@ def survey(args: argparse.Namespace) -> int:
     if declared:
         print(f'source: {declared.source}')
     given = [ref.strip() for ref in (args.bases or '').split(',') if ref.strip()]
-    board = Board(issues, [], home, prs, Outputs(args.project))
     epics: dict[str, dict[str, tuple[str, int]]] = {}
     sources: dict[tuple[str, str], dict[str, str]] = {}
     for key, issue in issues.items():
@@ -396,6 +396,9 @@ def survey(args: argparse.Namespace) -> int:
             epics.setdefault(parsed[0], {})[f'E{parsed[1]}'] = key
         elif parsed and not parsed[1]:
             sources[(key[0].lower(), parsed[0])] = initiative_branches(issue)
+    declarations = {initiative: branches for (repo, initiative), branches in sources.items()
+                    if branches and (not repository or repo == repository.lower())}
+    board = Board(issues, [], home, prs, Outputs(args.project, declarations))
 
     when = args.date or day.today().isoformat()
     available = held = waiting = unreadable = undeclared = invalid = 0

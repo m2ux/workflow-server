@@ -813,7 +813,9 @@ class ProducerOutputs(unittest.TestCase):
         git(self.checkout, 'update-ref', '-d', f'refs/remotes/origin/{branch}')
 
     def survey(self, merge: str | None = 'produced', *args: str, base: str = 'i07/e00/main',
-               links: tuple[str, ...] = ()) -> str:
+               links: tuple[str, ...] = (), declaring: str = '') -> str:
+        """The survey, with the epics' initiative on the board declaring the initiative branch declaring
+        names, or no initiative given when it names none."""
         ident = ', '.join(f'[W01]({link})' for link in links or (url('pull', 9),))
         producer = epic(943, (ident, 'Produce', '', ''),
                         ('W02', 'Unrelated', '', ''))
@@ -822,8 +824,13 @@ class ProducerOutputs(unittest.TestCase):
         delivery = pr(9, '[I07:E00] Produce', merged='2026-01-01T00:00:00Z', base=base)
         if merge:
             delivery['merge_commit_sha'] = self.produced if merge == 'produced' else merge
-        return survey(staged((producer, 'In Progress'), (consumer, 'Ready')), [delivery],
-                      *(args or self.names))
+        entries = [(producer, 'In Progress'), (consumer, 'Ready')]
+        if declaring:
+            rows = initiative_body((f"[E00]({url('issues', 943)})", ''), (f"[E01]({url('issues', 944)})", ''))
+            entries.append((issue(936, '[I07] Queue Plan: Initiative',
+                                  body=f'## Overview\n\nOne merge.\n\nBranch: `{declaring}`\n\n{rows}'),
+                            'In Progress'))
+        return survey(staged(*entries), [delivery], *(args or self.names))
 
     def test_an_output_merged_only_into_the_producer_base_is_rejected(self):
         output = self.survey()
@@ -856,9 +863,17 @@ class ProducerOutputs(unittest.TestCase):
     def test_a_consumer_without_a_base_reads_its_initiative_branch(self):
         self.drop('i07/e01/main')
         self.point('i07/main', self.produced)
-        output = self.survey()
+        output = self.survey(declaring='i07/main')
         self.assertIn('unit I07:E01:W02', output)
         self.assertIn(f'available at origin/i07/main {self.produced[:12]}', output)
+
+    def test_an_undeclared_initiative_branch_on_the_remote_is_not_read(self):
+        self.drop('i07/e01/main')
+        self.point('i07/main', self.start)
+        self.point('main', self.produced)
+        output = self.survey()
+        self.assertIn('unit I07:E01:W02', output)
+        self.assertIn(f'available at origin/main {self.produced[:12]}', output)
 
     def test_a_merge_into_a_task_branch_names_no_long_lived_branch(self):
         for base in ('i07/e00/w01-produce', 'i07/e01/w02-consume'):
