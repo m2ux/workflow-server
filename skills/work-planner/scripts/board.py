@@ -78,7 +78,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
+from format import (AC, INITIATIVE_BRANCH, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id,
+                    split_sections)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
 from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, git, issue_done, issue_key,
                   links_issue, pull_requests, table)
@@ -194,9 +195,13 @@ class Output(NamedTuple):
 
 def landing(base: str) -> str:
     """The long-lived branch a pull request merged into base lands on: the last segment of an epic
-    base, the base itself outside the initiative namespace, and empty for any other initiative ref."""
-    lived = EPIC_BASE.match(base)
-    return lived[1] if lived else '' if INITIATIVE_REF.match(base) else base
+    base or an initiative branch, the base itself outside the initiative namespace, and empty for any
+    other initiative ref."""
+    if lived := EPIC_BASE.match(base):
+        return lived[1]
+    if lived := INITIATIVE_BRANCH.match(base):
+        return lived[2]
+    return '' if INITIATIVE_REF.match(base) else base
 
 
 def off_route(pull: dict) -> str:
@@ -209,8 +214,8 @@ class Outputs:
     the repository project locates.
 
     It is available when its commit is an ancestor of the consumer epic's base on the output's
-    long-lived branch, as the remote holds it, or of that branch while the consumer has no base
-    there. A linked commit is available on the remote planning-records branch, which has no epic
+    long-lived branch, as the remote holds it, or, while the consumer has no base there, of its
+    initiative's branch for that long-lived branch where the remote holds one, else of that branch. A linked commit is available on the remote planning-records branch, which has no epic
     base. A merge into the producer's own base alone is not availability. Every reading is recorded
     in lines, naming the producer row, the output, the consumer commit and the answer. An output with no commit, one the checkout
     does not hold, one merged into a branch that is neither an epic base nor a long-lived branch, such
@@ -226,8 +231,10 @@ class Outputs:
 
     def consumer(self, prefix: str, branch: str) -> list[tuple[str, str]]:
         """The (revision, commit) an output on branch is read against. Planning records use the
-        remote branch directly; product outputs use the consumer's base when it exists."""
-        names = [f'{REMOTE}/{prefix}/{branch}'] if prefix and branch != RECORDS_BRANCH else []
+        remote branch directly; product outputs use the consumer's base when it exists, then the
+        initiative branch its base is cut from when the remote holds one."""
+        names = ([f'{REMOTE}/{prefix}/{branch}', f"{REMOTE}/{prefix.split('/')[0]}/{branch}"]
+                 if prefix and branch != RECORDS_BRANCH else [])
         for revision in names + [f'{REMOTE}/{branch}']:
             if found := self.commit(revision):
                 return [(revision, found)]

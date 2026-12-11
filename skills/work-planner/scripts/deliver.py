@@ -28,8 +28,8 @@ nothing a sibling row names, so the rows of one epic start in the order that epi
 whatever its siblings wait on. An entry naming another epic's row is delivered when that row is and
 each output it delivered is available on its declared branch in the repository --project locates,
 as board.Outputs reads it. Direct commits must reach the remote planning-records branch. Product
-outputs must reach this epic's base on their long-lived branch, or that branch itself while this
-epic has no base there. The producer epic's other rows and its closure gate nothing. Tasks that
+outputs must reach this epic's base on their long-lived branch or, while this epic has no base there,
+its initiative's branch for it where the remote holds one, else that branch itself. The producer epic's other rows and its closure gate nothing. Tasks that
 name each other in Joins are one unit, and a unit is one session's work.
 
 A unit's lane comes from the raw Lane cells of its epic task table, read by lane.read_lanes.
@@ -40,7 +40,9 @@ lines and exit 1; holds, blocked work and delivery evidence remain visible for e
 
 Printed: a unit line for each admitted available unit, naming its lane or unlaned, the record folder
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
-the base's long-lived name when there are several, and push engineering when its rows change the
+the base's long-lived name when there are several, and the initiative branch a base is cut from where
+its initiative, given on the board or with --others, declares one for the base's long-lived branch in a
+Branch: line of its Overview, as format.initiative_branches reads it, and push engineering when its rows change the
 planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
@@ -108,7 +110,7 @@ from kinds import interface, kind_of
 from priority import execution_key
 import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
-from format import (AC, cell, hrefs, id_cell, join_sections, reservation,
+from format import (AC, cell, hrefs, id_cell, initiative_branches, join_sections, reservation,
                     row, row_id, split_sections, title_name)
 from sync import (PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, long_lived_names,
                   origin_repository, pull_requests, table)
@@ -212,11 +214,17 @@ def task_branches(branch: str, bases: list[str]) -> list[tuple[str, str, str]]:
     return found
 
 
-def branch_lines(branch: str, bases: list[str], pushed: bool = False, alone: bool = False) -> str:
-    """The branch, base and worktree text of a unit line, one entry for each base, then the
-    planning-records push when the unit makes one; a unit changing that branch alone has no branch."""
+def branch_lines(branch: str, bases: list[str], pushed: bool = False, alone: bool = False,
+                 sources: dict[str, str] | None = None) -> str:
+    """The branch, base and worktree text of a unit line, one entry for each base, naming the initiative
+    branch a base is cut from where sources, its initiative's declared branches by long-lived branch, holds
+    one, then the planning-records push when the unit makes one; a unit changing that branch alone has no
+    branch."""
+    sources = sources or {}
     entries = [] if alone else [
-        f'branch {name}' + (f', base {base}' if base else '') + f', worktree {worktree}'
+        f'branch {name}' + (f', base {base}' if base else '')
+        + (f' from {sources[long_lived(base)]}' if base and long_lived(base) in sources else '')
+        + f', worktree {worktree}'
         for name, base, worktree in task_branches(branch, bases)]
     return '; '.join(entries + ([f'push {RECORDS_BRANCH}'] if pushed else []))
 
@@ -380,10 +388,13 @@ def survey(args: argparse.Namespace) -> int:
     given = [ref.strip() for ref in (args.bases or '').split(',') if ref.strip()]
     board = Board(issues, [], home, prs, Outputs(args.project))
     epics: dict[str, dict[str, tuple[str, int]]] = {}
+    sources: dict[tuple[str, str], dict[str, str]] = {}
     for key, issue in issues.items():
         parsed = tags(issue.get('title') or '')
         if parsed and parsed[1] and not parsed[2]:
             epics.setdefault(parsed[0], {})[f'E{parsed[1]}'] = key
+        elif parsed and not parsed[1]:
+            sources[(key[0].lower(), parsed[0])] = initiative_branches(issue)
 
     when = args.date or day.today().isoformat()
     available = held = waiting = unreadable = undeclared = invalid = 0
@@ -450,7 +461,7 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            where = branch_lines(name['branch'], bases, pushed, alone)
+            where = branch_lines(name['branch'], bases, pushed, alone, sources.get((key[0].lower(), initiative)))
             lane_name = lane_label(lane)
             report = (f'unit I{initiative}:E{epic}:{ids}: {lane_name}, coverage {coverage or "none"}, '
                       f'record {name["folder"]}, {where}')

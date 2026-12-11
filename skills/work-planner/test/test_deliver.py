@@ -140,6 +140,18 @@ class Survey(unittest.TestCase):
                       'worktree .worktrees/i07/e00/w01-queue-plan', output)
         self.assertNotIn('workspace', output)
 
+    def test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it(self):
+        rows = initiative_body((f"[E00]({url('issues', 943)})", ''))
+        for declaration, source in (('Branch: `i07/main`', ' from i07/main'), ('', '')):
+            with self.subTest(declaration=declaration), tempfile.TemporaryDirectory() as tmp:
+                parent = issue(936, '[I07] Queue Plan: Initiative',
+                               body=f'## Overview\n\nOne merge.\n\n{declaration}\n\n{rows}')
+                output = survey(staged((epic(943, ('W01', 'Queue plan', '', '')), 'In Progress'),
+                                       (parent, 'In Progress')),
+                                None, *declared(Path(tmp), 'main'), '--bases', 'i07/e00/main')
+                self.assertIn(f'branch i07/e00/w01-queue-plan, base i07/e00/main{source}, '
+                              'worktree .worktrees/i07/e00/w01-queue-plan', output)
+
     def test_a_unit_takes_a_branch_and_worktree_per_epic_base(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -840,6 +852,13 @@ class ProducerOutputs(unittest.TestCase):
         output = self.survey()
         self.assertIn('unit I07:E01:W02', output)
         self.assertIn('available at origin/main', output)
+
+    def test_a_consumer_without_a_base_reads_its_initiative_branch(self):
+        self.drop('i07/e01/main')
+        self.point('i07/main', self.produced)
+        output = self.survey()
+        self.assertIn('unit I07:E01:W02', output)
+        self.assertIn(f'available at origin/i07/main {self.produced[:12]}', output)
 
     def test_a_merge_into_a_task_branch_names_no_long_lived_branch(self):
         for base in ('i07/e00/w01-produce', 'i07/e01/w02-consume'):
