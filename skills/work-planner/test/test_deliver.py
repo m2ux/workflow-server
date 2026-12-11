@@ -716,20 +716,44 @@ class DispatchStatus(unittest.TestCase):
 
     def place(self, entries: list[dict], *args: str,
               statuses: tuple[str, ...] = ('Backlog', 'Ready', 'In Progress', 'In Review', 'Done'),
-              review=True):
+              review=True, declaring: str | None = '', base: str = 'workspace'):
+        """A dispatch's Status calls, the epics' initiative given with --others declaring the branch declaring
+        names, or no initiative given when declaring is None."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             items_path, fields_path = root / 'items.json', root / 'fields.json'
             items_path.write_text(json.dumps(entries))
             fields_path.write_text(json.dumps(self.fields(*statuses)))
             pull, record = reviewed_pr()
+            pull['base']['ref'] = base
             prs_path, records_path = root / 'prs.json', root / 'reviews.json'
             prs_path.write_text(json.dumps(pull))
             records_path.write_text(json.dumps([record] if review else []))
+            others = []
+            if declaring is not None:
+                parent = root / 'initiative.json'
+                lines = f'Branch: `{declaring}`\n\n' if declaring else ''
+                parent.write_text(json.dumps(issue(900, '[I07] Queue Plan: Initiative',
+                                                   body=f'## Overview\n\nGoal.\n\n{lines}')))
+                others = ['--others', str(parent)]
             return run('deliver.py', '--items', str(items_path), '--board', 'users/o/projectsV2/9',
                        '--fields', str(fields_path), '--out', str(root / 'out'),
                        '--assignee', 'me', '--prs', str(prs_path),
-                       '--agent-reviews', str(records_path), *args)
+                       '--agent-reviews', str(records_path), *others, *args)
+
+    def test_an_epic_review_into_the_initiative_branch_of_an_off_board_initiative_hands_off(self):
+        """The initiative, given with --others, declares i07/workspace, so the review into it is the epic's
+        integration and the epic goes In Review."""
+        done = self.place(self.board((epic(943), 'In Progress')), '--review', '943',
+                          declaring='i07/workspace', base='i07/workspace')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('In Review', done.stdout)
+
+    def test_an_epic_whose_initiative_is_not_given_blocks_handoff(self):
+        done = self.place(self.board((epic(943), 'In Progress')), '--review', '943', declaring=None)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('#943: its initiative I07 is given neither on the board nor with --others, so its merge '
+                      'target is unread; handoff blocked', done.stderr)
 
     def board(self, *entries: tuple[dict, str]) -> list[dict]:
         rows = []

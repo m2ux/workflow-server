@@ -362,15 +362,12 @@ def ordered_epics(board: Board) -> list[tuple[str, int]]:
     return sorted((key for key, issue in board.issues.items() if is_epic(issue)), key=order)
 
 
-def survey(args: argparse.Namespace) -> int:
-    offers = []
-    if args.dispatch_plan:
-        Path(args.dispatch_plan).unlink(missing_ok=True)
-    issues = {}
+def given_issues(args: argparse.Namespace) -> tuple[dict, dict]:
+    """The issues a run is given, by key, from --others and the board items, and each board issue's Status."""
+    issues, status = {}, {}
     for path in args.others:
         given = json.loads(Path(path).read_text())
         issues[issue_key(given)] = given
-    status = {}
     for item in pages(args.items):
         content = item.get('content') or {}
         if item.get('content_type') != 'Issue' or not content.get('repository_url'):
@@ -378,6 +375,23 @@ def survey(args: argparse.Namespace) -> int:
         key = issue_key(content)
         issues[key] = content
         status[key] = status_of(item)
+    return issues, status
+
+
+def declared_for(issues: dict, declared: dict[str, dict[str, str]], initiative: str) -> dict[str, str] | None:
+    """The initiative branches initiative declares, as initiative_branch.declarations reads them from issues, or
+    None when no initiative of that number is among issues, so its declaration is unread."""
+    if any(found and not found[1] and found[0] == initiative
+           for found in (tags(issue.get('title') or '') for issue in issues.values())):
+        return declared.get(initiative, {})
+    return None
+
+
+def survey(args: argparse.Namespace) -> int:
+    offers = []
+    if args.dispatch_plan:
+        Path(args.dispatch_plan).unlink(missing_ok=True)
+    issues, status = given_issues(args)
     home = Counter(key[0] for key in issues).most_common(1)[0][0] if issues else ''
     prs = pull_requests(args.prs) if args.prs else []
     if args.prs:
@@ -461,7 +475,11 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            where = branch_lines(name['branch'], bases, pushed, alone, sources.get(initiative))
+            own = declared_for(issues, sources, initiative)
+            if own is None:
+                board.unresolved.append(f'I{initiative}: its initiative is given neither on the board nor with '
+                                        '--others, so its initiative branches are unread')
+            where = branch_lines(name['branch'], bases, pushed, alone, own)
             lane_name = lane_label(lane)
             report = (f'unit I{initiative}:E{epic}:{ids}: {lane_name}, coverage {coverage or "none"}, '
                       f'record {name["folder"]}, {where}')
@@ -505,11 +523,17 @@ def place(args: argparse.Namespace) -> int:
         sys.exit('not on the board: ' + ', '.join(f'#{n}' for n in absent))
     records = load_records(args.agent_reviews)
     prs = pull_requests(args.prs) if args.prs else []
-    declared = declarations({key: issue for key, _, _, issue in on_board.values()})
+    issues = given_issues(args)[0]
+    declared = declarations(issues)
     for number, status in wanted.items():
         if status == 'In Review':
             epic = on_board[number][3]
-            if problem := epic_check(epic, prs, records, declared.get((tags(epic['title']) or ('',))[0], {})):
+            initiative = (tags(epic['title']) or ('',))[0]
+            own = declared_for(issues, declared, initiative) if is_epic(epic) else {}
+            if own is None:
+                sys.exit(f'#{number}: its initiative I{initiative} is given neither on the board nor with --others, '
+                         'so its merge target is unread; handoff blocked')
+            if problem := epic_check(epic, prs, records, own):
                 sys.exit(f'#{number}: {problem}; handoff blocked')
     home = Counter(key[0] for key, _, _, _ in on_board.values()).most_common(1)[0][0]
     changes = Changes(DISPATCH, args.board, field, args.assignee, ' (the board matches the dispatch)')
