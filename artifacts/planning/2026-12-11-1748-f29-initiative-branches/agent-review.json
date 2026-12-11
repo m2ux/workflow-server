@@ -1,15 +1,15 @@
 [
   {
     "pull_request": "https://github.com/m2ux/workflow-server/pull/1749",
-    "head": "2a4670a6a3ca737b9c89c2b2f4c987764033815c",
+    "head": "e963df8e654c4768eea6d5e5b66abf0e1d3e0cfd",
     "base": "58e8c1e125f8cd2b1ea988d7ccf9095a955151c0",
     "base_ref": "workspace",
     "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1748-f29-initiative-branches/agent-review.json",
-    "reviewer": "Claude Code independent read-only review sub-agent (head e76b4be, fix rounds to 5ef0e2c and db80c6a), delivery session (its proposed wording at 05a6ab6); independent review pass 1 of the user's review-fix cycle (head 05a6ab6), fixed by the delivery session at e17f7fa; independent review pass 2 (head e17f7fa), fixed by the delivery session at d405235; independent review pass 3 (head d405235), fixed by the delivery session at dfe0f5a; independent review pass 4 (head dfe0f5a, no blocking finding), fixed by the delivery session at 2a4670a",
-    "reviewed_at": "2026-12-12T02:00:00+00:00",
+    "reviewer": "Claude Code independent read-only review sub-agent (head e76b4be, fix rounds to 5ef0e2c and db80c6a), delivery session (its proposed wording at 05a6ab6); independent review pass 1 of the user's review-fix cycle (head 05a6ab6), fixed by the delivery session at e17f7fa; independent review pass 2 (head e17f7fa), fixed by the delivery session at d405235; independent review pass 3 (head d405235), fixed by the delivery session at dfe0f5a; independent review pass 4 (head dfe0f5a, no blocking finding), fixed by the delivery session at 2a4670a; independent review pass 5 (head 2a4670a, no blocking finding), the last pass of a 5-pass review-fix cycle, fixed by the delivery session at e963df8; the pass-5 fixes were not re-reviewed",
+    "reviewed_at": "2026-12-12T03:00:00+00:00",
     "scope": "Complete diff 58e8c1e..05a6ab6 in skills/work-planner. Scripts and callers: format.overview_values, initiative_branches, branch_faults and Review; hotfix._targets; sync.integration_target, initiative_reviews, unmerged_epic_bases, base_lead, draft_bases, misrouted, epicless, belongs, delivery_branch, unlinked_reviews, review_changes and main's kind and closable logic; agent_review.integration; board.landing, Outputs.consumer, integrated, epic_prerequisites_met, startable; deliver.survey, branch_lines, ready_merges, target_fault. Every Sync Epic and Sync Initiative caller in modes, protocols and artifacts; a grep for long-lived merge wording; the new tests read against their claims. Rejected as no defect: the initiative-branch regex accepting a task branch or epic base (two segments only, eNN excluded, tested); agent_review.integration accepting another initiative (rejected, tested); initiative sync reporting unmerged before epics complete (gated); repo case handling; the hotfix._targets refactor (identical). Excluded to arising issue https://github.com/m2ux/workflow-server/issues/1750: cross-repository Board.integrated second hop through an initiative branch, and checking a Branch: line's long-lived name against config/branches. Excluded as pre-existing: the long docstring line at board.py:56.",
     "criteria": "AC1: with no Branch: line INITIATIVE_BRANCHES is empty and integration_target is the identity; the whole existing suite passes with no changed assertion. AC2: test_deliver Survey prints base i07/e00/main from i07/main with a declaration and no suffix without. AC3: test_sync InitiativeBranch closes an epic whose base merged into i01/main, the closure the queue reads (board.epic_prerequisites_met); AC3 on #1748 names those epic sync tests as its instrument. AC4: test_sync InitiativeBranch: epic reviews target the initiative branch, the initiative review targets main and closes the initiative; test_agent_review accepts an epic review into its initiative branch. AC5: delivery-branches.md Initiative Branches, Merge Target, Epic Bases and Branches and the initiative template define the branch, its iNN/<long-lived> name and its Branch: declaration; test_documents InitiativeBranchHome asserts them.",
-    "validation": "At 2a4670a: python3 -m unittest discover -s test in skills/work-planner ran 1247 tests, OK, 1 skipped (optional live Development-link test); skills/scripts/check_skill_files.py skills/work-planner: 65 files, 0 findings; focused criterion tests 34 passed. The repository runs no CI checks on this pull request.",
+    "validation": "At e963df8: python3 -m unittest discover -s test in skills/work-planner ran 1248 tests, OK, 1 skipped (optional live Development-link test); skills/scripts/check_skill_files.py skills/work-planner: 65 files, 0 findings; focused criterion tests 35 passed. The repository runs no CI checks on this pull request. Pass 5 is the last fix of the 5-pass review-fix cycle, and its fixes were not re-reviewed.",
     "findings": [
       {
         "description": "An epic whose review merged into the long-lived branch before its initiative adopted a branch was reported unmerged and off route once the declaration existed, contradicting 'epics already merged stay delivered'. A merge into the long-lived branch counts as merged and on route; only an open review there is reported.",
@@ -184,6 +184,18 @@
         "severity": "nonblocking",
         "disposition": "fixed",
         "evidence": "https://github.com/m2ux/workflow-server/commit/2a4670a6a3ca737b9c89c2b2f4c987764033815c"
+      },
+      {
+        "description": "Pass 5 (last fix of the cycle, not re-reviewed): a bold Branch: label went undetected. The label is detected plain, indented, bulleted or bold, and a bold one is a fault.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/e963df8e654c4768eea6d5e5b66abf0e1d3e0cfd"
+      },
+      {
+        "description": "Pass 5 (last fix of the cycle, not re-reviewed): case-insensitive detection faulted wrapped prose opening with \"branch:\", and an indented fault quoted a line identical to the required form. Detection takes the capitalised label only, and the fault quotes the line as written and asks for the label at the start of a line.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/e963df8e654c4768eea6d5e5b66abf0e1d3e0cfd"
       }
     ]
   }
