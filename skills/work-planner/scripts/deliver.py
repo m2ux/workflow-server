@@ -45,8 +45,8 @@ the base's long-lived name when there are several, and the initiative branch a b
 its initiative, given on the board or with --others, declares one for the base's long-lived branch
 in a Branch: line of its Overview, as initiative_branch.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
-resolve, naming the entry, or for a unit whose epic's initiative is given neither on the board nor with
---others, so its initiative branches are unread, which is offered as no unit; an undeclared line for a row whose linked work item is unread or declares
+resolve, naming the entry, or for a unit whose epic's initiative is unread, as
+initiative_branch.declared_for reads it, which is offered as no unit; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
 naming why; a hold line for each reserved row; a blocked line for a free row whose dependencies are
 not delivered or whose joined task is unavailable; an output line for each producer output a row
@@ -81,7 +81,9 @@ check: it is printed as an unresolved line, offered once a run whose --project i
 repository finds its target declared, and does not fail the run.
 
 --progress and --review name the issues a dispatch settles: the In Progress a held row and its epic
-take, and the In Review a completed epic with current published agent review evidence takes. --prs
+take, and the In Review a completed epic with current published agent review evidence takes. An epic
+whose initiative is unread, as initiative_branch.declared_for reads it from the board items, --others and
+--prs, blocks the handoff naming its initiative. --prs
 and --agent-reviews supply the current integration revisions and their review records. The calls are
 rendered by statuses.py within the DISPATCH jurisdiction, which refuses any other Status and a
 removal; every jurisdiction refuses a task set In Review.
@@ -107,7 +109,7 @@ from pathlib import Path
 
 from board import Board, Outputs, epic_state, in_flight, linked_issue, units
 from title_tags import tags
-from initiative_branch import declarations, merge_target
+from initiative_branch import declarations, declared_for, merge_target
 from deps import BRANCH, read_components
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
@@ -468,10 +470,11 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            own = sources.get(initiative)
+            own = declared_for(sources, prs, initiative)
             if own is None:
                 print(f'  unresolvable I{initiative}:E{epic}:{ids}: its initiative I{initiative} is given neither on '
-                      'the board nor with --others, so its initiative branches are unread')
+                      'the board nor with --others while its pull requests use an initiative branch, so its '
+                      'initiative branches are unread')
                 unreadable += 1
                 continue
             where = branch_lines(name['branch'], bases, pushed, alone, own)
@@ -524,10 +527,11 @@ def place(args: argparse.Namespace) -> int:
         if status == 'In Review':
             epic = on_board[number][3]
             initiative = (tags(epic['title']) or ('',))[0]
-            own = declared.get(initiative) if is_epic(epic) else {}
+            own = declared_for(declared, prs, initiative) if is_epic(epic) else {}
             if own is None:
-                sys.exit(f'#{number}: its initiative I{initiative} is given neither on the board nor with --others, '
-                         'so its merge target is unread; handoff blocked')
+                sys.exit(f'#{number}: its initiative I{initiative} is given neither on the board nor with --others '
+                         'while its pull requests use an initiative branch, so its merge target is unread; '
+                         'handoff blocked')
             if problem := epic_check(epic, prs, records, own):
                 sys.exit(f'#{number}: {problem}; handoff blocked')
     home = Counter(key[0] for key, _, _, _ in on_board.values()).most_common(1)[0][0]

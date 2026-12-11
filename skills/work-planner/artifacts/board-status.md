@@ -34,7 +34,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Compute Dispatch Status
 
-Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. Assignee changes must follow [Assignees](board.md#assignees).
+Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. An epic whose [initiative branches](delivery-branches.md#initiative-branches) are unread, as `initiative_branch.declared_for` reads them, blocks the handoff naming its initiative; supply its initiative with `--others`. Assignee changes must follow [Assignees](board.md#assignees).
 
 <big><pre>
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
@@ -49,6 +49,8 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")'
 </pre></big>
+
+- Include each supplied [Resolved Issues](#resolved-issues "○") file with `--others`, the epics' initiatives off the board among them.
 
 ## Fields
 

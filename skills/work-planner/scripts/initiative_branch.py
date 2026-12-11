@@ -47,6 +47,22 @@ def declarations(issues: dict) -> dict[str, dict[str, str]]:
     return found
 
 
+def declared_for(declared: dict[str, dict[str, str]], prs: list[dict], initiative: str) -> dict[str, str] | None:
+    """The branches initiative declares, from declared, the given initiatives as declarations reads them. An
+    initiative not given declares none, unless a pull request titled with its prefix, [I07, has an initiative
+    branch of it, i07/<long-lived>, as its base or head: the initiative then uses a branch its record would
+    name, so its declaration is unread and the result is None."""
+    if initiative in declared:
+        return declared[initiative]
+    titled = re.compile(rf'\[I{initiative}(?!\d)')
+    for pr in prs:
+        refs = ((pr.get('base') or {}).get('ref') or '', (pr.get('head') or {}).get('ref') or '')
+        if titled.match(pr.get('title') or '') and any(
+                (named := INITIATIVE_BRANCH.match(ref)) and named[1] == initiative for ref in refs):
+            return None
+    return {}
+
+
 def ref_initiative(ref: str) -> str:
     """The initiative number a branch or branch prefix under i<NN>/ names, such as 07, or '' for any other."""
     named = re.match(r'i(\d\d)/', ref)
