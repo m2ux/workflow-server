@@ -120,6 +120,7 @@ One row per script in `../scripts`, then one per document the tests read. The ta
 | [statuses](../scripts/statuses.py) | [test_board](test_board.py), [test_shared](test_shared.py), [test_statuses](test_statuses.py) |
 | [sync](../scripts/sync.py) | [test_align](test_align.py), [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_link_capture](test_link_capture.py), [test_progress](test_progress.py), [test_shared](test_shared.py), [test_statuses](test_statuses.py), [test_sync](test_sync.py) |
 | [testplan](../scripts/testplan.py) | [test_align](test_align.py), [test_testplan](test_testplan.py) |
+| [tooling](../scripts/tooling.py) | [test_format](test_format.py), [test_sync](test_sync.py) |
 
 ### Documents
 

@@ -113,7 +113,9 @@ import sys
 from pathlib import Path
 from typing import NamedTuple
 
-from format import (TOOLING_BRANCH, Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell, initiative_branches,
+from tooling import (TOOLING_BRANCH, Branches, git, long_lived_names, origin_repository,
+                     read_branches)
+from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell, initiative_branches,
                     join_sections, row, row_id, split_sections)
 from kinds import interface, kind_of
 import testplan
@@ -858,77 +860,10 @@ def sync_done(rows, header, delivered: dict[str, bool], ticked: dict[int, bool],
     return changed
 
 
-class Branches(NamedTuple):
-    """The long-lived branch names one config/branches statement declares, and its source.
-
-    problem is empty when the statement is readable and names a branch; otherwise it says why the
-    names are unevaluable, and names is empty."""
-    names: tuple[str, ...]
-    source: str
-    problem: str = ''
-
-
 # The epic checks that read the long-lived branch names, named when a run cannot read them.
 LONG_LIVED_CHECKS = ('epic-base pull requests set apart from task deliveries', 'unmerged epic bases',
                      'draft epic bases', 'review pull request References', 'review pull request Changes paths',
                      'review pull request issue links', 'pull request targets')
-
-
-def git(project: str, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(['git', '-C', project, *args], capture_output=True, text=True)
-
-
-def origin_repository(project: str) -> str:
-    """The owner/name the checkout's origin remote URL ends in, whatever its form: scp-like with any
-    host alias, ssh:// or https. '' when the checkout has no origin."""
-    url = git(project, 'remote', 'get-url', 'origin').stdout.strip().rstrip('/')
-    found = re.search(r'([^/:\s]+)/([^/:\s]+?)(?:\.git)?$', url)
-    return f'{found[1]}/{found[2]}' if found else ''
-
-
-def read_branches(project: str) -> Branches:
-    """The long-lived branches config/branches states at the commit TOOLING_BRANCH resolves to.
-
-    The checkout locates the repository and nothing more: its working files, and which of the
-    repository's worktrees it is, do not choose the names. The source names the configuration path,
-    the resolved commit and the repository's shared git directory, which every worktree of it
-    resolves to; for a tooling branch that resolves to no commit it names the branch. An absent, empty
-    or unreadable statement, and a tooling branch resolving to no commit, leave the names unevaluable."""
-    common = git(project, 'rev-parse', '--path-format=absolute', '--git-common-dir')
-    repository = common.stdout.strip() if common.returncode == 0 else project
-    resolved = git(project, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{TOOLING_BRANCH}^{{commit}}')
-    if resolved.returncode != 0:
-        return Branches((), f'config/branches at {TOOLING_BRANCH} in {repository}',
-                        'is unreadable: the tooling branch resolves to no commit')
-    commit = resolved.stdout.strip()
-    source = f'config/branches at {commit} in {repository}'
-    kind = git(project, 'cat-file', '-t', f'{commit}:config/branches')
-    if kind.returncode != 0:
-        return Branches((), source, 'is absent')
-    if kind.stdout.strip() != 'blob':
-        return Branches((), source, f'is unreadable: a {kind.stdout.strip()}, not a file')
-    stated = subprocess.run(['git', '-C', project, 'cat-file', 'blob', f'{commit}:config/branches'],
-                            capture_output=True)
-    try:
-        text = stated.stdout.decode('utf-8') if stated.returncode == 0 else None
-    except UnicodeDecodeError:
-        return Branches((), source, 'is unreadable: not UTF-8 text')
-    if text is None:
-        return Branches((), source, 'is unreadable')
-    names = tuple(sorted({line.strip() for line in text.splitlines() if line.strip()}))
-    if not names:
-        return Branches((), source, 'names no branch')
-    return Branches(names, source)
-
-
-def long_lived_names(project: str) -> Branches:
-    """The long-lived branches the tooling branch declares, exiting on unevaluable names.
-
-    The exit message is prefixed unevaluable: and names the source and why."""
-    branches = read_branches(project)
-    if branches.problem:
-        sys.exit(f'unevaluable: {branches.source} {branches.problem}')
-    return branches
 
 
 def list_long_lived(project: str, revisions: list[str]) -> int:

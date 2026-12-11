@@ -14,8 +14,8 @@ from fixtures import SCRIPTS, hotfix_body, issue, pr, run, tooling
 
 sys.path.insert(0, str(SCRIPTS))
 import kinds  # noqa: E402
-from format import (DECLARATION, DECLARED_FIELDS, DEPENDENCY, Required, Review, required_criteria,  # noqa: E402
-                    title_name)
+from format import DEPENDENCY, Review, title_name  # noqa: E402
+from tooling import DECLARATION, DECLARED_FIELDS, Required, required_criteria  # noqa: E402
 
 
 def body(problem: str, proposal: str) -> str:

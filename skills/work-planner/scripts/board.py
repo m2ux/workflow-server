@@ -81,8 +81,9 @@ from typing import NamedTuple
 from format import (AC, INITIATIVE_BRANCH, LINK, TICK, cell, done_mark, hrefs, id_cell, initiative_branches,
                     reservation, row_id, split_sections)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
-from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, git, issue_done, issue_key,
+from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
+from tooling import git
 
 TASK = re.compile(r'W\d\d')
 ISSUE_URL = re.compile(r'/issues/(\d+)/?(?:[#?].*)?$')

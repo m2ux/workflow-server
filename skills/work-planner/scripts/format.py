@@ -115,6 +115,8 @@ from typing import NamedTuple
 
 from lane import read_lanes
 from kinds import KINDS, interface, kind_of
+from tooling import (DECLARATION, DECLARED_FIELDS, TOOLING_BRANCH, Required, git, origin_repository,
+                     read_branches, required_criteria)
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / 'artifacts'
 BODY_ARTIFACTS = {
@@ -447,33 +449,6 @@ def colon_refs(text: str) -> str:
     return re.sub(r'\bE(\d\d) W(\d\d)\b', r'E\1:W\2', text)
 
 
-# The tooling branch's remote head, where config/ holds every project's declarations: its long-lived
-# branches and the criteria it requires of its epics.
-TOOLING_BRANCH = 'origin/workspace'
-DECLARATION = 'config/required-criteria.json'
-DECLARED_FIELDS = ('branch', 'paths', 'criterion', 'phrase', 'row')
-
-
-class Required(NamedTuple):
-    """The criteria a project requires of its epics and the source they were read from.
-
-    unevaluable names the fault when the declaration cannot be read, and then criteria is empty."""
-    criteria: tuple[dict, ...]
-    source: str
-    unevaluable: str = ''
-
-
-def git(project: str, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(['git', '-C', project, *args], capture_output=True, text=True)
-
-
-def filled(value, field: str) -> bool:
-    """A declared field holds a non-empty string, and paths a non-empty list of them."""
-    if field == 'paths':
-        return isinstance(value, list) and bool(value) and all(filled(v, 'path') for v in value)
-    return isinstance(value, str) and bool(value.strip())
-
-
 def names(paths: list[str], changed: str) -> bool:
     """A changed file is one of the declared paths, or lies under one."""
     return any(changed == p.strip('/') or changed.startswith(p.strip('/') + '/') for p in paths)
@@ -481,38 +456,6 @@ def names(paths: list[str], changed: str) -> bool:
 
 def refs(numbers: list[int]) -> str:
     return ', '.join(f'#{n}' for n in numbers)
-
-
-def required_criteria(project: str) -> Required:
-    """The required criteria config/required-criteria.json declares at the commit TOOLING_BRANCH resolves to.
-
-    The checkout locates the repository and nothing more: its working files, and which of the
-    repository's worktrees it is, do not choose the criteria. The source names the declaration path,
-    the resolved commit and the repository's shared git directory, which every worktree of it
-    resolves to. A missing or empty declaration at that commit, or an empty array, requires no
-    criterion. A tooling branch that resolves to no commit, unreadable JSON, a value other than an
-    array, or an entry lacking a field leaves the criteria unevaluable."""
-    resolved = git(project, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{TOOLING_BRANCH}^{{commit}}')
-    if resolved.returncode != 0:
-        source = f'{DECLARATION} at {TOOLING_BRANCH} in {project}'
-        return Required((), source, f'{TOOLING_BRANCH} resolves to no commit in {project}')
-    commit = resolved.stdout.strip()
-    repository = git(project, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.strip()
-    source = f'{DECLARATION} at {commit} in {repository}'
-    stated = git(project, 'cat-file', 'blob', f'{commit}:{DECLARATION}')
-    if stated.returncode != 0 or not stated.stdout.strip():
-        return Required((), source)
-    try:
-        entries = json.loads(stated.stdout)
-    except json.JSONDecodeError:
-        return Required((), source, f'{source} is not JSON')
-    if not isinstance(entries, list):
-        return Required((), source, f'{source} is not an array')
-    for entry in entries:
-        missing = [f for f in DECLARED_FIELDS if not isinstance(entry, dict) or not filled(entry.get(f), f)]
-        if missing:
-            return Required((), source, f'an entry in {source} lacks {", ".join(missing)}')
-    return Required(tuple(entries), source)
 
 
 class Review:
@@ -1251,7 +1194,6 @@ def main() -> int:
     required = required_criteria(args.project[0]) if args.project else None
     branches = None
     if args.project:
-        from sync import origin_repository, read_branches  # sync imports this module
         branches = [(read_branches(project), origin_repository(project)) for project in args.project]
     files = {}
     for given in args.files:

@@ -113,8 +113,8 @@ import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
 from format import (AC, cell, hrefs, id_cell, join_sections, reservation,
                     row, row_id, split_sections, title_name)
-from sync import (PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, long_lived_names,
-                  origin_repository, pull_requests, table)
+from sync import PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, pull_requests, table
+from tooling import long_lived_names, origin_repository
 
 RECORD = re.compile(r'^(.*/artifacts/planning/)[^/]+/?$')
 CRITERION = re.compile(r'AC\d+')
