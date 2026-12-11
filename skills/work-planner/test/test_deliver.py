@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fixtures import (SCRIPTS, commit_branches, declared, git, hotfix, initiative_body, issue, item, links, pr, run,
+from fixtures import (SCRIPTS, parents_given, commit_branches, declared, git, hotfix, initiative_body, issue, item, links, pr, run,
                       tooling, url, work_item)
 from test_agent_review import reviewed_pr
 
@@ -63,6 +63,8 @@ def staged(*entries: tuple[dict, str]) -> list[dict]:
 
 def survey(items: list[dict], prs: list[dict] | None = None, *args: str,
            held: tuple[dict, ...] = (), code: int = 0) -> str:
+    """The survey's output, each staged epic's initiative given with --others, declaring no branch, where
+    neither the board nor --others already holds it."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         items_path, prs_path = root / 'items.json', root / 'prs.json'
@@ -70,6 +72,7 @@ def survey(items: list[dict], prs: list[dict] | None = None, *args: str,
         items_path.write_text(json.dumps(items))
         prs_path.write_text('\n'.join(json.dumps(p) for p in prs or []))
         links_path.write_text(json.dumps(list(held)))
+        args = parents_given(items, list(args), root)
         done = run('deliver.py', '--items', str(items_path), '--prs', str(prs_path),
                    '--links', str(links_path), '--date', TODAY, *args)
         assert done.returncode == code, done.stdout + done.stderr
@@ -338,18 +341,34 @@ class Survey(unittest.TestCase):
         self.assertIn('blocked I07:E00:W02: depends on W01', output)
         self.assertIn('available: 1, held: 0, blocked: 1', output)
 
+    def test_a_unit_whose_initiative_is_not_given_is_withheld(self):
+        """The epic's initiative is neither on the board nor given with --others, so its initiative branches are
+        unread: the unit is withheld on an unresolvable line, as the handoff is, and the run exits nonzero."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            items_path, prs_path, links_path = root / 'items.json', root / 'prs.json', root / 'links.json'
+            items_path.write_text(json.dumps(staged((epic(943, ('W01', 'Queue plan', '', '')), 'In Progress'))))
+            prs_path.write_text('')
+            links_path.write_text('[]')
+            done = run('deliver.py', '--items', str(items_path), '--prs', str(prs_path),
+                       '--links', str(links_path), '--date', TODAY)
+        self.assertIn('unresolvable I07:E00:W01: its initiative I07 is given neither on the board nor with '
+                      '--others, so its initiative branches are unread', done.stdout)
+        self.assertNotIn('unit I07:E00:W01', done.stdout)
+        self.assertEqual(done.returncode, 1)
+
     def test_an_entry_that_cannot_resolve_is_told_from_a_blocked_row(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             items_path, prs_path = root / 'items.json', root / 'prs.json'
-            items_path.write_text(json.dumps(staged(
-                (epic(943, ('W01', 'Queue plan', '', ''),
-                      ('W02', 'Dispatch', 'E05 (W04)', '')), 'In Progress'))))
+            items = staged((epic(943, ('W01', 'Queue plan', '', ''),
+                                  ('W02', 'Dispatch', 'E05 (W04)', '')), 'In Progress'))
+            items_path.write_text(json.dumps(items))
             prs_path.write_text('')
             links_path = root / 'links.json'
             links_path.write_text('[]')
             done = run('deliver.py', '--items', str(items_path), '--prs', str(prs_path),
-                       '--links', str(links_path), '--date', TODAY)
+                       '--links', str(links_path), '--date', TODAY, *parents_given(items, [], root))
         self.assertIn('unit I07:E00:W01', done.stdout)
         self.assertIn('unresolvable I07:E00:W02: E05 (W04) cannot resolve', done.stdout)
         self.assertIn('available: 1, held: 0, blocked: 0, unresolvable: 1', done.stdout)

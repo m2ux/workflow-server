@@ -26,7 +26,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Read each row’s own links from the epic body to determine whether its work is under way.
 
 - Fetch the project checkout’s remote epic bases, [initiative branches](delivery-branches.md#initiative-branches) and long-lived branches before reading producer outputs against them.
-- Initiative branches are read from the initiatives in [Board Items](#board-items "○") and [Off-Board Issues](#off-board-issues "○") alone; an initiative in neither declares none for the run.
+- Initiative branches are read from the initiatives in [Board Items](#board-items "○") and [Off-Board Issues](#off-board-issues "○") alone; an epic whose initiative is in neither has its initiative branches unread, and its units are withheld as `unresolvable` lines states.
 - Read each free row’s work-item file from the supplied engineering worktree.
 - Use `--date` to override the [record date](#record-date "○").
 - Omit `--lane` when the run names no lane. Offered units must meet [Admission](lane.md#admission).
@@ -53,6 +53,7 @@ A hot-fix is a unit as its [Delivery Unit](hotfix.md#delivery-unit) states, with
 - A `blocked` line names a free row whose dependencies are undelivered or whose joined task is unavailable.
 - An `output` line records each output read for a row naming another epic's row, as [Producer Outputs](delivery-branches.md#producer-outputs) states: the producer row, the delivery, the output commit, the consumer revision and commit, and whether it is available there, or why it is unverified.
 - An `unresolvable` line names a free row carrying a `Depends on` entry nothing can resolve, and the entry as written. The row waits on no delivery, so it is told apart from a blocked one, and a run meeting one exits nonzero.
+- An `unresolvable` line also names a unit whose epic's initiative is given neither in Board Items nor in Off-Board Issues: its initiative branches are unread, so the unit is offered as no unit, and the run exits nonzero.
 - A `merge` line names an open pull request, never a draft, whose [test plan has passed](test-plan.md#passed-plan) and the base it targets: a task pull request into an epic base, or an open hot-fix's [delivering pull request](hotfix.md#delivering-pull-request) into its target while that hot-fix stands In Review, when no `undeclared` or unresolved line names that hot-fix's target.
 - An `unrecorded` line names a hot-fix its [Delivery Unit](hotfix.md#delivery-unit) leaves unrecorded, and each merged delivering pull request.
 - An unresolved issue reference identifies missing dependency evidence.

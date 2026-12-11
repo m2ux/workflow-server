@@ -204,3 +204,27 @@ def lane_table(*rows: tuple[str, str, str]) -> str:
             '| --- | --- | --- | --- | --- | --- | --- |\n'
             + ''.join(f'| {task} | Work | AC1 | | {joins} | {lane} | |\n'
                       for task, joins, lane in rows))
+
+
+def parents_given(items: list[dict], args: list[str], root) -> list[str]:
+    """A deliver.py run's arguments with each staged epic's initiative given with --others, declaring no branch,
+    where neither the board items nor --others already hold it, written under root."""
+    args = list(args)
+    given = [json.loads(Path(path).read_text())['title'] for path in
+             (args[args.index('--others') + 1:] if '--others' in args else []) if not path.startswith('--')]
+    titles = [(row.get('content') or {}).get('title') or '' for row in items] + given
+    needed = sorted({t[2:4] for t in titles if t.startswith('[I') and t[4:5] == ':'}
+                    - {t[2:4] for t in titles if t.startswith('[I') and t[4:5] == ']'})
+    parents = []
+    for number in needed:
+        path = Path(root) / f'initiative-{number}.json'
+        path.write_text(json.dumps(issue(9000 + int(number), f'[I{number}] Parent: Initiative',
+                                         body='## Overview\n\nGoal.\n')))
+        parents.append(str(path))
+    if parents and '--others' in args:
+        at = args.index('--others') + 1
+        args[at:at] = parents
+    elif parents:
+        args += ['--others', *parents]
+    return args
+

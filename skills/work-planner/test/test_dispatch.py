@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fixtures import hotfix, run, url
+from fixtures import hotfix, parents_given, run, url
 from test_board_queue import epic as ranked_epic, initiative, queue_run
 from test_deliver import epic, staged
 
@@ -44,7 +44,8 @@ def exported(items: list[dict], *args: str, code: int = 0) -> tuple[list[dict], 
         (root / 'links.json').write_text('[]')
         result = run('deliver.py', '--items', str(root / 'items.json'),
                      '--prs', str(root / 'prs.json'), '--links', str(root / 'links.json'),
-                     '--dispatch-plan', str(root / 'available.json'), '--date', '2026-11-05', *args)
+                     '--dispatch-plan', str(root / 'available.json'), '--date', '2026-11-05',
+                     *parents_given(items, list(args), root))
         assert result.returncode == code, result.stdout + result.stderr
         return json.loads((root / 'available.json').read_text()), result.stdout
 

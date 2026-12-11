@@ -45,7 +45,8 @@ the base's long-lived name when there are several, and the initiative branch a b
 its initiative, given on the board or with --others, declares one for the base's long-lived branch
 in a Branch: line of its Overview, as initiative_branch.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
-resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
+resolve, naming the entry, or for a unit whose epic's initiative is given neither on the board nor with
+--others, so its initiative branches are unread, which is offered as no unit; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
 naming why; a hold line for each reserved row; a blocked line for a free row whose dependencies are
 not delivered or whose joined task is unavailable; an output line for each producer output a row
@@ -113,8 +114,8 @@ from kinds import interface, kind_of
 from priority import execution_key
 import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
-from format import (AC, cell, hrefs, id_cell, join_sections, reservation,
-                    row, row_id, split_sections, title_name)
+from format import AC, hrefs, join_sections, reservation, row, row_id, title_name
+from body_text import cell, id_cell, split_sections
 from sync import PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, pull_requests, table
 from tooling import long_lived_names, origin_repository, undeclared
 
@@ -469,8 +470,10 @@ def survey(args: argparse.Namespace) -> int:
                                                for c in CRITERION.findall(detail[task]['coverage'])))
             own = sources.get(initiative)
             if own is None:
-                board.unresolved.append(f'I{initiative}: its initiative is given neither on the board nor with '
-                                        '--others, so its initiative branches are unread')
+                print(f'  unresolvable I{initiative}:E{epic}:{ids}: its initiative I{initiative} is given neither on '
+                      'the board nor with --others, so its initiative branches are unread')
+                unreadable += 1
+                continue
             where = branch_lines(name['branch'], bases, pushed, alone, own)
             lane_name = lane_label(lane)
             report = (f'unit I{initiative}:E{epic}:{ids}: {lane_name}, coverage {coverage or "none"}, '
