@@ -13,8 +13,9 @@ from tooling import undeclared
 
 # An initiative branch: i<initiative-number>/<long-lived branch>.
 INITIATIVE_BRANCH = re.compile(r'^i(\d\d)/(?!e\d\d$)([^/]+)$')
-# An epic base: i<initiative-number>/e<epic-number>/<long-lived branch>.
-EPIC_BASE = re.compile(r'^i(\d\d)/e\d\d/([^/]+)$')
+# An epic base: i<initiative-number>/e<epic-number>/<long-lived branch>, its last segment the long-lived branch;
+# a task branch, i07/e00/w01-<slug>, is none.
+EPIC_BASE = re.compile(r'^i\d\d/e\d\d/(?!w\d\d(?:-|$))([^/]+)$')
 ISSUE_LINK = re.compile(r'github\.com/([^/\s]+/[^/\s]+)/issues/\d+')
 
 
@@ -48,7 +49,7 @@ def merge_target(base: str, declared: dict[str, str]) -> str:
     its initiative declares for that long-lived branch, given as declared, or that long-lived branch while
     it declares none. A ref that is no epic base is its own target."""
     lived = EPIC_BASE.match(base)
-    return declared.get(lived[2], lived[2]) if lived else base
+    return declared.get(lived[1], lived[1]) if lived else base
 
 
 def repositories(initiative: dict) -> set[str]:

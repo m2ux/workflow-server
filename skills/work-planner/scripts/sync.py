@@ -7,7 +7,7 @@ Usage:
   python3 sync.py --names --project <checkout>
 
 An initiative may declare an initiative branch for each long-lived branch it changes, in a Branch: line of
-its Overview naming i07/main, as initiative.branches reads it. An epic of that initiative is given
+its Overview naming i07/main, as initiative_branch.branches reads it. An epic of that initiative is given
 the initiative with --initiative, so its bases are read against the initiative branch: an epic base cut
 for main merges into i07/main, and into main itself while the initiative declares no branch for it.
 
@@ -115,7 +115,7 @@ from typing import NamedTuple
 
 from tooling import (TOOLING_BRANCH, Branches, git, long_lived_names, origin_repository,
                      read_branches)
-from initiative import branches as declared_branches, merge_target, repositories
+from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, repositories
 from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell,
                     join_sections, row, row_id, split_sections)
 from kinds import interface, kind_of
@@ -385,7 +385,8 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: 
         if re.match(rf'\[I{initiative}(?!\d)', pr.get('title') or ''):
             given.add(repo.lower())
         live = pr.get('merged_at') or pr.get('state') == 'open'
-        if live and base in lived and re.fullmatch(rf'i{initiative}/e\d\d/{re.escape(lived[base])}', head):
+        reviewed = EPIC_BASE.match(head)
+        if live and base in lived and head.startswith(f'i{initiative}/') and reviewed and reviewed[1] == lived[base]:
             held.add((repo, base))
         if head not in lived:
             continue
@@ -434,7 +435,7 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str,
     """Epic bases this epic's task pull requests target that have not merged.
 
     A base is associated when a pull request naming this epic targets it or names it as head. It has merged when a
-    pull request with that head and its merge target, as initiative.merge_target gives it from the
+    pull request with that head and its merge target, as initiative_branch.merge_target gives it from the
     initiative's declared branches, declared, as its base has
     merged, or one into its long-lived branch: a base merged there stays merged. An open pull request that
     would merge it is named on the report line."""
@@ -526,7 +527,7 @@ def misrouted(prs: list[dict], initiative: str, epic: str, declared: dict[str, s
     """Open or merged pull requests naming this epic that leave the branch contract.
 
     A task pull request targets one of this epic's bases. An integration pull request, whose head is
-    one of those bases, targets its merge target, as initiative.merge_target gives it from declared;
+    one of those bases, targets its merge target, as initiative_branch.merge_target gives it from declared;
     one merged into that long-lived branch stays on its route, and only an open one is reported."""
     named = [pr for pr in sorted(prs, key=lambda p: p['number'])
              if (title := PR_REF.match(pr.get('title') or '')) and title.groups() == (initiative, epic)]

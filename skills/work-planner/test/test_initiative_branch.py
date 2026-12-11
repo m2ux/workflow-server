@@ -1,4 +1,4 @@
-"""initiative: one merge target for an epic base, which every script reading it agrees on, declared or not.
+"""initiative_branch: one merge target for an epic base, which every script reading it agrees on, declared or not.
 """
 import sys
 import unittest
@@ -11,7 +11,7 @@ import agent_review  # noqa: E402
 import board  # noqa: E402
 import deliver  # noqa: E402
 import sync  # noqa: E402
-from initiative import merge_target  # noqa: E402
+from initiative_branch import merge_target  # noqa: E402
 
 BASE = 'i07/e00/main'
 CASES = {'declared': ({'main': 'i07/main'}, 'i07/main', 'main'),
@@ -26,6 +26,12 @@ class MergeTarget(unittest.TestCase):
             with self.subTest(case=case):
                 self.assertEqual(merge_target(BASE, declared), target)
         self.assertEqual(merge_target('main', {'main': 'i07/main'}), 'main')
+
+    def test_a_task_branch_has_no_merge_target(self):
+        """A task branch, i07/e00/w01-work, is no epic base, so it is its own target, declared or not."""
+        for declared in ({'w01-work': 'i07/w01-work', 'main': 'i07/main'}, {}):
+            with self.subTest(declared=declared):
+                self.assertEqual(merge_target('i07/e00/w01-work', declared), 'i07/e00/w01-work')
 
     def test_every_reader_agrees_on_the_merge_target(self):
         """The epic sync's target check, the handoff's integration match, the survey's base line, a consumer's

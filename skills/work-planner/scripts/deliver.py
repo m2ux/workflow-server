@@ -43,7 +43,7 @@ Printed: a unit line for each admitted available unit, naming its lane or unlane
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
 the base's long-lived name when there are several, and the initiative branch a base is cut from where
 its initiative, given on the board or with --others, declares one for the base's long-lived branch
-in a Branch: line of its Overview, as initiative.declarations reads it, and push engineering when
+in a Branch: line of its Overview, as initiative_branch.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
@@ -105,7 +105,7 @@ from datetime import date as day
 from pathlib import Path
 
 from board import Board, Outputs, epic_state, in_flight, linked_issue, tags, units
-from initiative import declarations, merge_target
+from initiative_branch import declarations, merge_target
 from deps import BRANCH, read_components
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
@@ -219,7 +219,7 @@ def task_branches(branch: str, bases: list[str]) -> list[tuple[str, str, str]]:
 def branch_lines(branch: str, bases: list[str], pushed: bool = False, alone: bool = False,
                  sources: dict[str, str] | None = None) -> str:
     """The branch, base and worktree text of a unit line, one entry for each base, naming the initiative
-    branch a base is cut from, its merge target as initiative.merge_target gives it from sources, its
+    branch a base is cut from, its merge target as initiative_branch.merge_target gives it from sources, its
     initiative's declared branches by long-lived branch, where that is an initiative branch, then the
     planning-records push when the unit makes one; a unit changing that branch alone has no branch."""
     sources = sources or {}

@@ -95,7 +95,7 @@ Left to decide, since each needs new content or a judgement:
   - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
     read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
     another names; given a --project checkout of each repository holding an epic of the initiative, one
-    naming a long-lived branch none of their config/branches declares, as initiative.faults checks them;
+    naming a long-lived branch none of their config/branches declares, as initiative_branch.faults checks them;
     the check unchecked, naming each such repository without a readable checkout; and a checkout of
     another repository named and set aside
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
@@ -589,8 +589,7 @@ class Review:
 
         self.check_outcomes(sections)
         if self.kind == 'initiative':
-            import initiative  # initiative imports this module
-            self.decide.extend(initiative.faults(self.issue, self.branches))
+            self.check_branches()
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
         self.check_history(sections)
@@ -601,6 +600,12 @@ class Review:
         if re.search(r'#E\d\d\b', fixed):
             self.decide.append('unreplaced #Exx placeholder')
         return fixed
+
+    def check_branches(self) -> None:
+        """The Initiative Branch field's validity: each fault initiative_branch.faults finds in the Branch: lines,
+        against the --project checkouts."""
+        from initiative_branch import faults  # initiative_branch imports this module
+        self.decide.extend(faults(self.issue, self.branches))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
         """An initiative's criteria are SMART, local, one invariant each, and carry no stale counts."""
@@ -1135,6 +1140,9 @@ def main() -> int:
     review = Review(issue, initiative, epics, prs, required, files, branches)
     fixed = review.run()
     kind = getattr(review, 'kind', None) or 'unknown kind'
+    if len(args.project) > 1 and kind != 'initiative':
+        sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
+                 f'the {kind} takes one')
     print(f"#{issue.get('number')} {kind} ({issue.get('state')}): {len(review.fixed)} fixed, "
           f"{len(review.apply)} to apply, {len(review.decide)} to decide")
     if required:

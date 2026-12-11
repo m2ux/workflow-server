@@ -1081,13 +1081,13 @@ class InitiativeBranches(unittest.TestCase):
                      body=f'## Overview\n\nOne merge.\n\n{lines}\n\n## Problem\n\n- **Gap.**\n  Evidence.\n')
 
     def test_each_branch_line_maps_its_long_lived_branch(self):
-        from initiative import branches as initiative_branches
+        from initiative_branch import branches as initiative_branches
         found = initiative_branches(self.initiative('Branch: `i07/main`', 'Branch: `i07/workflows`'))
         self.assertEqual(found, {'main': 'i07/main', 'workflows': 'i07/workflows'})
         self.assertEqual(initiative_branches(self.initiative()), {})
 
     def test_a_line_of_another_form_declares_nothing_and_is_left_to_decide(self):
-        from initiative import branches as initiative_branches
+        from initiative_branch import branches as initiative_branches
         for value in ('i08/main', 'main', 'i07/e00/main', 'i07/e01'):
             with self.subTest(value=value):
                 given = self.initiative(f'Branch: `{value}`')
@@ -1098,7 +1098,7 @@ class InitiativeBranches(unittest.TestCase):
                               r.decide)
 
     def test_a_branch_line_in_another_form_is_left_to_decide(self):
-        from initiative import branches as initiative_branches
+        from initiative_branch import branches as initiative_branches
         for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', '- Branch: `i07/main`', '**Branch:** `i07/main`',
                      '- **Branch:** `i07/main`', '  Branch: `i07/main`'):
             with self.subTest(line=line):
@@ -1164,6 +1164,18 @@ class InitiativeBranches(unittest.TestCase):
         self.assertNotIn('Branch: `i07/develop` names', both.stdout)
         self.assertIn('Branch: `i07/mian`: mian is no long-lived branch config/branches declares',
                       both.stdout)
+
+    def test_only_an_initiative_takes_several_project_checkouts(self):
+        from fixtures import declared
+        epic = issue(2, '[I07:E00] Queue Plan: Epic', body='## Overview\n\nWork.\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'issue.json'
+            path.write_text(json.dumps(epic))
+            done = run('format.py', str(path), *declared(root / 'a', 'main'), *declared(root / 'b', 'main'))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('--project repeats for an initiative only, one checkout per repository holding an epic; '
+                      'the epic takes one', done.stderr)
 
     def test_prose_opening_with_the_word_branch_is_no_declaration(self):
         r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))

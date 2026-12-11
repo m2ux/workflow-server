@@ -79,7 +79,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
-from initiative import INITIATIVE_BRANCH, branches, declarations, merge_target
+from initiative_branch import EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, merge_target
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
 from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
@@ -92,7 +92,6 @@ ISSUE_REF = re.compile(r'github\.com/([^/]+/[^/]+)/issues/(\d+)/?(?:[#?].*)?$')
 RANGE = re.compile(r'^W(\d\d)[–-]W(\d\d)$')
 TASK_REF = re.compile(r'(?:^|:)(W\d\d)$')
 REPO_OF = re.compile(r'github\.com/([^/]+/[^/]+)/(?:pull|commit)/')
-EPIC_BASE = re.compile(r'^i\d\d/e\d\d/(?!w\d\d(?:-|$))([^/]+)$')
 INITIATIVE_REF = re.compile(r'^i\d\d/')
 REMOTE = 'origin'
 UNPLACED, RETAINED = 'unplaced', 'retained'
@@ -227,7 +226,7 @@ class Outputs:
 
     def __init__(self, project: str = '', branches: dict[str, dict[str, str]] | None = None):
         """branches maps each initiative number, such as 07, to the initiative branches it declares, by
-        long-lived branch, as initiative.declarations reads them; an initiative it lacks declares none."""
+        long-lived branch, as initiative_branch.declarations reads them; an initiative it lacks declares none."""
         self.project = project
         self.branches = branches or {}
         self.lines: list[str] = []
