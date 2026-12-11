@@ -4,12 +4,16 @@ test_an_undeclared_initiative_branch_on_the_remote_is_not_read (test_deliver.Pro
 test_board_and_survey_agree_wherever_the_initiative_issue_lives (test_deliver.CrossRepositoryAgreement.test_board_and_survey_agree_wherever_the_initiative_issue_lives) ... ok
 test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_sync.InitiativeBranch.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
 The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge ... ok
+test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable (test_sync.InitiativeBranch.test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable) ... ok
 test_a_sync_missing_the_record_of_a_declaration_is_refused (test_sync.InitiativeBranch.test_a_sync_missing_the_record_of_a_declaration_is_refused)
 Without its initiative, an epic would read a declared initiative branch as none; without its pull ... ok
 test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered (test_sync.InitiativeBranch.test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered) ... ok
 test_an_epic_review_into_the_initiative_branch_delivers_the_epic (test_sync.InitiativeBranch.test_an_epic_review_into_the_initiative_branch_delivers_the_epic) ... ok
+test_an_epic_review_merged_into_the_long_lived_branch_holds_no_initiative_branch (test_sync.InitiativeBranch.test_an_epic_review_merged_into_the_long_lived_branch_holds_no_initiative_branch)
+o/other's epic review merged straight into main, so o/other holds no i01/main to review. ... ok
 test_an_initiative_declaring_no_branch_keeps_the_long_lived_target (test_sync.InitiativeBranch.test_an_initiative_declaring_no_branch_keeps_the_long_lived_target) ... ok
 test_an_initiative_review_into_another_branch_is_reported (test_sync.InitiativeBranch.test_an_initiative_review_into_another_branch_is_reported) ... ok
+test_an_initiative_review_of_another_repository_is_named_with_it (test_sync.InitiativeBranch.test_an_initiative_review_of_another_repository_is_named_with_it) ... ok
 test_an_open_epic_review_into_the_initiative_branch_is_named (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_initiative_branch_is_named) ... ok
 test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged) ... ok
 test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_initiative_is_refused) ... ok
@@ -20,6 +24,8 @@ test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch
 test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
 test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project (test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project)
 The lines are checked against the config/branches of the --project checkout, a checkout of one ... ok
+test_a_branch_is_checked_against_every_repository_holding_an_epic (test_format.InitiativeBranches.test_a_branch_is_checked_against_every_repository_holding_an_epic)
+The epics live in o/r and o/other, and a Depends on cell links o/third, which holds none: i07/develop ... ok
 test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBranches.test_a_branch_line_in_another_form_is_left_to_decide) ... ok
 test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
@@ -41,6 +47,8 @@ test_a_clean_body_prints_nothing_and_exits_zero (test_pull_request_body.Command.
 test_an_initiative_review_body_checks_clean_with_the_review_flag (test_pull_request_body.Command.test_an_initiative_review_body_checks_clean_with_the_review_flag) ... ok
 test_each_finding_prints_with_the_file_and_exits_one (test_pull_request_body.Command.test_each_finding_prints_with_the_file_and_exits_one) ... ok
 test_the_review_flag_holds_the_body_to_review_body (test_pull_request_body.Command.test_the_review_flag_holds_the_body_to_review_body) ... ok
+test_a_consumer_outside_the_initiative_reads_the_output_once_the_initiative_review_merges (test_board.RowPrerequisites.test_a_consumer_outside_the_initiative_reads_the_output_once_the_initiative_review_merges)
+I02 declares i02/main: the producer's epic review carries its base there, and I02's initiative review ... ok
 test_a_cross_repository_commit_needs_checkout_ancestry_evidence (test_board.RowPrerequisites.test_a_cross_repository_commit_needs_checkout_ancestry_evidence) ... ok
 test_a_cross_repository_consumer_of_another_initiative_reads_its_own_declared_branch_alone (test_board.RowPrerequisites.test_a_cross_repository_consumer_of_another_initiative_reads_its_own_declared_branch_alone)
 I01 declares i01/main; a producer of I02 whose base merged into i01/main is not integrated for I01's ... ok
@@ -57,6 +65,6 @@ test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
 
 ----------------------------------------------------------------------
-Ran 50 tests in 4.779s
+Ran 55 tests in 2.261s
 
 OK
