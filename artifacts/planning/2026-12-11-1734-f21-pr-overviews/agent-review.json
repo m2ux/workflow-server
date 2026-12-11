@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1752",
+    "head": "8885c6826e095a42aed321546d56dfaaa67c4ac6",
+    "base": "76ee5efb880d44c0509476f692f4b8ab6fa151e4",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1734-f21-pr-overviews/agent-review.json",
+    "reviewer": "Codex",
+    "reviewed_at": "2026-12-11T14:23:02Z",
+    "scope": "Reviewed the complete workspace-to-head diff, the PR template and review-body operation, callers in Deliver Mode and the Review Pull Request protocol, the body validator's handling of nested headings, and the four overview specimens. The diff changes a single PR authoring artifact.",
+    "criteria": "AC1–AC5 pass the guidance inspection and caller audit, AC6 passes the four-specimen review and body validation, and AC7 passes the changed-path check, regression suite, and skill-file check. See validation.md in this record for the observations and links.",
+    "validation": "Work Planner suite ran 1,279 tests with one skip and zero failures. The skill checker reported zero findings across 66 files. All four overview specimens pass the body validator. The entire diff passes git diff --check.",
+    "findings": []
+  }
+]

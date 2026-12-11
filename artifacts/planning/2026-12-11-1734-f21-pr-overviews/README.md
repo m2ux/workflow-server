@@ -15,6 +15,7 @@ Review overviews describe the integrated result. A merge that changes that resul
 | [Work item](f21.md) | Scope, target file and checks. |
 | [Overview specimens](overview-specimens.md) | Four examples with review notes on depth and structure. |
 | [Validation](validation.md) | Criterion evidence, caller audit and check results. |
+| [Agent review](agent-review.json) | Findings and validation bound to the proposed revision. |
 
 ## Links
 
@@ -22,3 +23,4 @@ Review overviews describe the integrated result. A merge that changes that resul
 | --- | --- |
 | Hot-fix issue | [F21 #1734](https://github.com/m2ux/workflow-server/issues/1734) |
 | Theme board | [Project 17](https://github.com/users/m2ux/projects/17/views/4) |
+| Delivery pull request | [PR #1752](https://github.com/m2ux/workflow-server/pull/1752) |
