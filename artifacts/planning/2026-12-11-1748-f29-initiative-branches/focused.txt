@@ -1,6 +1,21 @@
 test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it (test_deliver.Survey.test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it) ... ok
+test_a_consumer_base_change_that_drops_the_output_blocks_the_row_again (test_deliver.ProducerOutputs.test_a_consumer_base_change_that_drops_the_output_blocks_the_row_again) ... ok
 test_a_consumer_without_a_base_reads_its_initiative_branch (test_deliver.ProducerOutputs.test_a_consumer_without_a_base_reads_its_initiative_branch) ... ok
+test_a_consumer_without_a_base_reads_the_long_lived_branch_it_is_cut_from (test_deliver.ProducerOutputs.test_a_consumer_without_a_base_reads_the_long_lived_branch_it_is_cut_from) ... ok
+test_a_local_engineering_commit_absent_from_the_remote_stays_unavailable (test_deliver.ProducerOutputs.test_a_local_engineering_commit_absent_from_the_remote_stays_unavailable) ... ok
+test_a_merge_into_a_task_branch_names_no_long_lived_branch (test_deliver.ProducerOutputs.test_a_merge_into_a_task_branch_names_no_long_lived_branch) ... ok
+test_a_missing_engineering_commit_stays_unavailable (test_deliver.ProducerOutputs.test_a_missing_engineering_commit_stays_unavailable) ... ok
+test_a_pushed_engineering_output_is_available_without_product_ancestry (test_deliver.ProducerOutputs.test_a_pushed_engineering_output_is_available_without_product_ancestry) ... ok
+test_an_available_output_starts_the_row_while_unrelated_producer_rows_stay_open (test_deliver.ProducerOutputs.test_an_available_output_starts_the_row_while_unrelated_producer_rows_stay_open) ... ok
+test_an_engineering_epic_ref_does_not_shadow_published_evidence (test_deliver.ProducerOutputs.test_an_engineering_epic_ref_does_not_shadow_published_evidence) ... ok
+test_an_output_merged_only_into_the_producer_base_is_rejected (test_deliver.ProducerOutputs.test_an_output_merged_only_into_the_producer_base_is_rejected) ... ok
 test_an_undeclared_initiative_branch_on_the_remote_is_not_read (test_deliver.ProducerOutputs.test_an_undeclared_initiative_branch_on_the_remote_is_not_read) ... ok
+test_an_undelivered_producer_row_blocks_without_reading_outputs (test_deliver.ProducerOutputs.test_an_undelivered_producer_row_blocks_without_reading_outputs) ... ok
+test_engineering_without_a_remote_ref_stays_unavailable (test_deliver.ProducerOutputs.test_engineering_without_a_remote_ref_stays_unavailable) ... ok
+test_missing_evidence_is_rejected (test_deliver.ProducerOutputs.test_missing_evidence_is_rejected) ... ok
+test_mixed_outputs_require_engineering_and_product_availability (test_deliver.ProducerOutputs.test_mixed_outputs_require_engineering_and_product_availability) ... ok
+test_no_checkout_leaves_the_output_unverified (test_deliver.ProducerOutputs.test_no_checkout_leaves_the_output_unverified) ... ok
+test_stale_evidence_is_rejected (test_deliver.ProducerOutputs.test_stale_evidence_is_rejected) ... ok
 test_board_and_survey_agree_wherever_the_initiative_issue_lives (test_deliver.CrossRepositoryAgreement.test_board_and_survey_agree_wherever_the_initiative_issue_lives) ... ok
 test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_sync.InitiativeBranch.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
 The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge ... ok
@@ -25,7 +40,8 @@ test_every_repository_holding_the_initiative_branch_needs_its_review_merged (tes
 An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch ... ok
 test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
 test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
-test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
+test_an_epic_review_targets_the_merge_target_its_initiative_declares (test_agent_review.AgentReview.test_an_epic_review_targets_the_merge_target_its_initiative_declares)
+With i07/workspace declared the integration is the review into it, and one into workspace is not; ... ok
 test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project (test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project)
 With no epic linked, the initiative's own o/r is the repository holding it: a checkout of o/r checks ... ok
 test_a_branch_is_checked_against_every_repository_holding_an_epic (test_format.InitiativeBranches.test_a_branch_is_checked_against_every_repository_holding_an_epic)
@@ -35,10 +51,13 @@ test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
 test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
 test_prose_opening_with_the_word_branch_is_no_declaration (test_format.InitiativeBranches.test_prose_opening_with_the_word_branch_is_no_declaration) ... ok
-test_delivery_branches_defines_the_branch_and_its_name (test_documents.InitiativeBranchHome.test_delivery_branches_defines_the_branch_and_its_name) ... ok
+test_adoption_is_a_protocol (test_documents.InitiativeBranchHome.test_adoption_is_a_protocol)
+Adopting an initiative branch changes branches and pull requests together, so a protocol owns it ... ok
+test_delivery_branches_defines_where_the_branch_lives (test_documents.InitiativeBranchHome.test_delivery_branches_defines_where_the_branch_lives) ... ok
 test_every_file_naming_an_initiative_branch_links_its_definition (test_documents.InitiativeBranchHome.test_every_file_naming_an_initiative_branch_links_its_definition) ... ok
 test_no_other_file_heads_the_definition (test_documents.InitiativeBranchHome.test_no_other_file_heads_the_definition) ... ok
-test_the_initiative_template_declares_it (test_documents.InitiativeBranchHome.test_the_initiative_template_declares_it) ... ok
+test_no_other_file_states_the_declaration_form (test_documents.InitiativeBranchHome.test_no_other_file_states_the_declaration_form) ... ok
+test_the_initiative_body_declares_its_form (test_documents.InitiativeBranchHome.test_the_initiative_body_declares_its_form) ... ok
 test_a_report_of_the_operation_is_not_a_call (test_documents.EpicDeliveryCallers.test_a_report_of_the_operation_is_not_a_call) ... ok
 test_initiative_syncs_pass_the_pull_request_records (test_documents.EpicDeliveryCallers.test_initiative_syncs_pass_the_pull_request_records)
 Sync Initiative reads an initiative review among its pull requests, so every call supplies them. ... ok
@@ -69,8 +88,11 @@ test_cross_repository_task_waits_for_its_output_to_reach_its_long_lived_branch (
 test_delivered_outputs_retain_their_declared_branches (test_board.RowPrerequisites.test_delivered_outputs_retain_their_declared_branches) ... ok
 test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test_local_task_dependency_uses_the_task_merge) ... ok
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
+test_every_reader_agrees_on_the_merge_target (test_initiative.MergeTarget.test_every_reader_agrees_on_the_merge_target)
+The epic sync's target check, the handoff's integration match, the survey's base line, a consumer's ... ok
+test_the_merge_target_follows_the_declaration (test_initiative.MergeTarget.test_the_merge_target_follows_the_declaration) ... ok
 
 ----------------------------------------------------------------------
-Ran 58 tests in 2.214s
+Ran 77 tests in 3.744s
 
 OK

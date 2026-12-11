@@ -1,10 +1,10 @@
 # F29 Validation
 
-Tested revision: `4dfe8b8fa52b4b8281cec0a190c3b5647071aee3` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
+Tested revision: `b84d8aea127cd72addc842bc7b519383f534abf2` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
 
 ## T1
 
-Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1262 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
+Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1266 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
 
 Result: ✓.
 
@@ -41,5 +41,11 @@ Result: ✓.
 ## T7
 
 `test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project`: `format.py --project` on a checkout whose `config/branches` declares `main` and `workspace` reports `Branch: i07/mian` as naming no declared long-lived branch, leaves `i07/main` alone, and reports nothing without `--project`; a checkout of a repository holding no epic of the initiative is named and set aside, and the lines are unchecked naming each epic repository without a checkout. `test_a_branch_is_checked_against_every_repository_holding_an_epic`: with epics in `o/r` and `o/other`, `i07/develop`, declared in `o/other` alone, passes given both checkouts, `i07/mian` is faulted, a checkout of `o/r` alone leaves the lines unchecked naming `o/other`, and a Depends on link to `o/third` counts no repository. The test fails against `e963df8`. [Focused results](focused.txt).
+
+Result: ✓.
+
+## SOLID pass
+
+`test_initiative.MergeTarget`: `initiative.merge_target` gives `i07/main` for the epic base `i07/e00/main` where I07 declares it and `main` otherwise, and the epic sync's target check, the handoff's integration match, the survey's base line, a consumer's producer-output reading and a cross-repository integration all agree with it in both cases; it fails against `4dfe8b8`. `test_agent_review.AgentReview.test_an_epic_review_targets_the_merge_target_its_initiative_declares`: the handoff counts the review into the declared target only. `test_format.InitiativeBranches`: declared branch lines with no `--project` are reported unchecked. The full suite and `check_skill_files.py` stay clean, AC1–AC7 still shown by T1–T7. [Focused results](focused.txt).
 
 Result: ✓.
