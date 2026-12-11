@@ -25,9 +25,10 @@ The current change carried by one epic base, or by one initiative branch for an 
 - Populate the [Template](#template) from the actual merges in [Change Evidence](#change-evidence): the task merges into an epic base, or the epic review merges into an initiative branch. Incorporate [Current Body](#current-body) when present and write to [Output Body](#output-body).
 - All populated fields must meet [Fields](#fields).
 
-#### 2. Account for Task Merge
+#### 2. Account for a Merge
 
 - For a later task merge, or epic review merge into an initiative branch:
+  - Refresh the [Overview](#overview) when the merge changes what the base delivers as a whole.
   - Restate each standing Changes bullet the merged change makes false, so the bullet states the base as it now is.
   - Add its functional change under the corresponding area.
   - Cite the merged pull request as the next reference.
@@ -54,12 +55,12 @@ Exit 1 means the body has a finding.
 
 ### Template
 
-The Test Plan section holds the table [Test Plan](test-plan.md) defines.
+Write the [Overview](#overview) for the scope of the change. The Test Plan section holds the table [Test Plan](test-plan.md) defines.
 
 ````markdown
 ## Overview
 
-{{One paragraph: what this pull request delivers and why.}}
+{{Overview of the delivered change.}}
 
 ## Changes
 
@@ -85,6 +86,12 @@ The Test Plan section holds the table [Test Plan](test-plan.md) defines.
 - **R1.** [{{Title}}]({{URL}}) — {{What the reader finds there. The issue this pull request delivers is not a reference: the Development field carries that link, as [Issue Links](pull-request.md#issue-links) state. Delete the section when there is none.}}
 ````
 
+### Overview
+
+- In plain language, explain what existed, why the change was needed, and what the pull request delivers.
+- Match the depth to the delivered change. A tiny pull request can answer all three points in a few sentences in one short paragraph. Let the delivery level guide the context. A task explains the local problem and result, an epic connects the delivered capabilities, and an initiative explains the broader design and how its parts fit together. The amount of change determines how much context to include at each level.
+- Use level-three headings for distinct concerns in longer overviews, bullets where they help readers scan, and bold for key points.
+
 ### Titles
 
 - A pull request's title starts with the epic it works on: `[I07:E00] Purpose`.
@@ -98,7 +105,7 @@ The Test Plan section holds the table [Test Plan](test-plan.md) defines.
 
 The epic or [initiative review](pull-request.md#initiative-review) document, containing Overview, Changes and References sections.
 
-- Overview is one or two sentences stating what the epic or initiative delivers and why. A merge leaves it as written; only Changes and References follow the merges.
+- The [Overview](#overview) explains the integrated result of the work that has merged. Organize it around what the base delivers as a whole.
 - Changes holds one heading per area, with a bullet per functional change.
 - A Changes bullet states what the base does and carries no count of the corpus, such as how many specifications or files it holds. A count belongs in the unit's planning record, with the revision that produced it.
 - Each file a Changes bullet names in a code span stands at the base's head. A code name, such as `board.Outputs`, names no file.
