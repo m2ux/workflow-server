@@ -15,6 +15,7 @@ test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_init
 test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
 test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
 test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
+test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBranches.test_a_branch_line_in_another_form_is_left_to_decide) ... ok
 test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
 test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
@@ -36,6 +37,6 @@ test_each_finding_prints_with_the_file_and_exits_one (test_pull_request_body.Com
 test_the_review_flag_holds_the_body_to_review_body (test_pull_request_body.Command.test_the_review_flag_holds_the_body_to_review_body) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 3.761s
+Ran 34 tests in 3.859s
 
 OK
