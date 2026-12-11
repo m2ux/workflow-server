@@ -1,5 +1,8 @@
 test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it (test_deliver.Survey.test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it) ... ok
 test_a_consumer_without_a_base_reads_its_initiative_branch (test_deliver.ProducerOutputs.test_a_consumer_without_a_base_reads_its_initiative_branch) ... ok
+test_an_undeclared_initiative_branch_on_the_remote_is_not_read (test_deliver.ProducerOutputs.test_an_undeclared_initiative_branch_on_the_remote_is_not_read) ... ok
+test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_sync.InitiativeBranch.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
+The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge ... ok
 test_a_sync_missing_the_record_of_a_declaration_is_refused (test_sync.InitiativeBranch.test_a_sync_missing_the_record_of_a_declaration_is_refused)
 Without its initiative, an epic would read a declared initiative branch as none; without its pull ... ok
 test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered (test_sync.InitiativeBranch.test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered) ... ok
@@ -26,8 +29,13 @@ test_sync_epic_calls_pass_the_epic_bases (test_documents.EpicDeliveryCallers.tes
 test_sync_epic_takes_the_epic_bases (test_documents.EpicDeliveryCallers.test_sync_epic_takes_the_epic_bases) ... ok
 test_every_call_names_the_input (test_documents.InitiativeInputs.test_every_call_names_the_input) ... ok
 test_every_sync_command_block_passes_the_input (test_documents.InitiativeInputs.test_every_sync_command_block_passes_the_input) ... ok
+test_the_inputs_reach_through_every_intermediate (test_documents.InitiativeInputs.test_the_inputs_reach_through_every_intermediate) ... ok
+test_a_clean_body_prints_nothing_and_exits_zero (test_pull_request_body.Command.test_a_clean_body_prints_nothing_and_exits_zero) ... ok
+test_an_initiative_review_body_checks_clean_with_the_review_flag (test_pull_request_body.Command.test_an_initiative_review_body_checks_clean_with_the_review_flag) ... ok
+test_each_finding_prints_with_the_file_and_exits_one (test_pull_request_body.Command.test_each_finding_prints_with_the_file_and_exits_one) ... ok
+test_the_review_flag_holds_the_body_to_review_body (test_pull_request_body.Command.test_the_review_flag_holds_the_body_to_review_body) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 1.008s
+Ran 33 tests in 3.761s
 
 OK
