@@ -19,6 +19,8 @@ test_an_initiative_review_of_another_repository_is_named_with_it (test_sync.Init
 test_an_open_epic_review_into_the_initiative_branch_is_named (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_initiative_branch_is_named) ... ok
 test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged) ... ok
 test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_initiative_is_refused) ... ok
+test_another_initiatives_prefix_does_not_read_a_repository (test_sync.InitiativeBranch.test_another_initiatives_prefix_does_not_read_a_repository)
+[I010] opens with [I01 but names initiative 10, so o/other's pull request is not I01's. ... ok
 test_every_repository_holding_the_initiative_branch_needs_its_review_merged (test_sync.InitiativeBranch.test_every_repository_holding_the_initiative_branch_needs_its_review_merged)
 An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch ... ok
 test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
@@ -69,6 +71,6 @@ test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
 
 ----------------------------------------------------------------------
-Ran 57 tests in 2.258s
+Ran 58 tests in 2.214s
 
 OK
