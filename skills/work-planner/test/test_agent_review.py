@@ -183,6 +183,13 @@ class AgentReview(unittest.TestCase):
         second['head']['ref'] = 'i07/e00/main'
         self.assertIn('missing', epic_check(epic, [self.pr, second], [self.record]))
 
+    def test_an_epic_review_into_its_initiative_branch_needs_review(self):
+        epic = issue(943, '[I07:E00] Epic')
+        self.pr['base']['ref'] = 'i07/workspace'
+        self.assertIsNone(epic_check(epic, [self.pr], [self.record]))
+        self.pr['base']['ref'] = 'i08/workspace'
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record]))
+
     def test_only_an_epic_title_stands_in_review_as_board_tags_reads_it(self):
         for title in ('[I07:E00:W01] Task', '[I07] Initiative', 'Untagged', '[F04] Fix'):
             with self.subTest(title=title):

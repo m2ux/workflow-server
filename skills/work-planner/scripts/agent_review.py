@@ -101,9 +101,10 @@ def check(pr, records):
 
 
 def integration(pr, initiative, epic):
-    """Whether the pull request merges epic Ixx:Eyy's base, i{xx}/e{yy}/<branch>, into <branch>."""
+    """Whether the pull request merges epic Ixx:Eyy's base, i{xx}/e{yy}/<branch>, into <branch> or into the
+    initiative branch i{xx}/<branch>."""
     head, base = (pr.get('head') or {}).get('ref', ''), (pr.get('base') or {}).get('ref', '')
-    return head == f'i{initiative}/e{epic}/{base}'
+    return head == f'i{initiative}/e{epic}/{base.removeprefix(f"i{initiative}/")}'
 
 
 def epic_check(epic, prs, records):

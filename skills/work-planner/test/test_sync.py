@@ -1731,6 +1731,105 @@ class BranchContract(unittest.TestCase):
         self.assertIn('not checked: pull request targets', out)
 
 
+DECLARING = issue(1, '[I01] First: Initiative',
+                  body='## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n'
+                       + ticked(initiative_body((f"[E00]({url('issues', 2)})", ''))))
+
+
+class InitiativeBranch(unittest.TestCase):
+    """An initiative declaring i01/main integrates its epics there: each epic review pull request
+    merges its base into the initiative branch, and the initiative review pull request merges the
+    initiative branch into main."""
+
+    TASK = pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z', base='i01/e00/main', head='i01/e00/w01-work')
+
+    def run_epic(self, pulls: list[dict], parent: dict | None = DECLARING) -> str:
+        epic = issue(2, '[I01:E00] First: Epic', body=ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''))))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(parent))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       *(['--initiative', str(parent_path)] if parent else []), *declared(root, 'main', 'workspace'))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def run_initiative(self, pulls: list[dict] | None) -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, epic_path, pulls_path = root / 'issue.json', root / 'epic.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(DECLARING))
+            epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed')))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls or []))
+            done = run('sync.py', str(issue_path), '--epics', str(epic_path),
+                       *(['--prs', str(pulls_path)] if pulls is not None else []))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def test_an_epic_review_into_the_initiative_branch_delivers_the_epic(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='i01/main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
+
+    def test_an_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='main', head='i01/e00/main')])
+        self.assertIn('target: #980 merges i01/e00/main into main; it targets i01/main', out)
+        self.assertIn('closable: no (unmerged i01/e00/main)', out)
+
+    def test_an_open_epic_review_into_the_initiative_branch_is_named(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='i01/main', head='i01/e00/main')])
+        self.assertIn('closable: no (unmerged i01/e00/main (#980 open))', out)
+
+    def test_an_initiative_declaring_no_branch_keeps_the_long_lived_target(self):
+        plain = issue(1, '[I01] First: Initiative', body=initiative_body((f"[E00]({url('issues', 2)})", '')))
+        for parent in (plain, None):
+            with self.subTest(given=bool(parent)):
+                out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                                   base='i01/main', head='i01/e00/main')], parent)
+                self.assertIn('target: #980 merges i01/e00/main into i01/main; it targets main', out)
+
+    def test_another_initiative_is_refused(self):
+        other = issue(4, '[I02] Other: Initiative', body=initiative_body())
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(other))
+            pulls_path.write_text('')
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       '--initiative', str(parent_path))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('--initiative is not I01', done.stderr)
+
+    def test_the_initiative_waits_on_its_review_pull_request(self):
+        self.assertIn('closable: no (unmerged i01/main)', self.run_initiative([]))
+        out = self.run_initiative([pr(990, '[I01] First', draft=True, base='main', head='i01/main')])
+        self.assertIn('unmerged: i01/main (#990 draft)', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_the_initiative_review_into_the_long_lived_branch_closes_it(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main',
+                                      head='i01/main')])
+        self.assertIn('closable: yes', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_an_initiative_review_into_another_branch_is_reported(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='workspace',
+                                      head='i01/main')])
+        self.assertIn('target: #990 merges i01/main into workspace; it targets main', out)
+        self.assertIn('closable: no (unmerged i01/main)', out)
+
+    def test_an_initiative_synced_without_pull_requests_leaves_its_merge_unchecked(self):
+        out = self.run_initiative(None)
+        self.assertIn('not checked: initiative branch merges', out)
+        self.assertIn('closable: no (initiative branches unchecked)', out)
+
+
 class EpiclessTitles(unittest.TestCase):
     """An initiative pull request whose title names no epic is reported."""
 
