@@ -1,10 +1,10 @@
 # F29 Validation
 
-Tested revision: `4a6fc7c94ce2cb28e6d74a179e1b31fdb9b5c6b9` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
+Tested revision: `55205ae7375820dc3bdedd98bc22c45bdfeb477e` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
 
 ## T1
 
-Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1275 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
+Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1277 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
 
 Result: ✓.
 
@@ -52,4 +52,4 @@ Result: ✓.
 
 ## Import graph
 
-The reviewer's import-graph script, run at `4a6fc7c` with `body_text` added, finds no top-level cycle: `initiative_branch` imports `body_text`, `title_tags` and `tooling` alone, and `format` imports `body_text` and `initiative_branch` at load. The lazy cycles left all run through the kind registry loading `hotfix.py`, which predate this pull request. [Graph output](graph-out.txt). `test_deliver.Survey.test_a_unit_whose_initiative_is_not_given_is_withheld`: the survey withholds a unit whose initiative is unread and exits nonzero.
+The reviewer's import-graph script, run at `4a6fc7c` with `body_text` added, finds no top-level cycle: `initiative_branch` imports `body_text`, `title_tags` and `tooling` alone, and `format` imports `body_text` and `initiative_branch` at load. The lazy cycles left all run through the kind registry loading `hotfix.py`, which predate this pull request. [Graph output](graph-out.txt). An initiative given neither on the board nor with `--others` declares no branch unless its pull requests use one (`initiative_branch.declared_for`): `test_deliver.Survey.test_an_initiative_not_given_declares_none_without_branch_evidence` offers the unit and `test_deliver.DispatchStatus.test_an_epic_whose_initiative_is_not_given_hands_off_without_branch_evidence` hands off, as without initiative branches; with a pull request of the initiative into or from `i07/<long-lived>`, `test_a_unit_whose_initiative_uses_a_branch_it_is_not_given_is_withheld` withholds the unit and `test_an_epic_whose_initiative_uses_a_branch_it_is_not_given_blocks_handoff` blocks the handoff. The deliver and dispatch tests run on their workspace inputs, unchanged from `59ec616`.

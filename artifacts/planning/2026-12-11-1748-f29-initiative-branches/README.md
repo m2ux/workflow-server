@@ -29,6 +29,7 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | #1750 closed as not planned with a comment naming #1748 AC6–AC7 and #1749, and its Project 17 item removed | Applied |
 | User decision: an initiative branch lives in every repository the initiative changes, each with its own initiative review; recorded in #1748's Proposal | Applied |
 | SOLID pass on #1749 (user decision): one merge target in `initiative_branch.py` (renamed from `initiative.py` under the review's Kind-registration ruling), tooling-branch reads in `tooling.py`, one home per initiative-branch rule, Initiative Branch Adoption and initiative review through protocols, Check Initiative Completion for Issue Closure | Applied |
+| User decision: an initiative not given declares no branch unless its pull requests use one, so AC1 holds for initiatives without a branch | Applied |
 | Folded work: AC7 on #1748 states the check exactly: a name no repository holding an epic declares is a fault given a checkout of each, and unchecked, naming the repository, without one | Applied |
 
 ## Links
