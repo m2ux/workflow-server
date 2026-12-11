@@ -45,7 +45,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 4. Match Pull Requests to Tasks
 
-- Apply [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery "ƒ") for each epic.
+- Apply [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery "ƒ") for each epic with the selected initiative as its [initiative record](../artifacts/epic.md#initiative-record).
 
 - Use the unmatched and in-flight results defined in [Delivery Findings](../artifacts/epic.md#delivery-findings).
 - Read its changes and description against the tasks' Descriptions.
@@ -87,9 +87,9 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
     - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with an open pull request and the confirmed base.
     - Put a merged one to the user, since its merge cannot be moved.
   - **References.**
-    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to bring the body up to the merges, with the project checkout and the fetched epic bases.
+    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to bring the body up to the merges, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Changes.**
-    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to restate the bullet naming the absent path, with the project checkout and the fetched epic bases.
+    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to restate the bullet naming the absent path, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **No epic.**
     - Give it the epic it works on as [Unnamed Deliveries](#3-unnamed-deliveries) does, once the user confirms which.
   - **Uncited.**
@@ -154,13 +154,13 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 - When the preceding Sync Epic call reports an epic base unmerged and names no open pull request, open it as a draft review pull request and leave the epic open. Epic Integration establishes readiness from the completed delivery evidence.
 
 - For each open epic pull request:
-  - Follow [Epic Integration](../protocols/epic-integration.md "ƒ") with the epic identity and body, review identity, project checkout, current delivery records, complete issue-link snapshot, criterion verification evidence and selected board identity or its confirmed absence.
+  - Follow [Epic Integration](../protocols/epic-integration.md "ƒ") with the epic identity and body, its [initiative record](../artifacts/epic-issue-body.md#initiative-record), review identity, project checkout, current delivery records, complete issue-link snapshot, criterion verification evidence and selected board identity or its confirmed absence.
   - Report incomplete delivery, each handoff blocker and each review pull request handed to the user.
 
 - Fetch the pull requests again, so an epic base the user has merged reads as merged.
 
 - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the refreshed records, the same project checkout and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") each epic the re-run reports closable.
+- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") each epic the re-run reports closable, with its [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 
 ### 11. Sync the Initiative
 

@@ -38,7 +38,7 @@ The confirmed criteria and completed rows recorded in an epic or initiative body
 
 - Record the criteria from [Issue Evidence](#issue-evidence).
 - For an epic, Run [Tick Epic Criteria](epic-issue-body.md#tick-epic-criteria "ƒ") with the verified criterion ids and the [initiative record](epic-issue-body.md#initiative-record).
-- For an initiative, Run [Tick Initiative Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ") with the verified criterion ids.
+- For an initiative, Run [Tick Initiative Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ") with the verified criterion ids and the initiative's [pull request records](initiative-issue-body.md#pull-request-records).
 
 - A ticked criterion carries verification evidence. Epic criteria can derive that evidence from passed checks under [Test Evidence](epic-issue-body.md#test-evidence). Done on the row or table that cites it must follow [Tables](issue-body.md#tables) and [Work Breakdown](epic-issue-body.md#work-breakdown). A criterion refused as not ready to verify is provided unticked with what it is missing.
 

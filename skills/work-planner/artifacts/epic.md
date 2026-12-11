@@ -30,7 +30,7 @@ The delivery findings for one epic from supplied evidence.
 
 #### 1. Match Supplied Delivery
 
-- Run [Match Pull Requests](#match-pull-requests "ƒ") for the selected epic, using a local scratch output body.
+- Run [Match Pull Requests](#match-pull-requests "ƒ") for the selected epic and its [initiative record](#initiative-record), using a local scratch output body.
 - A closed epic is normalized to the current Work Breakdown columns before its tasks are read, using the shared format rules. Ambiguous or unsupported table content is a blocker.
 - For reported table normalization, Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ"), fetch the saved epic and repeat the match before returning its evidence.
 
@@ -44,7 +44,7 @@ The epic's eligibility for integration from current delivery and criterion evide
 
 #### 1. Inspect Current Delivery
 
-Apply [Inspect Epic Delivery](#inspect-epic-delivery "ƒ") for the selected epic.
+Apply [Inspect Epic Delivery](#inspect-epic-delivery "ƒ") for the selected epic and its [initiative record](#initiative-record).
 
 #### 2. Confirm Integration Conditions
 
@@ -65,6 +65,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
   --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
+  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --fix '[**&lt;epic-body-file&gt;**](#output-body "○")'
 </pre></big>
 
@@ -112,6 +113,10 @@ A coverage disagreement identifies the pull request and row, a criterion absent 
 ### Epic Record
 
 The supplied complete current epic issue JSON. eg `issue-943.json`
+
+### Initiative Record
+
+The supplied current issue JSON of the epic's initiative, whose Overview declares its [initiative branches](delivery-branches.md#initiative-branches), which the epic's bases are read against. eg `issue-936.json`
 
 ### Initiative Evidence
 

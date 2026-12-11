@@ -134,7 +134,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Split multi-condition criteria at the end of the list.
   - Update Coverage for the split criteria.
   - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") with current initiative and prerequisite evidence; stop on a failed or incomplete result.
-  - After prerequisites pass, Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with the project checkout.
+  - After prerequisites pass, Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
   - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to retarget each affected open task pull request to its epic base.
   - Repeat goal and ordering review on changed bodies before returning readiness.
 

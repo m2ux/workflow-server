@@ -17,7 +17,7 @@ The pull requests and issue links that establish current delivery.
 
 #### 2. Inspect Epic Delivery
 
-- Apply [Inspect Epic Delivery](epic.md#inspect-epic-delivery "ƒ") with the epic JSON, pull request records and complete issue-link snapshot.
+- Apply [Inspect Epic Delivery](epic.md#inspect-epic-delivery "ƒ") with the epic JSON, its [initiative record](epic.md#initiative-record), pull request records and complete issue-link snapshot.
 - Route the provided [Delivery Findings](epic.md#delivery-findings) to matching, verification or user decisions.
 
 #### 3. Repair Missing Delivery Prefix

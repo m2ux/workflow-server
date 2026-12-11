@@ -47,7 +47,7 @@ The current merge target merged into an epic base.
 
 #### 1. Resolve Epic Target
 
-Take the [merge target](#merge-target) and epic base checkout’s path from [Epic-Base Name](#epic-base-name), meeting [Epic Bases](#epic-bases).
+Take the [merge target](#merge-target) from the [initiative record](#initiative-record) and the epic base checkout’s path from [Epic-Base Name](#epic-base-name), meeting [Epic Bases](#epic-bases).
 
 #### 2. Fetch Current Epic Base
 
@@ -405,7 +405,7 @@ An initiative's optional integration branch for one long-lived branch, through w
 
 ### Merge Target
 
-The branch an epic base is cut from and merges into: its initiative's [initiative branch](#initiative-branches) for the base's long-lived branch, or that long-lived branch while the initiative declares none. eg `main`, or `i07/main`
+The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. eg `main`, or `i07/main`
 
 - A base merged into its long-lived branch has merged, whatever its merge target.
 

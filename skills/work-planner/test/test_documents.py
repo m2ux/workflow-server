@@ -293,6 +293,64 @@ SYNC_EPIC_CALL = re.compile(
     r'\b[Rr]un\s+\[Sync Epic\]\(')
 
 
+# Each call taking an input an initiative branch is read from, and the field link its caller names it by.
+INITIATIVE_INPUTS = {
+    ('epic-issue-body.md', 'sync-epic'): '#initiative-record',
+    ('epic-issue-body.md', 'tick-epic-criteria'): '#initiative-record',
+    ('epic.md', 'match-pull-requests'): '#initiative-record',
+    ('epic.md', 'inspect-epic-delivery'): '#initiative-record',
+    ('epic.md', 'check-epic-readiness'): '#initiative-record',
+    ('initiative-issue-body.md', 'sync-initiative'): '#pull-request-records',
+    ('initiative-issue-body.md', 'tick-initiative-criteria'): '#pull-request-records',
+    ('delivery-branches.md', 'update-epic-base'): '#initiative-record',
+    ('delivery-branches.md', 'prepare-delivery-bases'): '#initiative-record',
+    ('pull-request.md', 'merge-task-pull-requests'): '#initiative-record',
+    ('epic-integration.md', ''): '#initiative-record',
+    ('review-pull-request.md', ''): '#initiative-record',
+}
+CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"\u0192"\)')
+
+
+class InitiativeInputs(unittest.TestCase):
+    """An epic sync reads its bases against the initiative's declared branches, and an initiative sync its
+    initiative review among its pull requests, so every command block running sync.py for either passes the
+    input, and every call to an operation or protocol reaching one names it."""
+
+    def documents(self):
+        return [path for path in sorted(ROOT.rglob('*.md')) if 'test' not in path.relative_to(ROOT).parts]
+
+    def test_every_sync_command_block_passes_the_input(self):
+        found = 0
+        for path in self.documents():
+            lines = checker.scan(path)[0]
+            for first, last in checker.scan_blocks(lines).invocations:
+                block = '\n'.join(lines[first:last + 1])
+                if 'scripts/sync.py' not in block:
+                    continue
+                where = f'{path.relative_to(ROOT)}:{first + 1}'
+                with self.subTest(block=where):
+                    if "sync.py '[**&lt;epic-json-file&gt;**]" in block:
+                        found += 1
+                        self.assertIn('--initiative', block)
+                    elif "sync.py '[**&lt;initiative-json-file&gt;**]" in block:
+                        found += 1
+                        self.assertIn('--prs', block)
+        self.assertGreaterEqual(found, 5)
+
+    def test_every_call_names_the_input(self):
+        for path in self.documents():
+            lines, fenced, _ = checker.scan(path)
+            for index, line in enumerate(lines):
+                if fenced[index]:
+                    continue
+                for target in CALL_LINK.findall(line):
+                    file, _, anchor = target.partition('#')
+                    required = INITIATIVE_INPUTS.get((Path(file).name if file else path.name, anchor))
+                    if required:
+                        with self.subTest(call=f'{path.relative_to(ROOT)}:{index + 1}'):
+                            self.assertIn(required, line)
+
+
 class EpicDeliveryCallers(unittest.TestCase):
     """Sync Epic reads the long-lived branch names at the epic's bases, so a
     call to Sync Epic without them never reports an epic closable."""

@@ -198,7 +198,7 @@ Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close "ƒ
 
 #### 2. Merge Verified Task Pull
 
-- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout) and that base.
+- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
 - Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") for the task pull request and its base.
 - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
 - Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
@@ -660,6 +660,10 @@ The fetched plan issues supplied as issue files, or board items containing their
 
 The JSON-lines pull request collection destination. It is absent before a fresh fetch creates it; an append receives the existing collection.
 
+### Initiative Record
+
+The supplied current issue JSON of the initiative of the epic a task pull request delivers to, whose Overview declares its [initiative branches](delivery-branches.md#initiative-branches). eg `issue-936.json`
+
 ### Initiative Prefix
 
 The opening bracket and initiative id matched against task and epic titles. eg `[I07`
@@ -777,4 +781,4 @@ The pull request that carries an initiative's whole work from one of its [initia
 - Opened as a draft once every epic of the initiative is delivered, with [Open Epic Pull Request](#open-epic-pull-request "ƒ"), and linked to the initiative's issue.
 - Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
 - The initiative branch lives in the initiative's repository.
-- It is the user's to review and merge, as an epic review is. [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ") holds the initiative open until it merges.
+- It is the user's to review and merge, as an epic review is. [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ"), given the initiative's [pull request records](initiative-issue-body.md#pull-request-records), holds the initiative open until it merges.
