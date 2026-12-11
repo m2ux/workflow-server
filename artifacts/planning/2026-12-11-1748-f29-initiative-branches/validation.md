@@ -1,10 +1,10 @@
 # F29 Validation
 
-Tested revision: `e963df8e654c4768eea6d5e5b66abf0e1d3e0cfd` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
+Tested revision: `206c81e6ceb531b490e5b2f1926bf89c1f306504` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
 
 ## T1
 
-Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1248 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
+Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1250 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
 
 Result: ✓.
 
@@ -29,5 +29,17 @@ Result: ✓.
 ## T5
 
 Inspection: `initiative-issue-body.md` Template carries `Branch: i{{NN}}/{{LONG_LIVED}}` in the Overview and its Initiative Branch field states the declaration; `delivery-branches.md` Initiative Branches defines the branch, its `i<initiative-number>/<long-lived branch>` name and declaration, Merge Target the branch an epic base takes and which merges count, Epic Bases roots each base in its merge target, and Branches names initiative branches among the evaluated names. `test_documents.InitiativeBranchHome` asserts each of these, that no other file heads the definitions, and that every file naming an initiative branch links Delivery Branches; `test_documents.EpicDeliveryCallers` asserts every Sync Epic call names the initiative record; `test_documents.InitiativeInputs` asserts every command block running `sync.py` for an epic passes `--initiative` and for an initiative `--prs`, derives from the documents every operation and protocol that reaches one, directly or through others, or reads its own Initiative Record field, and asserts every call to any of them names its input, a call scoped to a hot-fix or task issue (for the hot-fix, for the task issue) aside; `test_pull_request_body.Command` checks an initiative review body clean with `--review`; `test_format.InitiativeBranches` checks the declaration's form, and reports a line opening with the Branch: label, without its code span, with trailing text, bulleted, bold or indented, quoting it as written, while prose opening with the word branch is no declaration. [Focused results](focused.txt).
+
+Result: ✓.
+
+## T6
+
+`test_board.RowPrerequisites.test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch`: a producer in `o/other` whose epic review merged `i02/e00/main` into `i02/main` lets a consumer row of initiative I02 start once I02 declares `Branch: i02/main`, naming the integration; with no declaration the row waits on `main`. The test fails against `e963df8`. [Focused results](focused.txt).
+
+Result: ✓.
+
+## T7
+
+`test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project`: `format.py --project` on a checkout whose `config/branches` declares `main` and `workspace` reports `Branch: i07/mian` as naming no declared long-lived branch, leaves `i07/main` alone, and reports nothing without `--project`. The test fails against `e963df8`. [Focused results](focused.txt).
 
 Result: ✓.

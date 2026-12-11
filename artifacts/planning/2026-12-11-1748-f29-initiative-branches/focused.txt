@@ -15,6 +15,7 @@ test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_init
 test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
 test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
 test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
+test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project (test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project) ... ok
 test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBranches.test_a_branch_line_in_another_form_is_left_to_decide) ... ok
 test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
@@ -36,8 +37,10 @@ test_a_clean_body_prints_nothing_and_exits_zero (test_pull_request_body.Command.
 test_an_initiative_review_body_checks_clean_with_the_review_flag (test_pull_request_body.Command.test_an_initiative_review_body_checks_clean_with_the_review_flag) ... ok
 test_each_finding_prints_with_the_file_and_exits_one (test_pull_request_body.Command.test_each_finding_prints_with_the_file_and_exits_one) ... ok
 test_the_review_flag_holds_the_body_to_review_body (test_pull_request_body.Command.test_the_review_flag_holds_the_body_to_review_body) ... ok
+test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch (test_board.RowPrerequisites.test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch)
+The producer's epic review merges its base into i02/main, which its initiative declares; the long-lived ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 3.886s
+Ran 37 tests in 3.873s
 
 OK

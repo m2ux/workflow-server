@@ -24,7 +24,8 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | Change | State |
 | --- | --- |
 | Arising standalone issue [#1750](https://github.com/m2ux/workflow-server/issues/1750): cross-repository outputs through an initiative branch, and Branch: names checked against config/branches | Applied: saved on no board, as a standalone issue's Placement states |
-| Hoisting #1750 into an initiative or epic | Held: no initiative on the planning board owns initiative-branch follow-up; left for Hoist mode |
+| Folded work: #1750 taken into #1748 as AC6 and AC7, its design added to #1748's Proposal and cited as R3, and delivered on #1749 | Applied at the user's decision: the gaps are defects in #1749's own unmerged code |
+| #1750 closed as not planned with a comment naming #1748 AC6–AC7 and #1749, and its Project 17 item removed | Applied |
 
 ## Links
 
@@ -32,5 +33,5 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | --- | --- |
 | Hot-fix issue | [F29 #1748](https://github.com/m2ux/workflow-server/issues/1748) |
 | Pull request | [#1749](https://github.com/m2ux/workflow-server/pull/1749) |
-| Arising issue | [#1750](https://github.com/m2ux/workflow-server/issues/1750) |
+| Folded issue | [#1750](https://github.com/m2ux/workflow-server/issues/1750), closed as not planned into AC6–AC7 |
 | Theme board | [Project 17 — Process: How Work Is Planned and Delivered](https://github.com/users/m2ux/projects/17) |
