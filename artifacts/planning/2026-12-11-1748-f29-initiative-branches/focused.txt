@@ -58,6 +58,8 @@ test_a_branch_is_checked_against_every_repository_holding_an_epic (test_format.I
 The epics live in o/r and o/other, and a Depends on cell links o/third, which holds none: i07/develop ... ok
 test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBranches.test_a_branch_line_in_another_form_is_left_to_decide) ... ok
 test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
+test_a_run_reads_and_names_the_declaration_its_kind_checks (test_format.InitiativeBranches.test_a_run_reads_and_names_the_declaration_its_kind_checks)
+An initiative run reads config/branches and names that source alone; an epic run names the required ... ok
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
 test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
 test_only_an_initiative_takes_several_project_checkouts (test_format.InitiativeBranches.test_only_an_initiative_takes_several_project_checkouts) ... ok
@@ -78,9 +80,21 @@ test_every_call_names_the_input (test_documents.InitiativeInputs.test_every_call
 test_every_sync_command_block_passes_the_input (test_documents.InitiativeInputs.test_every_sync_command_block_passes_the_input) ... ok
 test_the_inputs_reach_through_every_intermediate (test_documents.InitiativeInputs.test_the_inputs_reach_through_every_intermediate) ... ok
 test_a_clean_body_prints_nothing_and_exits_zero (test_pull_request_body.Command.test_a_clean_body_prints_nothing_and_exits_zero) ... ok
+test_a_lower_case_target_line_alone_is_reported (test_pull_request_body.Command.test_a_lower_case_target_line_alone_is_reported) ... ok
 test_an_initiative_review_body_checks_clean_with_the_review_flag (test_pull_request_body.Command.test_an_initiative_review_body_checks_clean_with_the_review_flag) ... ok
 test_each_finding_prints_with_the_file_and_exits_one (test_pull_request_body.Command.test_each_finding_prints_with_the_file_and_exits_one) ... ok
 test_the_review_flag_holds_the_body_to_review_body (test_pull_request_body.Command.test_the_review_flag_holds_the_body_to_review_body) ... ok
+test_an_epic_review_carries_no_test_plan (test_pull_request_body.ReviewBody.test_an_epic_review_carries_no_test_plan) ... ok
+test_an_epic_review_holds_overview_changes_and_references (test_pull_request_body.ReviewBody.test_an_epic_review_holds_overview_changes_and_references) ... ok
+test_a_body_the_template_lays_out_has_no_finding (test_pull_request_body.TaskBody.test_a_body_the_template_lays_out_has_no_finding) ... ok
+test_a_fenced_target_line_is_a_specimen (test_pull_request_body.TaskBody.test_a_fenced_target_line_is_a_specimen) ... ok
+test_a_missing_test_plan_is_reported_by_name (test_pull_request_body.TaskBody.test_a_missing_test_plan_is_reported_by_name) ... ok
+test_a_target_line_in_any_form_or_section_is_reported_once_per_section (test_pull_request_body.TaskBody.test_a_target_line_in_any_form_or_section_is_reported_once_per_section) ... ok
+test_a_target_line_is_reported_in_its_section (test_pull_request_body.TaskBody.test_a_target_line_is_reported_in_its_section) ... ok
+test_an_issue_only_section_is_reported_by_name (test_pull_request_body.TaskBody.test_an_issue_only_section_is_reported_by_name) ... ok
+test_an_unreadable_test_plan_is_reported_by_name (test_pull_request_body.TaskBody.test_an_unreadable_test_plan_is_reported_by_name) ... ok
+test_optional_sections_may_be_absent (test_pull_request_body.TaskBody.test_optional_sections_may_be_absent) ... ok
+test_text_before_the_first_section_and_misplaced_or_repeated_sections_are_reported (test_pull_request_body.TaskBody.test_text_before_the_first_section_and_misplaced_or_repeated_sections_are_reported) ... ok
 test_a_consumer_outside_the_initiative_reads_the_output_once_the_initiative_review_merges (test_board.RowPrerequisites.test_a_consumer_outside_the_initiative_reads_the_output_once_the_initiative_review_merges)
 I02 declares i02/main: the producer's epic review carries its base there, and I02's initiative review ... ok
 test_a_cross_repository_commit_needs_checkout_ancestry_evidence (test_board.RowPrerequisites.test_a_cross_repository_commit_needs_checkout_ancestry_evidence) ... ok
@@ -99,6 +113,8 @@ test_cross_repository_task_waits_for_its_output_to_reach_its_long_lived_branch (
 test_delivered_outputs_retain_their_declared_branches (test_board.RowPrerequisites.test_delivered_outputs_retain_their_declared_branches) ... ok
 test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test_local_task_dependency_uses_the_task_merge) ... ok
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
+test_a_pull_request_from_an_epic_base_is_never_task_work (test_initiative_branch.MergeTarget.test_a_pull_request_from_an_epic_base_is_never_task_work)
+An open review from i07/e00/main into main, before I07's declared i07/main is adopted, is off the ... ok
 test_a_task_branch_has_no_merge_target (test_initiative_branch.MergeTarget.test_a_task_branch_has_no_merge_target)
 A task branch, i07/e00/w01-work, is no epic base, so it is its own target, declared or not. ... ok
 test_every_reader_agrees_on_the_merge_target (test_initiative_branch.MergeTarget.test_every_reader_agrees_on_the_merge_target)
@@ -106,6 +122,6 @@ The epic sync's target check, the handoff's integration match, the survey's base
 test_the_merge_target_follows_the_declaration (test_initiative_branch.MergeTarget.test_the_merge_target_follows_the_declaration) ... ok
 
 ----------------------------------------------------------------------
-Ran 88 tests in 4.292s
+Ran 102 tests in 4.161s
 
 OK
