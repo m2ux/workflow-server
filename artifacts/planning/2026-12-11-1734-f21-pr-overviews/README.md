@@ -12,6 +12,8 @@ Review overviews describe the integrated result. A merge that changes that resul
 
 | Artifact | What it holds |
 | --- | --- |
+| [Work item](f21.md) | Scope, target file and checks. |
+| [Overview specimens](overview-specimens.md) | Four examples with review notes on depth and structure. |
 
 ## Links
 
