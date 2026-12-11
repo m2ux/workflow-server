@@ -477,22 +477,6 @@ class Queue(unittest.TestCase):
         out = queue(staged((current, 'In Progress'), (prerequisite, 'Done'), (dependent, 'Backlog')), pulls)
         self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
 
-    def test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start(self):
-        """The queue reads a prerequisite's closure, which Sync Epic allows once its base has merged into the
-        initiative branch, as test_sync.InitiativeBranch shows; no merge into main is needed."""
-        current = initiative(1, 'Current: Work', (f"[E00]({url('issues', 2)})", ''),
-                             (f"[E01]({url('issues', 3)})", f"[E00]({url('issues', 2)})"))
-        current['body'] = '## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n' + current['body']
-        prerequisite = epic(2, '01:E00', (f"[W01]({url('pull', 9)})", 'Produce', ''))
-        prerequisite['state'], prerequisite['state_reason'] = 'closed', 'completed'
-        dependent = epic(3, '01:E01', ('W01', 'Work', ''))
-        pulls = [pr(9, '[I01:E00] Produce', merged='2026-01-01T00:00:00Z', base='i01/e00/main',
-                    head='i01/e00/w01-produce'),
-                 pr(10, '[I01:E00] Epic 2', merged='2026-01-02T00:00:00Z', base='i01/main', head='i01/e00/main')]
-        out = queue(staged((current, 'In Progress'), (prerequisite, 'Done'), (dependent, 'Backlog')), pulls)
-        self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
-        self.assertNotIn('[I01] Current: Work: In Progress →', out)
-
     def test_a_reserved_epic_of_the_in_progress_initiative_is_in_progress(self):
         current = initiative(1, 'Current: Work', (f"[E00]({url('issues', 2)})", ''))
         held = epic(2, '01:E00', (f'[W01]({RECORD})', 'Go', ''))

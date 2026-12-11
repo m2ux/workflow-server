@@ -395,9 +395,9 @@ class Board:
         return Resolution.MET if issue_done(self.issues[key]) else Resolution.UNMET
 
     def epic_prerequisites_met(self, key: Key, epics: dict[str, Key], why: str) -> Resolution:
-        """Whether the whole epics an initiative row names as this one's prerequisites have reached
-        their long-lived branches. Closed as completed is the delivery evidence sync records after
-        an epic's bases merge. A row naming one task of another epic gates that row alone."""
+        """Whether the whole epics an initiative row names as this one's prerequisites are closed as
+        completed, the delivery evidence sync records once an epic's bases have merged into their merge
+        target. A row naming one task of another epic gates that row alone."""
         answers = []
         for parent, issue in self.issues.items():
             if not is_initiative(issue):
