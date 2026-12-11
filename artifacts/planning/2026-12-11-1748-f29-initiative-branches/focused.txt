@@ -50,8 +50,30 @@ test_every_repository_holding_the_initiative_branch_needs_its_review_merged (tes
 An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch ... ok
 test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
 test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
+test_a_deferred_disposition_is_invalid (test_agent_review.AgentReview.test_a_deferred_disposition_is_invalid) ... ok
+test_a_fixed_nonblocker_requires_evidence (test_agent_review.AgentReview.test_a_fixed_nonblocker_requires_evidence) ... ok
 test_an_epic_review_targets_the_merge_target_its_initiative_declares (test_agent_review.AgentReview.test_an_epic_review_targets_the_merge_target_its_initiative_declares)
 With i07/workspace declared the integration is the review into it, and one into workspace is not; ... ok
+test_an_unfixed_finding_blocks_whatever_its_severity (test_agent_review.AgentReview.test_an_unfixed_finding_blocks_whatever_its_severity) ... ok
+test_changed_head_or_target_blocks (test_agent_review.AgentReview.test_changed_head_or_target_blocks) ... ok
+test_current_published_review_passes (test_agent_review.AgentReview.test_current_published_review_passes) ... ok
+test_every_open_epic_integration_needs_review (test_agent_review.AgentReview.test_every_open_epic_integration_needs_review) ... ok
+test_example_record_links_do_not_establish_publication (test_agent_review.AgentReview.test_example_record_links_do_not_establish_publication) ... ok
+test_fixed_blocker_requires_evidence_and_current_review (test_agent_review.AgentReview.test_fixed_blocker_requires_evidence_and_current_review) ... ok
+test_handoff_check_cli_round_trip (test_agent_review.AgentReview.test_handoff_check_cli_round_trip) ... ok
+test_latest_same_revision_record_is_authoritative (test_agent_review.AgentReview.test_latest_same_revision_record_is_authoritative) ... ok
+test_missing_review_blocks (test_agent_review.AgentReview.test_missing_review_blocks) ... ok
+test_missing_scope_criteria_validation_or_link_blocks (test_agent_review.AgentReview.test_missing_scope_criteria_validation_or_link_blocks) ... ok
+test_only_an_epic_title_stands_in_review_as_title_tags_reads_it (test_agent_review.AgentReview.test_only_an_epic_title_stands_in_review_as_title_tags_reads_it) ... ok
+test_reduced_snapshot_is_reported_without_crashing (test_agent_review.AgentReview.test_reduced_snapshot_is_reported_without_crashing) ... ok
+test_wrong_repository_or_task_pr_cannot_supply_review (test_agent_review.AgentReview.test_wrong_repository_or_task_pr_cannot_supply_review) ... ok
+test_a_changed_head_or_base_branch_makes_it_stale_and_a_moved_target_does_not (test_agent_review.HotFixReview.test_a_changed_head_or_base_branch_makes_it_stale_and_a_moved_target_does_not) ... ok
+test_a_record_written_from_the_pull_request_as_produce_says_passes (test_agent_review.HotFixReview.test_a_record_written_from_the_pull_request_as_produce_says_passes) ... ok
+test_every_finding_is_fixed (test_agent_review.HotFixReview.test_every_finding_is_fixed) ... ok
+test_each_kind_supplies_its_own_currency_rule (test_agent_review.RegisteredKind.test_each_kind_supplies_its_own_currency_rule) ... ok
+test_a_kind_rule_receives_the_validated_tips (test_agent_review.ValidatedTips.test_a_kind_rule_receives_the_validated_tips) ... ok
+test_a_target_without_a_branch_is_refused_on_either_path (test_agent_review.ValidatedTips.test_a_target_without_a_branch_is_refused_on_either_path) ... ok
+test_the_general_rule_holds_a_record_current_for_the_head_and_base_shas (test_agent_review.ValidatedTips.test_the_general_rule_holds_a_record_current_for_the_head_and_base_shas) ... ok
 test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project (test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project)
 With no epic linked, the initiative's own o/r is the repository holding it: a checkout of o/r checks ... ok
 test_a_branch_is_checked_against_every_repository_holding_an_epic (test_format.InitiativeBranches.test_a_branch_is_checked_against_every_repository_holding_an_epic)
@@ -64,6 +86,8 @@ test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches
 test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
 test_only_an_initiative_takes_several_project_checkouts (test_format.InitiativeBranches.test_only_an_initiative_takes_several_project_checkouts) ... ok
 test_prose_opening_with_the_word_branch_is_no_declaration (test_format.InitiativeBranches.test_prose_opening_with_the_word_branch_is_no_declaration) ... ok
+test_the_refusal_holds_where_the_body_review_stops_early (test_format.InitiativeBranches.test_the_refusal_holds_where_the_body_review_stops_early)
+An epic whose body follows the initiative template, and a title prefix of too many levels, both stop ... ok
 test_adoption_is_a_protocol (test_documents.InitiativeBranchHome.test_adoption_is_a_protocol)
 Adopting an initiative branch changes branches and pull requests together, so a protocol owns it ... ok
 test_delivery_branches_defines_where_the_branch_lives (test_documents.InitiativeBranchHome.test_delivery_branches_defines_where_the_branch_lives) ... ok
@@ -120,8 +144,27 @@ A task branch, i07/e00/w01-work, is no epic base, so it is its own target, decla
 test_every_reader_agrees_on_the_merge_target (test_initiative_branch.MergeTarget.test_every_reader_agrees_on_the_merge_target)
 The epic sync's target check, the handoff's integration match, the survey's base line, a consumer's ... ok
 test_the_merge_target_follows_the_declaration (test_initiative_branch.MergeTarget.test_the_merge_target_follows_the_declaration) ... ok
+test_cell_by_column_name (test_shared.Cells.test_cell_by_column_name) ... ok
+test_missing_column_or_short_row_is_empty (test_shared.Cells.test_missing_column_or_short_row_is_empty) ... ok
+test_phrase_drops_the_criteria (test_shared.Cells.test_phrase_drops_the_criteria) ... ok
+test_status_of_reads_either_name_shape (test_shared.Cells.test_status_of_reads_either_name_shape) ... ok
+test_board_reaches_the_single_implementations_in_sync (test_shared.CompletionAndIdentity.test_board_reaches_the_single_implementations_in_sync) ... ok
+test_identity_is_repository_and_number (test_shared.CompletionAndIdentity.test_identity_is_repository_and_number) ... ok
+test_only_closed_as_completed_is_done (test_shared.CompletionAndIdentity.test_only_closed_as_completed_is_done) ... ok
+test_a_linked_issue_reads_as_linked (test_shared.LinksIssue.test_a_linked_issue_reads_as_linked) ... ok
+test_a_pull_request_the_file_omits_links_nothing (test_shared.LinksIssue.test_a_pull_request_the_file_omits_links_nothing) ... ok
+test_another_number_links_nothing (test_shared.LinksIssue.test_another_number_links_nothing) ... ok
+test_another_repositorys_issue_of_that_number_links_nothing (test_shared.LinksIssue.test_another_repositorys_issue_of_that_number_links_nothing) ... ok
+test_repository_names_match_in_any_case (test_shared.LinksIssue.test_repository_names_match_in_any_case) ... ok
+test_tag_parsing_and_pull_request_homes_import_the_definitions (test_shared.SharedPatterns.test_tag_parsing_and_pull_request_homes_import_the_definitions) ... ok
+test_a_hotfix_or_plain_title_has_no_tags (test_shared.TitleTags.test_a_hotfix_or_plain_title_has_no_tags) ... ok
+test_each_level_reads_its_numbers (test_shared.TitleTags.test_each_level_reads_its_numbers) ... ok
+test_only_an_initiative_tag_names_an_initiative (test_shared.TitleTags.test_only_an_initiative_tag_names_an_initiative) ... ok
+test_the_queue_reaches_the_initiative_test_board_owns (test_shared.TitleTags.test_the_queue_reaches_the_initiative_test_board_owns) ... ok
+test_board_raises_unreadable (test_shared.UnreadableTable.test_board_raises_unreadable) ... ok
+test_sync_exits_with_the_message (test_shared.UnreadableTable.test_sync_exits_with_the_message) ... ok
 
 ----------------------------------------------------------------------
-Ran 102 tests in 4.161s
+Ran 144 tests in 4.483s
 
 OK
