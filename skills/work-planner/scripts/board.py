@@ -41,7 +41,7 @@ epic holds In Progress or In Review keeps the Status it holds, In Review becomin
 and one not yet on the board is added at Backlog: Advance mode places and lowers initiatives.
 An epic that has left the initiative's table is not read.
 
-Only an initiative, an epic or an issue of a registered kind stands In Review. A task issue is In
+Only an initiative, an epic or an issue of a delivery-unit kind stands In Review. A task issue is In
 Progress while its pull request is open, and Done once that pull request merges into the epic base
 and the issue closes as completed. An open initiative is In Review when every acceptance criterion is ticked. An epic also
 requires current published agent review evidence from --agent-reviews; a missing or failing review
@@ -67,7 +67,7 @@ Printed: the gh call for each issue to add, item to remove, Status to set and as
 remove, which statuses.py renders within the DELIVERY jurisdiction. Run the calls, fetch the issues
 and items again and re-run: the board is current when nothing is left to do.
 """
-from agent_review import epic_check, load_records
+from review_records import epic_check, load_records
 
 import argparse
 import json

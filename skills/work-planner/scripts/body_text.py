@@ -90,6 +90,9 @@ def malformed_label(line: str, label: str, noun: str, form: str) -> str:
     return f'{line!r} declares no {noun}; it reads {label}: `{form}` at the start of a line'
 
 
+# A reference to an issue or pull request, by URL or number, or to an initiative, epic or task by its id.
+REFERENCE = re.compile(r'github\.com/[^)\s]*/(?:issues|pull)/\d+|#\d+\b|\bI\d\d(?:[: ]E\d\d(?:[: ]W\d\d)?)?\b|'
+                       r'(?<![\w:])E\d\d(?:[: ]W\d\d)?\b|(?<![\w:])W\d\d\b')
 # A Markdown link, its text and its target.
 LINK = re.compile(r'\[([^\]]*)\]\(([^)]*)\)')
 # The Done cell's tick, and the checkbox forms a Done cell takes it from.

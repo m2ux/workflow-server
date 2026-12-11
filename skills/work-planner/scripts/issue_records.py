@@ -71,3 +71,8 @@ def links_issue(pr: dict, key: Key) -> bool:
     repo, number = key
     return any(ref.get('number') == number and (ref.get('repo') or '').lower() == repo.lower()
                for ref in pr.get('closingIssuesReferences') or [])
+
+
+def label_names(issue: dict) -> list[str]:
+    """The names of the labels the issue carries, each given as a name or a label record."""
+    return [label['name'] if isinstance(label, dict) else label for label in issue.get('labels', [])]

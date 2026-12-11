@@ -40,7 +40,7 @@ epic's repository.
   In progress  epics In Progress or In Review and task issues In Progress, each epic with its
                open pull requests that link none of its task issues In Progress, in review when
                ready for review or draft, or else, with no line under it, its next task.
-  Next         issues of a registered kind Ready first, then epics and task issues Ready, in the
+  Next         issues of a delivery-unit kind Ready first, then epics and task issues Ready, in the
                Execution Order artifacts/work-priority.md states, an item with no epic grouping
                with its initiative prefix, and then by reference, and an epic ahead of any listed
                epic naming it; the first five, and a count of the rest. An epic names its next task.
@@ -55,7 +55,7 @@ window, with each delivering pull request merged in the window; under In progres
 or In Review, with each open delivering pull request; under Next when Ready. Its delivering pull
 requests are those its kind's delivering_pulls finds; one shown under Completed or In progress whose
 kind's target names no branch has none, and is named on stderr. The key names F as a hot-fix.
---initiative leaves issues of a registered kind out.
+--initiative leaves issues of a delivery-unit kind out.
 
 The window opens at the start of --since in local time, by default a week before today.
 --initiative limits the summary to the items working for one initiative; where its number names

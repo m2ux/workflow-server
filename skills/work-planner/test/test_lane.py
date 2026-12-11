@@ -9,7 +9,7 @@ from pathlib import Path
 from fixtures import SCRIPTS, lane_table
 
 sys.path.insert(0, str(SCRIPTS))
-from lane import admits, assign_lanes, check_unit, is_index, label, read_lanes
+from lanes import admits, assign_lanes, check_unit, is_index, label, read_lanes
 
 
 class LaneOperations(unittest.TestCase):

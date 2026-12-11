@@ -14,7 +14,7 @@ from test_deliver import epic, staged
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 import kinds  # noqa: E402
 from dispatch import batch, check_start
-from lane import assign_lanes
+from lanes import assign_lanes
 
 BOARD = 'users/o/projectsV2/7'
 AUTH = {'board': BOARD, 'scope': ['o/r#I07'], 'lane': None}

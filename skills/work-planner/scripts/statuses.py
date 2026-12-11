@@ -18,11 +18,11 @@ DISPATCH refuses every Status but In Progress and In Review, and a removal.
 A Status write sends the body file written under the out directory.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
 from kinds import kind_of
+from title_tags import tags
 from issue_records import Key, issue_done, issue_key, records
 
 DELIVERY, QUEUE, DISPATCH = 'delivery', 'queue', 'dispatch'
@@ -31,7 +31,6 @@ PLACED = ('Backlog', 'Ready', 'In Progress')
 DECIDED = ('In Review', 'Done')
 DISPATCHED = ('In Progress', 'In Review')
 OPTIONAL = {'In Review': 'In Progress'}
-TASK = re.compile(r'^\[I\d\d:E\d\d:W\d\d\]')
 
 class Jurisdiction(Exception):
     """A Status change the calling mode does not own."""
@@ -115,7 +114,7 @@ class Changes:
 
     def owns(self, key: Key, issue: dict, held: str | None, wanted: str | None, home: str) -> None:
         """Refuse a change outside this mode's jurisdiction."""
-        task = bool(TASK.match(issue.get('title') or ''))
+        task = bool((tags(issue.get('title') or '') or ('', '', ''))[2])
         name = label(key, home)
         if task and wanted == 'In Review':
             raise Jurisdiction(f'{name}: a task does not stand In Review')

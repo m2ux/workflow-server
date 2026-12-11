@@ -9,10 +9,10 @@ another. Pull requests are skipped.
 
 An agent-engineering issue is one whose title starts with an [Ixx], [Ixx:Eyy] or [Ixx:Eyy:Wzz]
 prefix. A proposal carries a [P00] prefix and type:proposal, and an issue of a kind of work the
-script registry holds opens with that kind's tag; neither is a hoist candidate, nor an initiative or
+script registry holds as a delivery-unit kind opens with that kind's tag; neither is a hoist candidate, nor an initiative or
 epic a candidate could join. A throwaway is a test fixture declared by a throwaway:* label, a target
 a write check changes; it stays open and belongs in no initiative, so it is not a hoist candidate
-either. An open issue without one of these prefixes, without a registered kind's tag, without
+either. An open issue without one of these prefixes, without a delivery-unit kind's tag, without
 type:proposal and without a throwaway:* label, is standalone, and every standalone issue is a hoist
 candidate.
 An orphan is one that no open agent-engineering issue's body links, by URL or by #n; one that only
@@ -32,9 +32,8 @@ import sys
 
 from issue_records import records
 from kinds import kind_of
+from title_tags import tags
 
-AGENT_ENGINEERING = re.compile(r'^\[I\d\d(?::E\d\d(?::W\d\d)?)?\] ')
-OPEN_INITIATIVE_OR_EPIC = re.compile(r'^\[I\d\d(?::E\d\d)?\] ')
 PLANNING = re.compile(r'https://github\.com/[^)\s]*/(?:tree|blob)/[^)\s]*planning/[^)\s]*')
 
 
@@ -63,7 +62,7 @@ def main() -> int:
         print('no issues')
         return 1
     repo = re.search(r'github\.com/([^/]+/[^/]+)/issues/', issues[0]['html_url'])[1]
-    agent_engineering = [i for i in issues if AGENT_ENGINEERING.match(i['title'])]
+    agent_engineering = [i for i in issues if tags(i['title'])]
     live = set().union(*(cited(i['body'] or '', repo) for i in agent_engineering if i['state'] == 'open'))
     closed_citers: dict[int, list[int]] = {}
     live_citers: dict[int, list[int]] = {}
@@ -72,7 +71,7 @@ def main() -> int:
         for n in cited(i['body'] or '', repo):
             into.setdefault(n, []).append(i['number'])
 
-    standalone = sorted((i for i in issues if i['state'] == 'open' and not AGENT_ENGINEERING.match(i['title'])
+    standalone = sorted((i for i in issues if i['state'] == 'open' and not tags(i['title'])
                          and kind_of(i) is None
                          and 'type:proposal' not in labels(i) and not throwaway(i)),
                         key=lambda i: i['number'])
@@ -89,7 +88,7 @@ def main() -> int:
         print()
 
     print('--- open initiatives and epics')
-    for i in sorted((i for i in agent_engineering if i['state'] == 'open' and OPEN_INITIATIVE_OR_EPIC.match(i['title'])),
+    for i in sorted((i for i in agent_engineering if i['state'] == 'open' and not tags(i['title'])[2]),
                     key=lambda i: i['title']):
         themes = [l for l in labels(i) if l.startswith('theme:')]
         print(f"#{i['number']} {i['title']}  [{', '.join(themes)}]")

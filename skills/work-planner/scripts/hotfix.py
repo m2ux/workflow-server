@@ -1,19 +1,19 @@
-"""A hot-fix's identity and lifecycle, as artifacts/hotfix-body.md and artifacts/hotfix.md state them.
+"""The hot-fix kind: a hot-fix's identity and lifecycle, as artifacts/hotfix-body.md and artifacts/hotfix.md state them.
 
 An issue whose title opens with [F00] is a hot-fix, and it carries the priority: 10 label. Its
 Overview names the long-lived branch it fixes in one Target: line. This module supplies the hot-fix
 kind to the script registry, kinds.py: each operation of its Kind interface, with the inputs and
-results that interface states, reads a hot-fix's tag, labels, body faults, target, the pull request
-body sections carrying a Target: line, board status, linking and delivering pull requests, the
-state of its delivery unit and the agent review rule for its pull request. The module defines no
+results that interface states, reads a hot-fix's tag, its title, label and body rules, body faults,
+target, the pull request body sections carrying a Target: line, board status, linking and delivering
+pull requests, the state of its delivery unit and the agent review rule for its pull request. The module defines no
 other public name, and only the registry imports it.
 """
 import re
 
-from agent_review import check
+from review_records import check
 from body_text import criteria_met, label_field, label_lines, malformed_label, open_questions, prose, split_sections
-from issue_records import issue_done, links_issue, pr_repo
-from kinds import OFF_BOARD, Key, Review, Tips
+from issue_records import Key, issue_done, links_issue, pr_repo
+from kinds import OFF_BOARD, Review, Tips
 from priority import label as _label
 
 _TAG = re.compile(r'^\[(F\d\d)\]')
@@ -27,6 +27,84 @@ def tag(item: dict) -> str | None:
     """The [F00] tag an issue's or pull request's title opens with, which makes an issue a hot-fix."""
     matched = _TAG.match(item.get('title') or '')
     return matched[1] if matched else None
+
+
+def unit() -> bool:
+    """A hot-fix is a delivery unit of its own."""
+    return True
+
+
+def claims(issue: dict) -> bool:
+    """An issue whose title opens with the hot-fix tag."""
+    return bool(tag(issue))
+
+
+def level() -> int | None:
+    """A hot-fix belongs to no initiative."""
+    return None
+
+
+def rows() -> str | None:
+    """A hot-fix's pull request delivers it; its body holds no rows of delivery."""
+    return None
+
+
+def body_artifact() -> str:
+    """A hot-fix's body follows the standalone body, its Overview naming its Target."""
+    return 'standalone-body.md'
+
+
+def plan_body() -> bool:
+    """A hot-fix's body is no plan's."""
+    return False
+
+
+def type_label() -> str | None:
+    return 'type:hot-fix'
+
+
+def themed() -> bool | None:
+    """A hot-fix sits on its theme's board."""
+    return True
+
+
+def non_goals() -> str:
+    """A hot-fix's Proposal states its boundary."""
+    return 'Non-Goals: a hot-fix states its boundary in the Proposal'
+
+
+def title_rest(title: str) -> str | None:
+    """The title after the [F00] tag."""
+    return _TAG.sub('', title)
+
+
+def title_faults(issue: dict) -> list[str]:
+    return []
+
+
+def criteria_faults(lines: list[str]) -> list[str] | None:
+    """A hot-fix's criteria follow the shared rule of one invariant each."""
+    return None
+
+
+def coverage_faults(cited: list[tuple[str, set[int]]]) -> list[str]:
+    return []
+
+
+def table_faults(table: str) -> list[str]:
+    return []
+
+
+def row_form() -> re.Pattern | None:
+    return None
+
+
+def dependency_form() -> re.Pattern | None:
+    return None
+
+
+def project_reads() -> str:
+    return ''
 
 
 def labels(issue: dict) -> list[str]:

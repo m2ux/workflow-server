@@ -14,7 +14,11 @@ from fixtures import SCRIPTS, hotfix_body, issue, pr, run, tooling
 
 sys.path.insert(0, str(SCRIPTS))
 import kinds  # noqa: E402
-from format import DEPENDENCY, Review, title_name  # noqa: E402
+from format import Review  # noqa: E402
+from kinds import interface  # noqa: E402
+from title_tags import title_name  # noqa: E402
+
+DEPENDENCY = {kind: interface(kind).dependency_form() for kind in ('epic', 'initiative')}
 from tooling import DECLARATION, DECLARED_FIELDS, Required, required_criteria  # noqa: E402
 
 
@@ -469,7 +473,7 @@ class References(unittest.TestCase):
         self.assertFalse(any('References:' in item for item in r.decide))
 
     def test_an_epic_written_from_the_template_has_no_references_finding(self):
-        from format import template_body
+        from templates import template_body
         template = template_body('epic')
         filled = template
         for key, value in (('PLANNING_RECORD_URL',

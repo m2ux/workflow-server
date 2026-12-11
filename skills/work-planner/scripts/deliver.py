@@ -33,10 +33,10 @@ the initiative branch its initiative, given on the board or with --others, decla
 branch itself. The producer epic's other rows and its closure gate nothing. Tasks that name each
 other in Joins are one unit, and a unit is one session's work.
 
-A unit's lane comes from the raw Lane cells of its epic task table, read by lane.read_lanes.
+A unit's lane comes from the raw Lane cells of its epic task table, read by lanes.read_lanes.
 --lane names one opaque decimal index and admits that lane and unlaned units. Without --lane,
 only unlaned units are offered. The filter preserves the admitted units' order. A unit of a
-registered kind is unlaned. Malformed cells and joined units with different lanes produce invalid
+delivery-unit kind is unlaned. Malformed cells and joined units with different lanes produce invalid
 lines and exit 1; holds, blocked work and delivery evidence remain visible for every lane.
 
 Printed: a unit line for each admitted available unit, naming its lane or unlaned, the record folder
@@ -53,7 +53,7 @@ not delivered or whose joined task is unavailable; an output line for each produ
 naming another epic's row was read for, naming the output, the consumer commit and whether it is
 available there; a merge line for an open pull request, never a draft, that targets the epic base
 when its test plan has passed, or for an open pull request titled with the tag of an open issue of a
-registered kind that delivers that issue, as the kind's delivering_pulls reads it, when its test
+delivery-unit kind that delivers that issue, as the kind's delivering_pulls reads it, when its test
 plan has passed and the issue's target is one a unit line could name; and an unresolved line for an
 issue not given. A run that met an unresolvable entry, an undeclared row or kind issue, or an
 invalid lane unit exits 1.
@@ -97,7 +97,7 @@ inside the folder, and refuses a row whose folder in --engineering holds no such
 README does not link it. Both write the body to --fix and refuse a row linking a pull request or
 commit. The planning URL comes from --records or an existing planning link in the epic.
 """
-from agent_review import epic_check, load_records
+from review_records import epic_check, load_records
 
 import argparse
 import json
@@ -111,7 +111,7 @@ from board import Board, Outputs, epic_state, in_flight, linked_issue, units
 from title_tags import PR_REF, tags, title_name
 from initiative_branch import declarations, declared_for, epic_base, landing, merge_target
 from deps import BRANCH, read_components
-from lane import admits, check_unit, is_index, label as lane_label, read_lanes
+from lanes import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
 from priority import execution_key
 import testplan
@@ -244,7 +244,7 @@ def target_fault(key: Key, base: str, lived: tuple[str, ...], repository: str) -
 def kind_units(issues: dict, status: dict, prs: list[dict], home: str, when: str,
                lived: tuple[str, ...], repository: str,
                offers: list[dict] | None = None) -> tuple[list[str], int, int, int, int]:
-    """The unit, hold and unrecorded line of each open issue of a registered kind, by the state its
+    """The unit, hold and unrecorded line of each open issue of a delivery-unit kind, by the state its
     kind's unit_state reads, and the undeclared or unresolved line of each whose target target_fault
     refuses, whatever its state, with the count of each. A refused target offers no unit."""
     lines, available, undeclared, held, unrecorded = [], 0, 0, 0, 0
@@ -292,7 +292,7 @@ def kind_units(issues: dict, status: dict, prs: list[dict], home: str, when: str
 def ready_merges(issues: dict, status: dict, pulls: list[dict], names: tuple[str, ...],
                  repository: str) -> list[str]:
     """Open pull requests, never a draft, whose test plan has passed: a task's into its epic base, and
-    one titled with a registered kind's tag into the target of an open issue of that kind it delivers,
+    one titled with a delivery-unit kind's tag into the target of an open issue of that kind it delivers,
     standing In Review, when target_fault finds nothing against that target."""
     epics, kinded = {}, {}
     for key, issue in issues.items():
