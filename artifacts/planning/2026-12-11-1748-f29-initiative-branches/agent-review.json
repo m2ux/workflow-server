@@ -1,15 +1,15 @@
 [
   {
     "pull_request": "https://github.com/m2ux/workflow-server/pull/1749",
-    "head": "4dfe8b8fa52b4b8281cec0a190c3b5647071aee3",
+    "head": "4a6fc7c94ce2cb28e6d74a179e1b31fdb9b5c6b9",
     "base": "58e8c1e125f8cd2b1ea988d7ccf9095a955151c0",
     "base_ref": "workspace",
     "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1748-f29-initiative-branches/agent-review.json",
-    "reviewer": "Review history: (1) original independent read-only review sub-agent at e76b4be, fix rounds to 5ef0e2c and db80c6a; (2) a 5-pass independent review-fix cycle at 05a6ab6, e17f7fa, d405235, dfe0f5a and 2a4670a, fixed by the delivery session through e963df8, pass 5 fixes not re-reviewed by a pass of their own; (3) three independent fold reviews of the #1750 fold at 206c81e, fa69fb3 and f675a3b; (4) an independent verification review at 8d61b25, clean with three nonblocking nits, fixed at 4dfe8b8 and not re-reviewed.",
-    "reviewed_at": "2026-12-12T06:00:00+00:00",
-    "scope": "Complete diff 58e8c1e..05a6ab6 in skills/work-planner. Scripts and callers: format.overview_values, initiative_branches, branch_faults and Review; hotfix._targets; sync.integration_target, initiative_reviews, unmerged_epic_bases, base_lead, draft_bases, misrouted, epicless, belongs, delivery_branch, unlinked_reviews, review_changes and main's kind and closable logic; agent_review.integration; board.landing, Outputs.consumer, integrated, epic_prerequisites_met, startable; deliver.survey, branch_lines, ready_merges, target_fault. Every Sync Epic and Sync Initiative caller in modes, protocols and artifacts; a grep for long-lived merge wording; the new tests read against their claims. Rejected as no defect: the initiative-branch regex accepting a task branch or epic base (two segments only, eNN excluded, tested); agent_review.integration accepting another initiative (rejected, tested); initiative sync reporting unmerged before epics complete (gated); repo case handling; the hotfix._targets refactor (identical). Excluded to arising issue https://github.com/m2ux/workflow-server/issues/1750: cross-repository Board.integrated second hop through an initiative branch, and checking a Branch: line's long-lived name against config/branches. Excluded as pre-existing: the long docstring line at board.py:56. Fold of #1750 (AC6, AC7): board.declarations, Board.integrated and its two-hop route through an initiative review, Outputs.consumer, deliver.py survey and base lines, sync.initiative_reviews across repositories with unread repositories, format.py Branch: detection and --project per repository holding an epic, Adopt Initiative Branch per repository, Producer Outputs, Initiative Branches, Initiative findings, Selected Repositories, Read Initiative Pull Requests, Check Body Format. The earlier exclusion to #1750 is folded into this pull request as AC6 and AC7.",
+    "reviewer": "Review history: (1) original independent read-only review sub-agent at e76b4be, fix rounds to 5ef0e2c and db80c6a; (2) a 5-pass independent review-fix cycle at 05a6ab6, e17f7fa, d405235, dfe0f5a and 2a4670a, fixed by the delivery session through e963df8, pass 5 fixes not re-reviewed by a pass of their own; (3) three independent fold reviews of the #1750 fold at 206c81e, fa69fb3 and f675a3b; (4) an independent verification review at 8d61b25, clean with three nonblocking nits, fixed at 4dfe8b8 and not re-reviewed.; (5) a four-area SOLID audit at 4dfe8b8 and its fix pass to b84d8ae; (6) SOLID review passes 1-4 at b84d8ae, 82de25f, 64dca5c and 59ec616, fixed by the delivery session through 4a6fc7c. Pass 4's fixes are the last fix of the 4-pass SOLID cycle and were not re-reviewed.",
+    "reviewed_at": "2026-12-12T12:00:00+00:00",
+    "scope": "Complete diff 58e8c1e..05a6ab6 in skills/work-planner. Scripts and callers: format.overview_values, initiative_branches, branch_faults and Review; hotfix._targets; sync.integration_target, initiative_reviews, unmerged_epic_bases, base_lead, draft_bases, misrouted, epicless, belongs, delivery_branch, unlinked_reviews, review_changes and main's kind and closable logic; agent_review.integration; board.landing, Outputs.consumer, integrated, epic_prerequisites_met, startable; deliver.survey, branch_lines, ready_merges, target_fault. Every Sync Epic and Sync Initiative caller in modes, protocols and artifacts; a grep for long-lived merge wording; the new tests read against their claims. Rejected as no defect: the initiative-branch regex accepting a task branch or epic base (two segments only, eNN excluded, tested); agent_review.integration accepting another initiative (rejected, tested); initiative sync reporting unmerged before epics complete (gated); repo case handling; the hotfix._targets refactor (identical). Excluded to arising issue https://github.com/m2ux/workflow-server/issues/1750: cross-repository Board.integrated second hop through an initiative branch, and checking a Branch: line's long-lived name against config/branches. Excluded as pre-existing: the long docstring line at board.py:56. Fold of #1750 (AC6, AC7): board.declarations, Board.integrated and its two-hop route through an initiative review, Outputs.consumer, deliver.py survey and base lines, sync.initiative_reviews across repositories with unread repositories, format.py Branch: detection and --project per repository holding an epic, Adopt Initiative Branch per repository, Producer Outputs, Initiative Branches, Initiative findings, Selected Repositories, Read Initiative Pull Requests, Check Body Format. The earlier exclusion to #1750 is folded into this pull request as AC6 and AC7. SOLID audit and passes 1-4: module structure and import graph (tooling.py, initiative_branch.py, title_tags.py, body_text.py), one merge target and epic-base parser, the Kind-registration ruling, protocol and artifact layering (Initiative Branch Adoption, Review Pull Request, Check Initiative Completion, Publish Missing Branch), one home per rule, and the readers of each changed contract. The import graph at 4a6fc7c has no top-level cycle; the remaining lazy cycles all run through the kind registry loading hotfix.py, which predate this pull request (F31 #1751).",
     "criteria": "AC1: with no Branch: line INITIATIVE_BRANCHES is empty and integration_target is the identity; the whole existing suite passes with no changed assertion. AC2: test_deliver Survey prints base i07/e00/main from i07/main with a declaration and no suffix without. AC3: test_sync InitiativeBranch closes an epic whose base merged into i01/main, the closure the queue reads (board.epic_prerequisites_met); AC3 on #1748 names those epic sync tests as its instrument. AC4: test_sync InitiativeBranch: epic reviews target the initiative branch, the initiative review targets main and closes the initiative; test_agent_review accepts an epic review into its initiative branch. AC5: delivery-branches.md Initiative Branches, Merge Target, Epic Bases and Branches and the initiative template define the branch, its iNN/<long-lived> name and its Branch: declaration; test_documents InitiativeBranchHome asserts them. AC6: test_board.RowPrerequisites (declared and undeclared, same and other initiative, two-hop and review before carry) and test_deliver.CrossRepositoryAgreement. AC7: test_format.InitiativeBranches with a checkout of each repository holding an epic, one missing, and one of another repository.",
-    "validation": "At 4dfe8b8: python3 -m unittest discover -s test in skills/work-planner ran 1262 tests, OK, 1 skipped (optional live Development-link test); skills/scripts/check_skill_files.py skills/work-planner: 65 files, 0 findings; focused criterion tests 58 passed. The repository runs no CI checks on this pull request. The verification review at 8d61b25 was not re-run for the three nits fixed at 4dfe8b8.",
+    "validation": "At 4a6fc7c: python3 -m unittest discover -s test in skills/work-planner ran 1275 tests, OK, 1 skipped (optional live Development-link test); skills/scripts/check_skill_files.py skills/work-planner: 66 files, 0 findings; focused tests 240 passed; import graph: no top-level cycle. The repository runs no CI checks on this pull request. Pass 4's fixes were not re-reviewed.",
     "findings": [
       {
         "description": "An epic whose review merged into the long-lived branch before its initiative adopted a branch was reported unmerged and off route once the declaration existed, contradicting 'epics already merged stay delivered'. A merge into the long-lived branch counts as merged and on route; only an open review there is reported.",
@@ -322,6 +322,78 @@
         "severity": "nonblocking",
         "disposition": "fixed",
         "evidence": "https://github.com/m2ux/workflow-server/commit/4dfe8b8fa52b4b8281cec0a190c3b5647071aee3"
+      },
+      {
+        "description": "SOLID audit (4dfe8b8) M1: the merge target was implemented five times and disagreed. One merge_target in initiative_branch.py, declared branches passed explicitly, all readers agree (test_initiative_branch).",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/b84d8aea127cd72addc842bc7b519383f534abf2"
+      },
+      {
+        "description": "SOLID audit M2-M6: initiative completion, Branch: rule homes, delivered/merged homes, Adopt as a protocol, the initiative review through Review Pull Request; each given one home and its procedure a protocol.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6cc2c342332d01603836eb80d2415876af0d25a6"
+      },
+      {
+        "description": "SOLID audit M7: initiative logic and the tooling reads in format.py with a format/sync import cycle. tooling.py and initiative_branch.py hold them; one label detector serves Target: and Branch:.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/ec8b6df818620c6f8e3a04d732fae818cb0d073a"
+      },
+      {
+        "description": "SOLID audit minors 1-7: unchecked Branch: lines without --project, the branch decision as an input, one Initiative Record home, Retitle linked, Compute Available Work input stated, stale text, module names.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/6cc2c342332d01603836eb80d2415876af0d25a6"
+      },
+      {
+        "description": "SOLID pass 1 ruling: a kind-named module selected by kind breached Kind registration. The module is initiative_branch.py, which format.py reaches through check_branches.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5becd661b55083aa3bf00d726bc85104bbecc032"
+      },
+      {
+        "description": "SOLID pass 1 major: branch creation in two homes, no producer for the branch decision, deliver place ignored --others, drifting epic-base parsers. Publish Missing Branch, Plan/Hoist interview, one issue reader with an unread initiative blocking handoff, one EPIC_BASE rejecting task branches.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/82de25fc0027ee76219463f90e1b72849d7cd75b"
+      },
+      {
+        "description": "SOLID pass 1 minors: Work Kind input, --project contract, initiative review opening rule, retarget with readback, one prose home for initiative_branch.branches.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/74b8bacfa1adc9e750bcac7f3ef1daacae4e461f"
+      },
+      {
+        "description": "SOLID pass 2 major: delivers and integration disagreed on an epic base review. delivers excludes any pull request whose head is the epic base; integration keeps the merge-target check.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/4440c405c0ef8e1dc59eff3749dba242486944ac"
+      },
+      {
+        "description": "SOLID pass 2 minors: per-kind declaration reads with sources, dead imports, deliver docstring, one initiative-number reader and given-initiatives report, hot-fix Target: in any case, module-level import.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/64dca5cbb0e40af8cbab9a5f96a2ff2b30b89eb1"
+      },
+      {
+        "description": "SOLID pass 3 minors: label case stated in each field section with one hotfix constant, ref_initiative as the one ref reader, the --project refusal in main after any review, title_tags.py below board and initiative_branch.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/59ec616b62780b3a5e201bd0e27400a10d6459bc"
+      },
+      {
+        "description": "SOLID pass 4 major (not re-reviewed): a format/initiative_branch import cycle. body_text.py holds the body readers below both; every edge from initiative_branch points down.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/2195d8e16a5c082d2cac48d0294014ce14f220d8"
+      },
+      {
+        "description": "SOLID pass 4 minors (not re-reviewed): one title-tag parser in initiative_branch, PREFIX from title_tags, labels held once, and the survey withholding a unit whose initiative is unread.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/4a6fc7c94ce2cb28e6d74a179e1b31fdb9b5c6b9"
       }
     ]
   }

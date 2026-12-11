@@ -18,6 +18,7 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | [Focused Results](focused.txt) | The criterion tests' verbose output |
 | [Suite Results](suite.txt) | Complete Work Planner test result |
 | [Checker Output](check.txt) | Skill file checker result |
+| [Import Graph](graph-out.txt) | The scripts' import graph at the final head |
 
 ## Plan Changes
 

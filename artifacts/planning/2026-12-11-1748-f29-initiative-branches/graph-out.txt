@@ -1,0 +1,21 @@
+body_text top: [] lazy: []
+title_tags top: [] lazy: []
+initiative_branch top: ['body_text', 'title_tags', 'tooling'] lazy: []
+tooling top: [] lazy: []
+board top: ['agent_review', 'body_text', 'format', 'initiative_branch', 'sync', 'title_tags', 'tooling'] lazy: []
+sync top: ['body_text', 'format', 'initiative_branch', 'kinds', 'title_tags', 'tooling'] lazy: []
+format top: ['body_text', 'initiative_branch', 'kinds', 'tooling'] lazy: []
+deliver top: ['agent_review', 'board', 'body_text', 'format', 'initiative_branch', 'kinds', 'sync', 'title_tags', 'tooling'] lazy: []
+agent_review top: ['initiative_branch', 'kinds', 'title_tags'] lazy: []
+hotfix top: ['agent_review', 'body_text', 'kinds'] lazy: ['board', 'sync']
+kinds top: [] lazy: []
+
+top-level cycles: []
+cycle incl lazy: hotfix -> kinds -> hotfix
+cycle incl lazy: hotfix -> sync -> kinds -> hotfix
+cycle incl lazy: agent_review -> kinds -> hotfix -> agent_review
+cycle incl lazy: board -> format -> kinds -> hotfix -> board
+cycle incl lazy: format -> kinds -> hotfix -> sync -> format
+cycle incl lazy: board -> sync -> kinds -> hotfix -> board
+cycle incl lazy: agent_review -> kinds -> hotfix -> board -> agent_review
+cycle incl lazy: board -> sync -> format -> kinds -> hotfix -> board
