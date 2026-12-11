@@ -5,6 +5,8 @@ test_board_and_survey_agree_wherever_the_initiative_issue_lives (test_deliver.Cr
 test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_sync.InitiativeBranch.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
 The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge ... ok
 test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable (test_sync.InitiativeBranch.test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable) ... ok
+test_a_stray_linked_pull_request_does_not_read_a_repository (test_sync.InitiativeBranch.test_a_stray_linked_pull_request_does_not_read_a_repository)
+o/other's only given pull request is one a row links, with no initiative prefix: its epic and ... ok
 test_a_sync_missing_the_record_of_a_declaration_is_refused (test_sync.InitiativeBranch.test_a_sync_missing_the_record_of_a_declaration_is_refused)
 Without its initiative, an epic would read a declared initiative branch as none; without its pull ... ok
 test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered (test_sync.InitiativeBranch.test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered) ... ok
@@ -23,7 +25,7 @@ test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.Initi
 test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
 test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
 test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project (test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project)
-The lines are checked against the config/branches of the --project checkout, a checkout of one ... ok
+With no epic linked, the initiative's own o/r is the repository holding it: a checkout of o/r checks ... ok
 test_a_branch_is_checked_against_every_repository_holding_an_epic (test_format.InitiativeBranches.test_a_branch_is_checked_against_every_repository_holding_an_epic)
 The epics live in o/r and o/other, and a Depends on cell links o/third, which holds none: i07/develop ... ok
 test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBranches.test_a_branch_line_in_another_form_is_left_to_decide) ... ok
@@ -58,6 +60,8 @@ The producer's epic review merges its base into i02/main, which its initiative d
 test_a_pushed_commit_beside_an_open_pull_request_leaves_the_row_undelivered (test_board.RowPrerequisites.test_a_pushed_commit_beside_an_open_pull_request_leaves_the_row_undelivered) ... ok
 test_a_same_initiative_consumer_waits_on_the_declared_branch_by_name (test_board.RowPrerequisites.test_a_same_initiative_consumer_waits_on_the_declared_branch_by_name) ... ok
 test_a_same_repository_output_is_unverified_without_a_checkout (test_board.RowPrerequisites.test_a_same_repository_output_is_unverified_without_a_checkout) ... ok
+test_an_initiative_review_merged_before_the_carry_does_not_carry_the_output (test_board.RowPrerequisites.test_an_initiative_review_merged_before_the_carry_does_not_carry_the_output)
+I02's initiative review #11 merged i02/main into main before #12 carried the producer's base into ... ok
 test_an_integration_merged_before_the_delivery_does_not_carry_it (test_board.RowPrerequisites.test_an_integration_merged_before_the_delivery_does_not_carry_it) ... ok
 test_cross_repository_task_waits_for_its_output_to_reach_its_long_lived_branch (test_board.RowPrerequisites.test_cross_repository_task_waits_for_its_output_to_reach_its_long_lived_branch) ... ok
 test_delivered_outputs_retain_their_declared_branches (test_board.RowPrerequisites.test_delivered_outputs_retain_their_declared_branches) ... ok
@@ -65,6 +69,6 @@ test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
 
 ----------------------------------------------------------------------
-Ran 55 tests in 2.261s
+Ran 57 tests in 2.258s
 
 OK
