@@ -150,7 +150,7 @@ Require the initiative's current body to declare the branch, as [Initiative Bran
 
 - For each open epic review pull request of the initiative whose head is an epic base of that long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
 - An epic whose bases have already merged into the long-lived branch stays delivered, and its bases are not cut again.
-- A base merged into its long-lived branch counts as merged whenever it merged, since no adoption time is recorded: Sync Epic reports only an open epic review into the long-lived branch as off route.
+- A base merged into its long-lived branch counts as merged whenever it merged, since no adoption time is recorded: Sync Epic reports an epic review into the long-lived branch as off route only while it is open.
 
 #### 4. Provide Adopted Branch
 
