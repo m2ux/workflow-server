@@ -20,17 +20,17 @@ it. A pull request reaching a declared branch without its changed files leaves t
 unevaluable, unless another one is known to change a declared path. An epic carries a criterion when
 one of its acceptance criteria holds its phrase, in any case.
 
-issue-943.json is the issue as `gh api repos/{owner}/{repo}/issues/943` returns it. Its kind is the
-one the script registry, kinds.py, selects, each kind's module holding its selection, title, label,
-body and table rules, which this script reaches through the kind's interface: [P00] proposal, [I07]
-initiative, [I07:E00] epic, [I07:E00:W01] task, or the tag of a delivery-unit kind the registry holds.
-A proposal also carries type:proposal; a delivery-unit kind's tag alone selects that kind, which also
-carries type:<kind>, a theme:* label and the labels its interface names. A type:task issue is a task whatever its prefix depth, so one whose
-prefix has no task id is checked as a task and reported as missing it. No prefix, no registered tag
-and no type:proposal is a standalone issue, which belongs to no initiative. A standalone issue and a
-delivery-unit kind take artifacts/standalone-body.md. The format is read
-from the Markdown template under Fields in each body artifact: its sections and their order, the sections it marks
-optional ("delete the section", in any case), and its Work Breakdown columns.
+issue-943.json is the issue as `gh api repos/{owner}/{repo}/issues/943` returns it. Its kind is the one
+the script registry, kinds.py, selects, each kind's module holding its selection, title, label, body and
+table rules, which this script reaches through the kind's interface: [P00] proposal, [I07] initiative,
+[I07:E00] epic, [I07:E00:W01] task, or the tag of a delivery-unit kind the registry holds. A proposal
+also carries type:proposal; a delivery-unit kind's tag alone selects that kind, which also carries
+type:<kind>, a theme:* label and the labels its interface names. A type:task issue is a task whatever
+its prefix depth, so one whose prefix has no task id is checked as a task and reported as missing it. No
+prefix, no registered tag and no type:proposal is a standalone issue, which belongs to no initiative. A
+standalone issue and a delivery-unit kind take artifacts/standalone-body.md. The format is read from the
+Markdown template under Fields in each body artifact: its sections and their order, the sections it
+marks optional ("delete the section", in any case), and its Work Breakdown columns.
 
 Fixed in the body written to --fix, keeping the issue's wording:
   - template sections put in template order, each extra section moving with the one before it
