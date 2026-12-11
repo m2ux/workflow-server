@@ -28,6 +28,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 
 #### 5. Create Missing Epic Bases
 
+- Read each merge target from the epic's initiative record, whose Overview declares its [initiative branches](#initiative-branches).
 - For a merge target that is an initiative branch the remote lacks, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout first.
 - For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
   - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
@@ -394,6 +395,7 @@ The epic's base-branch collection, one branch per changed long-lived branch.
 
 An initiative's optional integration branch for one long-lived branch, through which its whole work reaches that branch in one merge.
 
+- It lives in the initiative's repository.
 - An initiative declares at most one for each long-lived branch it changes, named `i<initiative-number>/<long-lived branch>` and cut from that long-lived branch, in its body as [Initiative Branch](initiative-issue-body.md#initiative-branch) states. eg `i01/develop`
 - An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
 - Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
@@ -566,7 +568,7 @@ A task row naming another epic's row starts once that row is delivered and each 
 - **Available.**
   A linked commit is an ancestor of the remote planning-records branch. A product output is an ancestor of the consumer epic's base on its branch, as the remote holds it at the evaluated commit, or, while the consumer has no base there, of its initiative branch for that long-lived branch where the remote holds one, else of the long-lived branch itself. A pull-request output another repository holds is available once it has reached its long-lived branch: delivered there, or carried by an integration pull request merged after it.
 - **Not available.**
-  A merge into the producer's own base alone, a merge into a ref that is neither an epic base nor a long-lived branch, such as a task branch, an output recording no merge commit, a commit the checkout does not hold, a planning commit absent from the remote planning-records branch, and a consumer product base moved to a commit without the output each leave the row waiting.
+  A merge into the producer's own base alone, a merge into a ref that is neither an epic base, an [initiative branch](#initiative-branches) nor a long-lived branch, such as a task branch, an output recording no merge commit, a commit the checkout does not hold, a planning commit absent from the remote planning-records branch, and a consumer product base moved to a commit without the output each leave the row waiting.
 - **Not gates.**
   The producer epic's other rows and its closure.
 - **Record.**

@@ -1774,11 +1774,16 @@ class InitiativeBranch(unittest.TestCase):
         self.assertNotIn('target:', out)
         self.assertIn('closable: yes', out)
 
-    def test_an_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
-        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
-                                           base='main', head='i01/e00/main')])
+    def test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='main', head='i01/e00/main')])
         self.assertIn('target: #980 merges i01/e00/main into main; it targets i01/main', out)
         self.assertIn('closable: no (unmerged i01/e00/main)', out)
+
+    def test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
 
     def test_an_open_epic_review_into_the_initiative_branch_is_named(self):
         out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='i01/main', head='i01/e00/main')])

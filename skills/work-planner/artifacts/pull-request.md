@@ -166,13 +166,13 @@ One pull request created or updated from supplied content and metadata.
 
 #### 1. Validate Supplied Body
 
-- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body "ƒ") to the [Body File](#body-file), as an epic review when the [Kind](#kind) is epic.
+- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body "ƒ") to the [Body File](#body-file), as an epic review when the [Kind](#kind) is epic or initiative review.
 - On a finding, provide [Failure](#failure) with its [Body Findings](pull-request-body.md#body-findings), publishing nothing.
 
 #### 2. Create Delivery Pull Request
 
 - For creation, Run [Open Task Pull Request](#open-task-pull-request "ƒ") or Run [Open Epic Pull Request](#open-epic-pull-request "ƒ") as the selected kind requires.
-- For a task or epic pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue "ƒ"), meeting [Issue Links](#issue-links).
+- For a task, epic or initiative review pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue "ƒ"), meeting [Issue Links](#issue-links).
 
 - A pull request outside epic delivery targets a long-lived branch. An open stacked pull request targets its long-lived branch once its base merges.
 
@@ -573,7 +573,7 @@ The task-id set delivered by the pull request. A task pull request delivers one 
 The set of Development relations between issue and pull-request identities.
 
 - GitHub shows the link in the pull request's Development field and in the issue's Linked pull requests field, which the project board reads.
-- A task pull request links the task's issue, and a review pull request links its epic's issue.
+- A task pull request links the task's issue, an epic review pull request its epic's issue, and an [initiative review](#initiative-review) its initiative's issue.
 - The link is addressed by issue, so a pull request whose work carries no issue links nothing. A task pull request delivering rows that have no issue of their own is the whole of what stays unlinked.
 - The link is stored on the pull request. It holds on any base branch and on a pull request that has merged, and a later body edit leaves it standing.
 - A linked issue remains open until its criteria and delivery requirements hold and every Development-linked pull request is merged.
@@ -586,7 +586,7 @@ The pull request’s repository-qualified identity, or its repository and local 
 
 ### Kind
 
-The selected task or epic delivery kind.
+The selected task, epic or [initiative review](#initiative-review) delivery kind.
 
 ### Verified Head
 
@@ -694,7 +694,7 @@ The complete selected pull request title. eg `[I07:E00] Purpose`, `[F00] Reject 
 
 ### Head Branch
 
-The task branch or epic-base head selected for creation. eg `task-branch: i07/e00/w01-purpose`, `hot-fix-branch: f00-key-validation`, `epic-base: i07/e00/main`
+The task branch, epic-base or initiative-branch head selected for creation. eg `task-branch: i07/e00/w01-purpose`, `hot-fix-branch: f00-key-validation`, `epic-base: i07/e00/main`, `initiative-branch: i07/main`
 
 ### Base Branch
 
@@ -775,4 +775,6 @@ The pull request that carries an initiative's whole work from one of its [initia
 
 - Titled with the initiative's prefix and name, `[I07] Name`, its head the initiative branch and its base the long-lived branch.
 - Opened as a draft once every epic of the initiative is delivered, with [Open Epic Pull Request](#open-epic-pull-request "ƒ"), and linked to the initiative's issue.
+- Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
+- The initiative branch lives in the initiative's repository.
 - It is the user's to review and merge, as an epic review is. [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ") holds the initiative open until it merges.

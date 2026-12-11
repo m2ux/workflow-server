@@ -185,7 +185,7 @@ class Output(NamedTuple):
     """One output a delivered producer row carries: the delivery naming it, the repository holding
     it, its commit, the long-lived branch it lands on, and the pull request delivering it. The branch
     is the planning-records branch for a linked commit, and empty for a pull request merged into a
-    ref that is neither an epic base nor a long-lived branch, such as a task branch."""
+    ref that is neither an epic base, an initiative branch nor a long-lived branch, such as a task branch."""
     delivery: str
     repo: str
     identity: str
@@ -218,7 +218,7 @@ class Outputs:
     initiative's branch for that long-lived branch where the remote holds one, else of that branch. A linked commit is available on the remote planning-records branch, which has no epic
     base. A merge into the producer's own base alone is not availability. Every reading is recorded
     in lines, naming the producer row, the output, the consumer commit and the answer. An output with no commit, one the checkout
-    does not hold, one merged into a branch that is neither an epic base nor a long-lived branch, such
+    does not hold, one merged into a branch that is neither an epic base, an initiative branch nor a long-lived branch, such
     as a task branch, or a reading with no project is unverified, and leaves the row unmet."""
 
     def __init__(self, project: str = ''):

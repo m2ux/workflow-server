@@ -78,7 +78,8 @@ refuses one not ready to verify.
 Tick a criterion only once it is confirmed to hold. A task is closable when every criterion is ticked
 and every row is delivered. An epic is closable when those hold and every epic base its pull requests
 target has merged into the branch it merges into: the initiative branch for its long-lived branch, or
-that long-lived branch while the initiative declares none. A pull request whose head is an epic base
+that long-lived branch while the initiative declares none. A base merged into its long-lived branch before
+the initiative declared a branch stays merged. A pull request whose head is an epic base
 merges that base and is not a task delivery. Each such base still unmerged is reported unmerged, naming
 an open pull request that merges it when one is open. A draft is named draft. While the epic is not yet
 complete, an epic base a merged task targets is reported draft when it holds a commit the branch it
@@ -414,7 +415,8 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) 
 
     A base is associated when a pull request naming this epic targets it or names it as head. It has merged when a
     pull request with that head and the branch it merges into, as integration_target names it, as its base has
-    merged. An open pull request that would merge it is named on the report line."""
+    merged, or one into its long-lived branch, which an epic merged before its initiative declared a branch
+    holds. An open pull request that would merge it is named on the report line."""
     associated: set[tuple[str, str]] = set()
     merged: set[tuple[str, str]] = set()
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
@@ -430,11 +432,11 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) 
         long_lived = epic_base(head, initiative, epic)
         if long_lived:
             associated.add((repo, head))
-        if long_lived and base == integration_target(long_lived):
+        if long_lived and pr.get('merged_at') and base in (long_lived, integration_target(long_lived)):
+            merged.add((repo, head))
+        elif long_lived and base == integration_target(long_lived):
             key = (repo, head)
-            if pr.get('merged_at'):
-                merged.add(key)
-            elif pr.get('state') == 'open':
+            if pr.get('state') == 'open':
                 opened.setdefault(key, (pr['number'], bool(pr.get('draft'))))
     return pending_refs(associated, merged, opened, home)
 
@@ -503,7 +505,8 @@ def misrouted(prs: list[dict], initiative: str, epic: str) -> list[str]:
     """Open or merged pull requests naming this epic that leave the branch contract.
 
     A task pull request targets one of this epic's bases. An integration pull request, whose head is
-    one of those bases, targets the branch integration_target names for the long-lived branch the base names."""
+    one of those bases, targets the branch integration_target names for the long-lived branch the base names;
+    one merged into that long-lived branch before the initiative declared a branch stays on its route."""
     named = [pr for pr in sorted(prs, key=lambda p: p['number'])
              if (title := PR_REF.match(pr.get('title') or '')) and title.groups() == (initiative, epic)]
     heads = {(pr.get('head') or {}).get('ref') or '' for pr in named}
@@ -514,7 +517,7 @@ def misrouted(prs: list[dict], initiative: str, epic: str) -> list[str]:
         base = (pr.get('base') or {}).get('ref') or ''
         head = (pr.get('head') or {}).get('ref') or ''
         lived = epic_base(head, initiative, epic)
-        if lived and base != integration_target(lived):
+        if lived and base != integration_target(lived) and not (pr.get('merged_at') and base == lived):
             lines.append(f"#{pr['number']} merges {head} into {base or 'no base'}; "
                          f"it targets {integration_target(lived)}")
         elif not lived and not epic_base(base, initiative, epic):

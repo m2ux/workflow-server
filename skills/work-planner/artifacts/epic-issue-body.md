@@ -133,7 +133,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - A row whose id links its task [issue links](#issue-links "○") the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
 - An unmerged epic base keeps the epic open, even when every row is delivered and every criterion is ticked.
-- Each base is read against its [merge target](delivery-branches.md#merge-target), which the [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
+- `--initiative` takes the current issue JSON of the initiative whose Work Breakdown lists the epic, fetched with the epic by every caller. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
 - An epic base is reported `draft` only where it holds a commit its merge target lacks. The base is read at the `--revision` naming it and its merge target beside it on the same remote, so `origin/i07/e00/main` is compared with `origin/main`, or `origin/i07/main` where the initiative declares that branch; a base no `--revision` names is reported `unevaluable`.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before the run.
 - The long-lived branch names are the ones [Branches](delivery-branches.md#branches) declares; the `source` line names their path, commit and repository. Repeat `--revision` for every fetched epic base, such as `origin/i07/e00/main`, whose commits the draft check reads.
@@ -157,6 +157,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
   --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
+  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
 </pre></big>

@@ -478,6 +478,8 @@ class Queue(unittest.TestCase):
         self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
 
     def test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start(self):
+        """The queue reads a prerequisite's closure, which Sync Epic allows once its base has merged into the
+        initiative branch, as test_sync.InitiativeBranch shows; no merge into main is needed."""
         current = initiative(1, 'Current: Work', (f"[E00]({url('issues', 2)})", ''),
                              (f"[E01]({url('issues', 3)})", f"[E00]({url('issues', 2)})"))
         current['body'] = '## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n' + current['body']
