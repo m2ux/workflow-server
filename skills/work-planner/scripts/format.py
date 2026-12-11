@@ -95,7 +95,7 @@ Left to decide, since each needs new content or a judgement:
   - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
     read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
     another names; given a --project checkout of each repository holding an epic of the initiative, one
-    naming a long-lived branch none of their config/branches declares, as sync.read_branches reads them;
+    naming a long-lived branch none of their config/branches declares, as initiative.faults checks them;
     the check unchecked, naming each such repository without a readable checkout; and a checkout of
     another repository named and set aside
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
@@ -286,71 +286,28 @@ def overview_lines(body: str) -> list[str]:
     return prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
 
 
-def overview_values(body: str, field: str) -> list[str]:
-    """The value each `<field>: `<value>`` line of the body's Overview names, in order, outside fenced code."""
-    pattern = re.compile(rf'^{re.escape(field)}: `([^`\s]+)`\s*$')
-    return [found[1] for line in overview_lines(body) if (found := pattern.match(line))]
+def label_field(label: str) -> re.Pattern:
+    """A line opening with label and a colon, capitalised as declared: plain, indented, bulleted or bold."""
+    return re.compile(rf'^\s*(?:[-*+]\s+)?(?:\*\*|__)?{re.escape(label)}:')
 
 
-# An initiative branch: i<initiative-number>/<long-lived branch>, as Initiative Branches in
-# artifacts/delivery-branches.md names it.
-INITIATIVE_BRANCH = re.compile(r'^i(\d\d)/(?!e\d\d$)([^/]+)$')
-# A line opening with the label Branch:, capitalised as declared, plain, indented, bulleted or bold: one
-# that does not read Branch: `<branch>` from its start declares nothing and is a fault.
-BRANCH_FIELD = re.compile(r'^\s*(?:[-*+]\s+)?(?:\*\*|__)?Branch:')
-DECLARED_BRANCH = re.compile(r'^Branch: `([^`\s]+)`\s*$')
+def label_lines(body: str, label: str) -> tuple[list[str], list[str]]:
+    """The value each `<label>: `<value>`` line of the body's Overview names, in order, outside fenced code,
+    and each other Overview line opening with the label, which declares nothing, as label_field finds it."""
+    declared = re.compile(rf'^{re.escape(label)}: `([^`\s]+)`\s*$')
+    field = label_field(label)
+    values, malformed = [], []
+    for line in overview_lines(body):
+        if found := declared.match(line):
+            values.append(found[1])
+        elif field.match(line):
+            malformed.append(line)
+    return values, malformed
 
 
-def initiative_branches(initiative: dict) -> dict[str, str]:
-    """Each long-lived branch the initiative declares an initiative branch for, mapped to that branch: every
-    Branch: line of its Overview naming i<its number>/<long-lived>. A line of any other form declares nothing,
-    and an initiative with none has no initiative branch."""
-    number = PREFIX.match(initiative.get('title') or '')
-    found = {}
-    for value in overview_values(initiative.get('body') or '', 'Branch'):
-        named = INITIATIVE_BRANCH.match(value)
-        if number and named and f'I{named[1]}' == number[1]:
-            found.setdefault(named[2], value)
-    return found
-
-
-def initiative_repositories(initiative: dict) -> set[str]:
-    """The repositories, owner/name in lower case, holding an epic the Epic cell of an initiative's Work
-    Breakdown row links, or the initiative's own while it links none: the repositories it changes."""
-    header, rows = work_table(initiative.get('body') or '')
-    found = {repo.lower() for line in rows
-             for repo in re.findall(r'github\.com/([^/\s]+/[^/\s]+)/issues/\d+', id_cell(header, cells(line)))}
-    return found or {(initiative.get('repository_url') or '').split('/repos/', 1)[-1].lower()} - {''}
-
-
-def branch_faults(initiative: dict, lived: tuple[str, ...] | None = None) -> list[str]:
-    """Each line of an initiative's Overview opening with the Branch: label, plain, indented, bulleted or
-    bold, that declares no initiative branch, quoted as written; each long-lived branch two name; and,
-    given the long-lived branches config/branches declares as lived, each branch named for one it does
-    not declare, in the words deliver.py uses for an undeclared hot-fix target."""
-    number = PREFIX.match(initiative.get('title') or '')
-    own = number[1][1:] if number else 'NN'
-    faults, seen = [], set()
-    for line in overview_lines(initiative.get('body') or ''):
-        if not BRANCH_FIELD.match(line):
-            continue
-        declared = DECLARED_BRANCH.match(line)
-        if not declared:
-            faults.append(f'{line!r} declares no initiative branch; '
-                          f'it reads Branch: `i{own}/<long-lived branch>` at the start of a line')
-            continue
-        value = declared[1]
-        named = INITIATIVE_BRANCH.match(value)
-        if not named or named[1] != own:
-            faults.append(f'Branch: `{value}` names no initiative branch; it is i{own}/<long-lived branch>')
-        elif named[2] in seen:
-            faults.append(f'Branch: `{value}` repeats {named[2]}; an initiative has one branch per long-lived branch')
-        elif lived is not None and named[2] not in lived:
-            faults.append(f'Branch: `{value}` names {named[2]}, '
-                          'which is no long-lived branch config/branches declares')
-        else:
-            seen.add(named[2])
-    return faults
+def malformed_label(line: str, label: str, noun: str, form: str) -> str:
+    """The fault of a line opening with label that declares nothing, quoted as written."""
+    return f'{line!r} declares no {noun}; it reads {label}: `{form}` at the start of a line'
 
 
 def initiative_rows(body: str) -> list[str]:
@@ -468,8 +425,8 @@ class Review:
         self.prs = prs or []
         self.required = required
         # For each --project checkout, the long-lived branches its config/branches declares, as
-        # sync.read_branches reads them, and the repository its origin names; empty without --project.
-        self.branches = branches or []
+        # tooling.read_branches reads them, and the repository its origin names; None without --project.
+        self.branches = branches
         self.files = files or {}
         self.fixed: list[str] = []
         self.apply: list[str] = []
@@ -632,10 +589,8 @@ class Review:
 
         self.check_outcomes(sections)
         if self.kind == 'initiative':
-            lived = None
-            if self.branches and overview_values(self.issue.get('body') or '', 'Branch'):
-                lived = self.declared_names()
-            self.decide.extend(branch_faults(self.issue, lived))
+            import initiative  # initiative imports this module
+            self.decide.extend(initiative.faults(self.issue, self.branches))
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
         self.check_history(sections)
@@ -646,28 +601,6 @@ class Review:
         if re.search(r'#E\d\d\b', fixed):
             self.decide.append('unreplaced #Exx placeholder')
         return fixed
-
-    def declared_names(self) -> tuple[str, ...] | None:
-        """The long-lived branches the --project checkouts declare between them, one checkout for each
-        repository holding an epic of the initiative, or None, with why, while any such repository has no
-        readable checkout: a Branch: line applies only where the initiative's epics change its long-lived
-        branch, so a name is checked only against every repository it could apply in. A checkout of
-        another repository is named and set aside."""
-        changed = initiative_repositories(self.issue)
-        supplied = {}
-        for branches, checkout in self.branches:
-            if checkout.lower() in changed:
-                supplied[checkout.lower()] = branches
-            else:
-                self.decide.append(f'initiative branches: --project is a checkout of '
-                                   f'{checkout or "no GitHub repository"}, which holds no epic of the initiative')
-        missing = sorted(changed - set(supplied))
-        unread = [f'{branches.source} {branches.problem}' for branches in supplied.values() if branches.problem]
-        if missing or unread:
-            why = [f"no --project checkout of {', '.join(missing)}"] if missing else []
-            self.decide.append(f"initiative branches unchecked: {'; '.join(why + unread)}")
-            return None
-        return tuple(sorted({name for branches in supplied.values() for name in branches.names}))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
         """An initiative's criteria are SMART, local, one invariant each, and carry no stale counts."""
@@ -1192,9 +1125,7 @@ def main() -> int:
     epics = [json.loads(Path(e).read_text()) for e in args.epic or []]
     prs = [json.loads(l) for l in Path(args.prs).read_text().splitlines() if l.strip()] if args.prs else None
     required = required_criteria(args.project[0]) if args.project else None
-    branches = None
-    if args.project:
-        branches = [(read_branches(project), origin_repository(project)) for project in args.project]
+    branches = [(read_branches(project), origin_repository(project)) for project in args.project] or None
     files = {}
     for given in args.files:
         number, _, path = given.partition('=')

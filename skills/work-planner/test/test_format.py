@@ -1081,13 +1081,13 @@ class InitiativeBranches(unittest.TestCase):
                      body=f'## Overview\n\nOne merge.\n\n{lines}\n\n## Problem\n\n- **Gap.**\n  Evidence.\n')
 
     def test_each_branch_line_maps_its_long_lived_branch(self):
-        from format import initiative_branches
+        from initiative import branches as initiative_branches
         found = initiative_branches(self.initiative('Branch: `i07/main`', 'Branch: `i07/workflows`'))
         self.assertEqual(found, {'main': 'i07/main', 'workflows': 'i07/workflows'})
         self.assertEqual(initiative_branches(self.initiative()), {})
 
     def test_a_line_of_another_form_declares_nothing_and_is_left_to_decide(self):
-        from format import initiative_branches
+        from initiative import branches as initiative_branches
         for value in ('i08/main', 'main', 'i07/e00/main', 'i07/e01'):
             with self.subTest(value=value):
                 given = self.initiative(f'Branch: `{value}`')
@@ -1098,7 +1098,7 @@ class InitiativeBranches(unittest.TestCase):
                               r.decide)
 
     def test_a_branch_line_in_another_form_is_left_to_decide(self):
-        from format import initiative_branches
+        from initiative import branches as initiative_branches
         for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', '- Branch: `i07/main`', '**Branch:** `i07/main`',
                      '- **Branch:** `i07/main`', '  Branch: `i07/main`'):
             with self.subTest(line=line):
@@ -1125,10 +1125,11 @@ class InitiativeBranches(unittest.TestCase):
             unchecked = run('format.py', str(path))
             git(Path(project[1]), 'remote', 'set-url', 'origin', 'https://github.com/o/elsewhere.git')
             elsewhere = run('format.py', str(path), *project)
-        self.assertIn('Branch: `i07/mian` names mian, which is no long-lived branch config/branches declares',
+        self.assertIn('Branch: `i07/mian`: mian is no long-lived branch config/branches declares',
                       checked.stdout)
         self.assertNotIn('Branch: `i07/main` names', checked.stdout)
         self.assertNotIn('config/branches declares', unchecked.stdout)
+        self.assertIn('initiative branches unchecked: no --project checkout of o/r', unchecked.stdout)
         self.assertIn('initiative branches: --project is a checkout of o/elsewhere, which holds no epic of the '
                       'initiative', elsewhere.stdout)
         self.assertIn('initiative branches unchecked: no --project checkout of o/r', elsewhere.stdout)
@@ -1161,7 +1162,7 @@ class InitiativeBranches(unittest.TestCase):
         self.assertNotIn('config/branches declares', partial.stdout)
         self.assertNotIn('unchecked', both.stdout)
         self.assertNotIn('Branch: `i07/develop` names', both.stdout)
-        self.assertIn('Branch: `i07/mian` names mian, which is no long-lived branch config/branches declares',
+        self.assertIn('Branch: `i07/mian`: mian is no long-lived branch config/branches declares',
                       both.stdout)
 
     def test_prose_opening_with_the_word_branch_is_no_declaration(self):

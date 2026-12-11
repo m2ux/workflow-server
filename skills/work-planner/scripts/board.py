@@ -78,8 +78,8 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-from format import (AC, INITIATIVE_BRANCH, LINK, TICK, cell, done_mark, hrefs, id_cell, initiative_branches,
-                    reservation, row_id, split_sections)
+from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
+from initiative import INITIATIVE_BRANCH, branches, declarations, merge_target
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
 from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
@@ -151,12 +151,13 @@ def linked_issue(cell: str) -> Key | None:
     return issue_url(link[2]) if link else None
 
 
-def delivers(pr: dict, tag: str, epic: str) -> bool:
+def delivers(pr: dict, tag: str, epic: str, declared: dict[str, str]) -> bool:
     """Whether an open pull request carries task work to epic Ixx:Eyy: its title names the epic,
-    and it is not the epic's integration pull request."""
+    and it is not the epic's integration pull request, whose merge target the initiative's declared
+    branches, declared, give."""
     ref = PR_REF.match(pr.get('title') or '')
     return (pr.get('state') == 'open' and bool(ref) and ref.groups() == (tag, epic)
-            and not integration(pr, tag, epic))
+            and not integration(pr, tag, epic, declared))
 
 
 class Resolution(Enum):
@@ -226,7 +227,7 @@ class Outputs:
 
     def __init__(self, project: str = '', branches: dict[str, dict[str, str]] | None = None):
         """branches maps each initiative number, such as 07, to the initiative branches it declares, by
-        long-lived branch, as format.initiative_branches reads them; an initiative it lacks declares none."""
+        long-lived branch, as initiative.declarations reads them; an initiative it lacks declares none."""
         self.project = project
         self.branches = branches or {}
         self.lines: list[str] = []
@@ -239,8 +240,8 @@ class Outputs:
         """The (revision, commit) an output on branch is read against. Planning records use the
         remote branch directly; product outputs use the consumer's base when it exists, then the
         initiative branch its initiative declares for branch."""
-        declared = self.branches.get(prefix.split('/')[0][1:], {}).get(branch) if prefix else None
-        names = ([f'{REMOTE}/{prefix}/{branch}'] + ([f'{REMOTE}/{declared}'] if declared else [])
+        target = merge_target(f'{prefix}/{branch}', self.branches.get(prefix[1:3], {})) if prefix else branch
+        names = ([f'{REMOTE}/{prefix}/{branch}'] + ([f'{REMOTE}/{target}'] if target != branch else [])
                  if prefix and branch != RECORDS_BRANCH else [])
         for revision in names + [f'{REMOTE}/{branch}']:
             if found := self.commit(revision):
@@ -277,21 +278,6 @@ class Outputs:
         return Resolution.MET if held else Resolution.UNMET
 
 
-def declarations(issues: dict[Key, dict]) -> dict[str, dict[str, str]]:
-    """Each initiative's declared initiative branches by long-lived branch, keyed by its number, such as 07,
-    as format.initiative_branches reads them from the initiatives among issues, whichever repository holds
-    each: a declared branch applies in every repository the initiative changes, as Initiative Branches in
-    artifacts/delivery-branches.md states. An initiative declaring none is left out."""
-    found = {}
-    for key, issue in issues.items():
-        parsed = tags(issue.get('title') or '')
-        if not parsed or parsed[1]:
-            continue
-        if branches := initiative_branches(issue):
-            found.setdefault(parsed[0], branches)
-    return found
-
-
 class Board:
     def __init__(self, issues: dict[Key, dict], unresolved: list[str], home: str, prs: list[dict] | None = None,
                  outputs: Outputs | None = None):
@@ -317,7 +303,8 @@ class Board:
         if any(reservation(id_cell(header, r)) for r in tasks.values()):
             return True
         ref = PR_REF.match(self.issues[key].get('title') or '')
-        return bool(ref) and any(delivers(p, *ref.groups()) for p in self.pulls.values())
+        return bool(ref) and any(delivers(p, *ref.groups(), self.outputs.branches.get(ref[1], {}))
+                                 for p in self.pulls.values())
 
     def row_delivered(self, key: Key, task: str, why: str) -> Resolution:
         try:
@@ -388,7 +375,8 @@ class Board:
             self.outputs.lines.append(f'{named} available on {output.repo} {output.branch}')
             return Resolution.MET
         producer = re.match(r'i(\d\d)/', base)
-        declared = self.outputs.branches.get(producer[1] if producer else '', {}).get(output.branch)
+        target = merge_target(base, self.outputs.branches.get(producer[1], {})) if producer else output.branch
+        declared = target if target != output.branch else None
         own = bool(declared) and producer[1] == initiative
 
         def merged(head: str, into: str, since: str) -> list[dict]:
@@ -656,7 +644,7 @@ def main() -> int:
 
     def pr_open(epic_key: str, cite: Key) -> bool:
         """Whether an open pull request, draft or ready, delivering to the epic links the issue."""
-        return any(delivers(p, tag, epic_key) and links_issue(p, cite) for p in prs)
+        return any(delivers(p, tag, epic_key, branches(initiative)) and links_issue(p, cite) for p in prs)
 
     for r in epic_rows:
         ident = id_cell(header, r)
@@ -700,7 +688,7 @@ def main() -> int:
         if epic['state'] == 'closed':
             status[number] = 'Done' if issue_done(epic) else None
         elif criteria_met(epic):
-            problem = epic_check(epic, prs, reviews)
+            problem = epic_check(epic, prs, reviews, branches(initiative))
             status[number] = 'In Progress' if problem else 'In Review'
             if problem:
                 review_blocked = True

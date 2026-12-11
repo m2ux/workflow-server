@@ -1760,7 +1760,8 @@ class InitiativeBranch(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             issue_path, epic_path, pulls_path = root / 'issue.json', root / 'epic.json', root / 'prs.json'
-            issue_path.write_text(json.dumps(DECLARING))
+            declaring = dict(DECLARING, body=DECLARING['body'].replace(url('issues', 2), url('issues', 2, epic_repo)))
+            issue_path.write_text(json.dumps(declaring))
             epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed', repo=epic_repo)))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
             done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--prs', str(pulls_path))

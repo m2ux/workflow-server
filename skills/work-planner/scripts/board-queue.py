@@ -37,17 +37,18 @@ from board import (READY_UNDER, Board, Resolution, criteria_met, delivers, epic_
 from lane import check_unit, label as lane_label, read_lanes
 from priority import rank
 from format import cell, id_cell, row_id
+from initiative import branches
 from kinds import OFF_BOARD, interface, kind_of
 from statuses import PLACED, QUEUE, Changes, Jurisdiction, StatusField, board_items, label
 from sync import PULL_REF, Unreadable, attach_links, issue_key, pull_requests
 
 
-def pending(prs: list[dict], tag: str, epics: set[str], repos: set[str]) -> list[str]:
+def pending(prs: list[dict], tag: str, epics: set[str], repos: set[str], declared: dict[str, str]) -> list[str]:
     """Open delivery pull requests naming an epic the initiative lists, by its Eyy number, in its
-    repository or an epic's."""
+    repository or an epic's, the initiative's declared branches, declared, giving each epic's merge target."""
     found = []
     for pr in prs:
-        if not any(delivers(pr, tag, epic) for epic in epics):
+        if not any(delivers(pr, tag, epic, declared) for epic in epics):
             continue
         home = PULL_REF.search(pr.get('html_url') or '')
         if home and home[1].lower() not in repos:
@@ -207,7 +208,8 @@ class Queue:
     def pulls(self, key: tuple[str, int]) -> list[str]:
         listed = {row_name.split(':')[0][1:] for row_name, _epic, _depends
                   in epic_rows(self.board, key, self.line(key))}
-        return pending(self.prs, tags(self.issues[key]['title'])[0], listed, self.repos(key))
+        return pending(self.prs, tags(self.issues[key]['title'])[0], listed, self.repos(key),
+                       branches(self.issues[key]))
 
     def holding(self, key: tuple[str, int]) -> list[str]:
         """What holds an initiative In Progress, as board.py raises it: the open delivery pull requests
@@ -226,7 +228,7 @@ class Queue:
                 found.append(f'{row_name} In Review')
             elif criteria_met(self.issues[epic_key]):
                 found.append(f'{row_name} awaiting review')
-            elif (not pending(self.prs, tag, {epic}, self.repos(key))
+            elif (not pending(self.prs, tag, {epic}, self.repos(key), branches(self.issues[key]))
                   and active(self.board, epic_key, f'{self.line(key)} {row_name}')):
                 found.append(f'{row_name} held by a session')
         return found

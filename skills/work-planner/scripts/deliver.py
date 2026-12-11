@@ -43,7 +43,7 @@ Printed: a unit line for each admitted available unit, naming its lane or unlane
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
 the base's long-lived name when there are several, and the initiative branch a base is cut from where
 its initiative, given on the board or with --others, declares one for the base's long-lived branch
-in a Branch: line of its Overview, as board.declarations reads it, and push engineering when
+in a Branch: line of its Overview, as initiative.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
@@ -104,7 +104,8 @@ from collections import Counter
 from datetime import date as day
 from pathlib import Path
 
-from board import Board, Outputs, declarations, epic_state, in_flight, linked_issue, tags, units
+from board import Board, Outputs, epic_state, in_flight, linked_issue, tags, units
+from initiative import declarations, merge_target
 from deps import BRANCH, read_components
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
@@ -114,7 +115,7 @@ from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items,
 from format import (AC, cell, hrefs, id_cell, join_sections, reservation,
                     row, row_id, split_sections, title_name)
 from sync import PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, pull_requests, table
-from tooling import long_lived_names, origin_repository
+from tooling import long_lived_names, origin_repository, undeclared
 
 RECORD = re.compile(r'^(.*/artifacts/planning/)[^/]+/?$')
 CRITERION = re.compile(r'AC\d+')
@@ -218,13 +219,13 @@ def task_branches(branch: str, bases: list[str]) -> list[tuple[str, str, str]]:
 def branch_lines(branch: str, bases: list[str], pushed: bool = False, alone: bool = False,
                  sources: dict[str, str] | None = None) -> str:
     """The branch, base and worktree text of a unit line, one entry for each base, naming the initiative
-    branch a base is cut from where sources, its initiative's declared branches by long-lived branch, holds
-    one, then the planning-records push when the unit makes one; a unit changing that branch alone has no
-    branch."""
+    branch a base is cut from, its merge target as initiative.merge_target gives it from sources, its
+    initiative's declared branches by long-lived branch, where that is an initiative branch, then the
+    planning-records push when the unit makes one; a unit changing that branch alone has no branch."""
     sources = sources or {}
     entries = [] if alone else [
         f'branch {name}' + (f', base {base}' if base else '')
-        + (f' from {sources[long_lived(base)]}' if base and long_lived(base) in sources else '')
+        + (f' from {merge_target(base, sources)}' if base and merge_target(base, sources) != long_lived(base) else '')
         + f', worktree {worktree}'
         for name, base, worktree in task_branches(branch, bases)]
     return '; '.join(entries + ([f'push {RECORDS_BRANCH}'] if pushed else []))
@@ -242,8 +243,8 @@ def target_fault(key: Key, base: str, lived: tuple[str, ...], repository: str) -
     if key[0].lower() != repository.lower():
         return 'unresolved', (f'its target {base} is unchecked: config/branches is read in '
                               f'{repository or "a checkout whose origin names no GitHub repository"}')
-    if base not in lived:
-        return 'undeclared', f'its target {base} is no long-lived branch config/branches declares'
+    if why := undeclared(base, lived):
+        return 'undeclared', f'its target {why}'
     return '', ''
 
 
@@ -504,9 +505,11 @@ def place(args: argparse.Namespace) -> int:
         sys.exit('not on the board: ' + ', '.join(f'#{n}' for n in absent))
     records = load_records(args.agent_reviews)
     prs = pull_requests(args.prs) if args.prs else []
+    declared = declarations({key: issue for key, _, _, issue in on_board.values()})
     for number, status in wanted.items():
         if status == 'In Review':
-            if problem := epic_check(on_board[number][3], prs, records):
+            epic = on_board[number][3]
+            if problem := epic_check(epic, prs, records, declared.get((tags(epic['title']) or ('',))[0], {})):
                 sys.exit(f'#{number}: {problem}; handoff blocked')
     home = Counter(key[0] for key, _, _, _ in on_board.values()).most_common(1)[0][0]
     changes = Changes(DISPATCH, args.board, field, args.assignee, ' (the board matches the dispatch)')

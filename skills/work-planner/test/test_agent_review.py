@@ -175,36 +175,43 @@ class AgentReview(unittest.TestCase):
 
     def test_every_open_epic_integration_needs_review(self):
         epic = issue(943, '[I07:E00] Epic')
-        self.assertIsNone(epic_check(epic, [self.pr], [self.record]))
+        self.assertIsNone(epic_check(epic, [self.pr], [self.record], {}))
         second = copy.deepcopy(self.pr)
         second['number'] = 11
         second['html_url'] = 'https://github.com/o/r/pull/11'
         second['base']['ref'] = 'main'
         second['head']['ref'] = 'i07/e00/main'
-        self.assertIn('missing', epic_check(epic, [self.pr, second], [self.record]))
+        self.assertIn('missing', epic_check(epic, [self.pr, second], [self.record], {}))
 
-    def test_an_epic_review_into_its_initiative_branch_needs_review(self):
+    def test_an_epic_review_targets_the_merge_target_its_initiative_declares(self):
+        """With i07/workspace declared the integration is the review into it, and one into workspace is not;
+        with none declared, the review into workspace is, and one into i07/workspace is not."""
         epic = issue(943, '[I07:E00] Epic')
+        declared = {'workspace': 'i07/workspace'}
         self.pr['base']['ref'] = 'i07/workspace'
-        self.assertIsNone(epic_check(epic, [self.pr], [self.record]))
+        self.assertIsNone(epic_check(epic, [self.pr], [self.record], declared))
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], {}))
+        self.pr['base']['ref'] = 'workspace'
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], declared))
+        self.assertIsNone(epic_check(epic, [self.pr], [self.record], {}))
         self.pr['base']['ref'] = 'i08/workspace'
-        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record]))
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], declared))
 
     def test_only_an_epic_title_stands_in_review_as_board_tags_reads_it(self):
         for title in ('[I07:E00:W01] Task', '[I07] Initiative', 'Untagged', '[F04] Fix'):
             with self.subTest(title=title):
-                self.assertEqual(epic_check(issue(943, title), [self.pr], [self.record]),
+                self.assertEqual(epic_check(issue(943, title), [self.pr], [self.record], {}),
                                  'a task does not stand In Review')
         with mock.patch('board.tags', return_value=('07', '00', '')):
-            self.assertIsNone(epic_check(issue(943, 'Read through the title-tag owner'), [self.pr], [self.record]))
+            self.assertIsNone(epic_check(issue(943, 'Read through the title-tag owner'), [self.pr], [self.record], {}))
 
     def test_wrong_repository_or_task_pr_cannot_supply_review(self):
         epic = issue(943, '[I07:E00] Epic')
         self.pr['head']['ref'] = 'i07/e00/w01-task'
-        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record]))
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], {}))
         self.pr, self.record = reviewed_pr()
         self.pr['html_url'] = 'https://github.com/other/r/pull/10'
-        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record]))
+        self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], {}))
 
     def test_handoff_check_cli_round_trip(self):
         with tempfile.TemporaryDirectory() as tmp:

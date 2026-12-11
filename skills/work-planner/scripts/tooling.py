@@ -132,3 +132,8 @@ def long_lived_names(project: str) -> Branches:
     if branches.problem:
         sys.exit(f'unevaluable: {branches.source} {branches.problem}')
     return branches
+
+
+def undeclared(branch: str, names: tuple[str, ...]) -> str:
+    """Why branch is no long-lived branch of names, the ones config/branches declares, or '' when it is one."""
+    return '' if branch in names else f'{branch} is no long-lived branch config/branches declares'

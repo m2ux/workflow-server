@@ -7,7 +7,7 @@ Usage:
   python3 sync.py --names --project <checkout>
 
 An initiative may declare an initiative branch for each long-lived branch it changes, in a Branch: line of
-its Overview naming i07/main, as format.initiative_branches reads it. An epic of that initiative is given
+its Overview naming i07/main, as initiative.branches reads it. An epic of that initiative is given
 the initiative with --initiative, so its bases are read against the initiative branch: an epic base cut
 for main merges into i07/main, and into main itself while the initiative declares no branch for it.
 
@@ -115,7 +115,8 @@ from typing import NamedTuple
 
 from tooling import (TOOLING_BRANCH, Branches, git, long_lived_names, origin_repository,
                      read_branches)
-from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell, initiative_branches,
+from initiative import branches as declared_branches, merge_target, repositories
+from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell,
                     join_sections, row, row_id, split_sections)
 from kinds import interface, kind_of
 import testplan
@@ -129,9 +130,6 @@ COMMIT = re.compile(r'[0-9a-f]{40}')
 PULL_REF = re.compile(r'github\.com/([^/]+/[^/]+)/pull/\d+')
 BELONGS = re.compile(r'\b(?:belongs? to|left to|owned by)\s+(W\d\d)\b', re.IGNORECASE)
 LONG_LIVED: tuple[str, ...] = ()
-# Each long-lived branch the initiative declares an initiative branch for, mapped to that branch, as
-# format.initiative_branches reads it: the initiative's own body, or --initiative's for an epic.
-INITIATIVE_BRANCHES: dict[str, str] = {}
 # The planning-records branch: direct pushes and no epic base, as rules.md states.
 RECORDS_BRANCH = 'engineering'
 
@@ -359,14 +357,8 @@ def epic_base(ref: str, initiative: str, epic: str | None = None) -> str | None:
     return parts[1]
 
 
-def integration_target(long_lived: str) -> str:
-    """The branch an epic base cut for long_lived merges into: the initiative branch the initiative declares
-    for it, or that long-lived branch while it declares none."""
-    return INITIATIVE_BRANCHES.get(long_lived, long_lived)
-
-
-def initiative_reviews(prs: list[dict], home: str, initiative: str,
-                       epic_repos: set[str]) -> tuple[list[str], list[str], list[str]]:
+def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: set[str],
+                       declared: dict[str, str]) -> tuple[list[str], list[str], list[str]]:
     """Each declared initiative branch, in each repository holding it, not yet merged into its long-lived
     branch, naming an open pull request that merges it; each open or merged pull request from an
     initiative branch into any other branch, naming where it goes and where it belongs; and each
@@ -383,7 +375,7 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str,
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
     held: set[tuple[str, str]] = set()
     lines = []
-    lived = {branch: name for name, branch in INITIATIVE_BRANCHES.items()}
+    lived = {branch: name for name, branch in declared.items()}
     given = set()
     for pr in sorted(prs, key=lambda p: p['number']):
         head = (pr.get('head') or {}).get('ref') or ''
@@ -437,11 +429,13 @@ def pending_refs(associated: set[tuple[str, str]], merged: set[tuple[str, str]],
     return pending
 
 
-def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) -> list[str]:
+def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str,
+                        declared: dict[str, str]) -> list[str]:
     """Epic bases this epic's task pull requests target that have not merged.
 
     A base is associated when a pull request naming this epic targets it or names it as head. It has merged when a
-    pull request with that head and the branch it merges into, as integration_target names it, as its base has
+    pull request with that head and its merge target, as initiative.merge_target gives it from the
+    initiative's declared branches, declared, as its base has
     merged, or one into its long-lived branch: a base merged there stays merged. An open pull request that
     would merge it is named on the report line."""
     associated: set[tuple[str, str]] = set()
@@ -459,9 +453,9 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) 
         long_lived = epic_base(head, initiative, epic)
         if long_lived:
             associated.add((repo, head))
-        if long_lived and pr.get('merged_at') and base in (long_lived, integration_target(long_lived)):
+        if long_lived and pr.get('merged_at') and base in (long_lived, merge_target(head, declared)):
             merged.add((repo, head))
-        elif long_lived and base == integration_target(long_lived):
+        elif long_lived and base == merge_target(head, declared):
             key = (repo, head)
             if pr.get('state') == 'open':
                 opened.setdefault(key, (pr['number'], bool(pr.get('draft'))))
@@ -487,12 +481,12 @@ def base_lead(project: str, revisions: list[str], ref: str, long_lived: str) -> 
     return int(counted.stdout.strip()), ''
 
 
-def draft_bases(prs: list[dict], initiative: str, epic: str, home: str,
+def draft_bases(prs: list[dict], initiative: str, epic: str, home: str, declared: dict[str, str],
                 project: str, revisions: list[str]) -> tuple[list[str], list[str]]:
     """Epic bases holding a commit the branch they merge into lacks, a merged task targeting each, while no
     open pull request merges it; and the bases whose commits cannot be compared, each with the reason.
 
-    What the base carries decides the line, read against the branch integration_target names as base_lead
+    What the base carries decides the line, read against its merge target as base_lead
     reads it.
     A base level with or behind its branch has nothing to review and is not listed, whether or not an
     earlier pull request merged it. A base in another repository than the checkout cannot be compared."""
@@ -507,9 +501,9 @@ def draft_bases(prs: list[dict], initiative: str, epic: str, home: str,
             continue
         long_lived = epic_base(base, initiative, epic)
         if pr.get('merged_at') and long_lived:
-            landed[(repo, base)] = integration_target(long_lived)
+            landed[(repo, base)] = merge_target(base, declared)
         merging = epic_base(head, initiative, epic)
-        if merging and integration_target(merging) == base and pr.get('state') == 'open':
+        if merging and merge_target(head, declared) == base and pr.get('state') == 'open':
             covered.add((repo, head))
     drafts, unread = [], []
     for (repo, ref), long_lived in sorted(landed.items()):
@@ -528,11 +522,11 @@ def draft_bases(prs: list[dict], initiative: str, epic: str, home: str,
     return drafts, unread
 
 
-def misrouted(prs: list[dict], initiative: str, epic: str) -> list[str]:
+def misrouted(prs: list[dict], initiative: str, epic: str, declared: dict[str, str]) -> list[str]:
     """Open or merged pull requests naming this epic that leave the branch contract.
 
     A task pull request targets one of this epic's bases. An integration pull request, whose head is
-    one of those bases, targets the branch integration_target names for the long-lived branch the base names;
+    one of those bases, targets its merge target, as initiative.merge_target gives it from declared;
     one merged into that long-lived branch stays on its route, and only an open one is reported."""
     named = [pr for pr in sorted(prs, key=lambda p: p['number'])
              if (title := PR_REF.match(pr.get('title') or '')) and title.groups() == (initiative, epic)]
@@ -544,9 +538,9 @@ def misrouted(prs: list[dict], initiative: str, epic: str) -> list[str]:
         base = (pr.get('base') or {}).get('ref') or ''
         head = (pr.get('head') or {}).get('ref') or ''
         lived = epic_base(head, initiative, epic)
-        if lived and base != integration_target(lived) and not (pr.get('merged_at') and base == lived):
+        if lived and base != merge_target(head, declared) and not (pr.get('merged_at') and base == lived):
             lines.append(f"#{pr['number']} merges {head} into {base or 'no base'}; "
-                         f"it targets {integration_target(lived)}")
+                         f"it targets {merge_target(head, declared)}")
         elif not lived and not epic_base(base, initiative, epic):
             bases = ' or '.join(f'i{initiative}/e{epic}/{branch}' for branch in belongs(head, base, heads))
             lines.append(f"#{pr['number']} targets {base or 'no base'}; it targets "
@@ -578,12 +572,12 @@ def initiative_titles(prs: list[dict], initiative: str):
             yield pr, prefix
 
 
-def epicless(prs: list[dict], initiative: str) -> list[str]:
+def epicless(prs: list[dict], initiative: str, declared: dict[str, str]) -> list[str]:
     """Pull requests whose title opens with the initiative's id, as [I07 does, and names no epic as
     [I07:E00] or a task as [I07:E00:W01]: a bare [I07], or an epic id in any other form. An initiative
     review pull request, whose head is a declared initiative branch, is titled [I07] and is not one."""
     lines = []
-    reviews = set(INITIATIVE_BRANCHES.values())
+    reviews = set(declared.values())
     for pr in sorted(prs, key=lambda p: p['number']):
         title = pr.get('title') or ''
         prefix = PREFIX.match(title)
@@ -961,7 +955,7 @@ def main() -> int:
         sys.exit('an issue file is required')
     if args.revision and not args.project:
         sys.exit('--revision needs --project')
-    global LONG_LIVED, INITIATIVE_BRANCHES
+    global LONG_LIVED
     sources, unevaluable = [], ['long-lived branches not given']
     if args.project:
         branches = read_branches(args.project)
@@ -987,14 +981,15 @@ def main() -> int:
         sys.exit('an epic needs --initiative, its initiative issue, whose Overview declares its initiative branches')
     if kind == 'initiative' and args.prs is None:
         sys.exit('an initiative needs --prs, its pull requests, among which its initiative reviews are read')
+    declared: dict[str, str] = {}
     if kind == 'initiative':
-        INITIATIVE_BRANCHES = initiative_branches(issue)
+        declared = declared_branches(issue)
     elif args.initiative:
         parent = json.loads(Path(args.initiative).read_text())
         owner = PREFIX.match(parent.get('title') or '')
         if not owner or owner[1] != initiative or owner[2]:
             sys.exit(f"--initiative is not I{initiative}: {parent.get('title')}")
-        INITIATIVE_BRANCHES = initiative_branches(parent)
+        declared = declared_branches(parent)
     # A task and an issue of a registered kind are each delivered by one pull request.
     single = bool(work) or kind == 'task'
     if kind != 'initiative' and not args.prs:
@@ -1124,13 +1119,13 @@ def main() -> int:
             branches = 'long-lived branches unevaluable'
         else:
             home = issue['repository_url'].split('/repos/', 1)[1]
-            report['unmerged'].extend(unmerged_epic_bases(prs, initiative, epic, home))
+            report['unmerged'].extend(unmerged_epic_bases(prs, initiative, epic, home, declared))
             if report['unmerged']:
                 branches = 'unmerged ' + ', '.join(report['unmerged'])
     if kind == 'epic' and args.prs and LONG_LIVED:
         home = issue['repository_url'].split('/repos/', 1)[1]
         if not epic_ready:
-            drafts, unread = draft_bases(prs, initiative, epic, home, args.project, args.revision)
+            drafts, unread = draft_bases(prs, initiative, epic, home, declared, args.project, args.revision)
             report['draft'].extend(drafts)
             report['unevaluable'].extend(unread)
         report['references'].extend(review_references(prs, initiative, epic, home))
@@ -1138,11 +1133,11 @@ def main() -> int:
         report['changes'].extend(absent)
         report['unevaluable'].extend(unread)
         report['uncited'].extend(unlinked_reviews(prs, initiative, epic, issue_key(issue)))
-        report['target'].extend(misrouted(prs, initiative, epic))
-    if kind == 'initiative' and INITIATIVE_BRANCHES:
+        report['target'].extend(misrouted(prs, initiative, epic, declared))
+    if kind == 'initiative' and declared:
         home = issue['repository_url'].split('/repos/', 1)[1]
-        epic_repos = {issue_key(json.loads(Path(path).read_text()))[0] for path in args.epics}
-        unmerged, misrouted_reviews, unread = initiative_reviews(prs, home, initiative, epic_repos)
+        unmerged, misrouted_reviews, unread = initiative_reviews(prs, home, initiative, repositories(issue),
+                                                                 declared)
         report['target'].extend(misrouted_reviews)
         report['unevaluable'].extend(unread)
         if not open_criteria and not open_rows and not unchecked and unmerged:
@@ -1151,7 +1146,7 @@ def main() -> int:
         if unread:
             branches = ', '.join(filter(None, [branches, 'initiative branches unevaluable']))
     if not single:
-        report['no epic'].extend(epicless(prs, initiative))
+        report['no epic'].extend(epicless(prs, initiative, declared))
         report['retitle'].extend(line for line in task_titled(prs, initiative) if line not in report['retitle'])
     print(f"#{issue['number']} {kind} ({issue['state']})")
     for name, items in report.items():
