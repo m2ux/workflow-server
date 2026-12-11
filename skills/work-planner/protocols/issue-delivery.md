@@ -25,11 +25,11 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 3. Epic Rows
 
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the current epic in the project checkout with the fetched epic bases, retaining the confirmed task-to-pull-request matches.
+- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the current epic in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record), retaining the confirmed task-to-pull-request matches.
 - Retain the provided epic body for criterion recording and publication.
 - Interpret the provided [Delivery Findings](../artifacts/epic.md#delivery-findings).
 - Apply [Populate Epic Issue Body](../artifacts/epic-issue-body.md#populate-epic-issue-body "ƒ") for a confirmed unplaced task.
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases, retaining the confirmed task-to-pull-request matches.
+- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record), retaining the confirmed task-to-pull-request matches.
 
 ### 4. Coverage Agreement
 

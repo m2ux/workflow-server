@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import SCRIPTS, issue, links as held_links, pr, run
+from fixtures import parent, SCRIPTS, issue, links as held_links, pr, run
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
@@ -87,7 +87,7 @@ class UnreadableTable(unittest.TestCase):
             path.write_text(json.dumps(self.broken))
             prs.write_text('')
             held.write_text('[]')
-            done = run('sync.py', str(path), '--prs', str(prs), '--links', str(held))
+            done = run('sync.py', str(path), *parent(path), '--prs', str(prs), '--links', str(held))
         self.assertNotEqual(done.returncode, 0)
         self.assertEqual(done.stderr.strip(), 'Work Breakdown has no table')
 

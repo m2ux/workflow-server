@@ -33,7 +33,7 @@ Apply [Populate Review Body](../artifacts/pull-request-body.md#populate-review-b
 
 - Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the published review.
 - Compare its complete body with the published file.
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") with the current epic, refreshed review and task-merge records, the project checkout and the fetched epic bases.
+- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") with the current epic, refreshed review and task-merge records, the project checkout and the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 - Retain its cited-versus-actual merge findings and its Changes path findings with the review identity. The session recording each task merge owns this update.
 
 ### 5. Review the Integration

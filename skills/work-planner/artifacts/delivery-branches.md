@@ -28,7 +28,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 
 #### 5. Create Missing Epic Bases
 
-- Read each merge target from the epic's initiative record, whose Overview declares its [initiative branches](#initiative-branches).
+- Read each merge target from the [initiative record](#initiative-record).
 - For a merge target that is an initiative branch the remote lacks, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout first.
 - For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
   - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
@@ -139,7 +139,7 @@ An initiative branch cut once its initiative declares it, and the epic review pu
 
 #### 1. Require the Declaration
 
-Require the initiative's current body to declare the branch, as [Initiative Branches](#initiative-branches) states, and the branch to be missing from the remote.
+Require the [initiative record](#initiative-record) to declare the branch, as [Initiative Branches](#initiative-branches) states, and the branch to be missing from the remote.
 
 #### 2. Cut the Initiative Branch
 
@@ -149,8 +149,7 @@ Require the initiative's current body to declare the branch, as [Initiative Bran
 #### 3. Retarget Open Epic Reviews
 
 - For each open epic review pull request of the initiative whose head is an epic base of that long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
-- An epic whose bases have already merged into the long-lived branch stays delivered, and its bases are not cut again.
-- A base merged into its long-lived branch counts as merged whenever it merged, since no adoption time is recorded: Sync Epic reports an epic review into the long-lived branch as off route only while it is open.
+- An epic base already merged into the long-lived branch is not cut again.
 
 #### 4. Provide Adopted Branch
 
@@ -401,12 +400,14 @@ An initiative's optional integration branch for one long-lived branch, through w
 - An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
 - Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
 - Once every epic is delivered, one initiative review pull request merges the initiative branch into its long-lived branch, as [Initiative Review](pull-request.md#initiative-review) states. The initiative closes once each has merged.
-- An initiative adopting a branch while under way follows [Adopt Initiative Branch](#adopt-initiative-branch "ƒ"). An epic already merged into the long-lived branch stays delivered.
+- An initiative adopting a branch while under way follows [Adopt Initiative Branch](#adopt-initiative-branch "ƒ").
 - It has no worktree of its own: epic review pull requests and the initiative review pull request change it.
 
 ### Merge Target
 
 The branch an epic base is cut from and merges into: its initiative's [initiative branch](#initiative-branches) for the base's long-lived branch, or that long-lived branch while the initiative declares none. eg `main`, or `i07/main`
+
+- A base merged into its long-lived branch has merged, whatever its merge target.
 
 ### Review Worktrees
 
@@ -457,6 +458,10 @@ The caller’s confirmed evidence that the prerequisite epics are completed with
 ### Source Branch
 
 The source branch name without the `origin/` prefix.
+
+### Initiative Record
+
+The supplied current issue JSON of the initiative, whose Overview declares its [initiative branches](#initiative-branches). eg `issue-936.json`
 
 ### Epic-Base Name
 

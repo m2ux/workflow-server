@@ -63,7 +63,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 6. Sync Each Epic
 
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ"), linking every match from [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks), open or merged, with the task issues, the project checkout and the fetched epic bases. Linking a pull request replaces the planning-record link on that task.
+- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ"), linking every match from [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks), open or merged, with the task issues, the project checkout and the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Linking a pull request replaces the planning-record link on that task.
 
 - Handle the provided delivery findings:
   - **Normalized.**
@@ -104,11 +104,11 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
     - A held row is settled as [Held Change](../artifacts/plan-change.md#held-change) states; an unanswered placement stays pending.
     - Apply [Revise Epic Rows](../artifacts/epic-issue-body.md#revise-epic-rows "ƒ") with the confirmed row.
     - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
-    - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the saved epic, refreshed task records and the same epic bases. An unanswered placement stays pending.
+    - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the saved epic, refreshed task records and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). An unanswered placement stays pending.
   - **Open questions.**
     - Return to [Select](#1-select) for this epic.
     - Resolve the questions there.
-    - Fetch the saved body, then Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases.
+    - Fetch the saved body, then Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Ready to verify.**
     - [Verify](#7-verify) settles them.
   - **Unmet.**
@@ -120,13 +120,13 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - **Unevaluable.**
     - Report each source and why to the user, with each check the run names not checked.
     - Leave an unmatched or in-flight pull request whose head is an epic base unmatched, since the run could not tell it from a task delivery.
-    - Fetch each branch or head the run names unread, and Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases.
+    - Fetch each branch or head the run names unread, and Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Source.**
     - Report it with the results.
   - **Not checked.**
     - Report each check with the unevaluable sources that left it unread.
 
-- After applying the provided findings, Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases. Recording the epic's delivery is finished when unmatched, in flight, uncited, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
+- After applying the provided findings, Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Recording the epic's delivery is finished when unmatched, in flight, uncited, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
 
 ### 7. Verify
 
@@ -159,12 +159,12 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 - Fetch the pull requests again, so an epic base the user has merged reads as merged.
 
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the refreshed records, the same project checkout and the same epic bases.
+- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the refreshed records, the same project checkout and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 - Follow [Issue Closure](../protocols/issue-closure.md "ƒ") each epic the re-run reports closable.
 
 ### 11. Sync the Initiative
 
-- Run [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative "ƒ") with the epic JSON fetched after closing.
+- Run [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative "ƒ") with the epic JSON fetched after closing and the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
 
 - For provided criteria ready to verify:
   - Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.

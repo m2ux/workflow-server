@@ -92,8 +92,8 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 - Omit `--fix` when only a delivery report is requested.
 
-- `--prs` takes the initiative's [pull request records](#pull-request-records), fetched with its epics by every caller.
-- An initiative declaring an [initiative branch](#initiative-branch) stays open until its [initiative review](pull-request.md#initiative-review) pull request has merged that branch into its long-lived branch. Once every epic is delivered and every criterion ticked, each branch still unmerged is reported `unmerged`, naming an open pull request that merges it; a pull request from it into any other branch is reported `target`. Without `--prs`, those merges are `not checked` and the initiative is not closable.
+- `--prs` is required: without it an initiative review would read as unmerged.
+- An initiative declaring an [initiative branch](#initiative-branch) stays open until its [initiative review](pull-request.md#initiative-review) pull request has merged that branch into its long-lived branch. Once every epic is delivered and every criterion ticked, each branch still unmerged is reported `unmerged`, naming an open pull request that merges it; a pull request from it into any other branch is reported `target`.
 
 - It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
 

@@ -2,8 +2,8 @@
 
 Usage:
   python3 sync.py issue-637.json --prs prs.json [--pr 950] [--tick AC1 --fix fixed-637.md]
-  python3 sync.py issue-943.json --prs prs.json --links links.json [--tasks issue-637.json ...] [--link W01=950,W01=951,W02=950] [--initiative issue-936.json] [--project <checkout> --revision origin/i07/e00/main [--revision origin/i07/e00/workflows ...]] [--tick AC1 --fix fixed-943.md]
-  python3 sync.py issue-936.json --epics issue-943.json issue-937.json ... [--prs prs.json]
+  python3 sync.py issue-943.json --prs prs.json --links links.json [--tasks issue-637.json ...] [--link W01=950,W01=951,W02=950] --initiative issue-936.json [--project <checkout> --revision origin/i07/e00/main [--revision origin/i07/e00/workflows ...]] [--tick AC1 --fix fixed-943.md]
+  python3 sync.py issue-936.json --epics issue-943.json issue-937.json ... --prs prs.json
   python3 sync.py --names --project <checkout>
 
 An initiative may declare an initiative branch for each long-lived branch it changes, in a Branch: line of
@@ -61,8 +61,8 @@ verified by the automated test it names, or confirmed by the user where it names
 is closable once every criterion is ticked, every epic row is delivered, and each initiative branch it
 declares has merged into its long-lived branch: its initiative review pull request, whose head is the
 initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
-reported unmerged, naming an open pull request that merges it; an initiative declaring a branch and
-synced without --prs reports its merges not checked, and is not closable. An open or merged pull
+reported unmerged, naming an open pull request that merges it. An initiative sync needs --prs, and an
+epic sync --initiative, since without either a declared initiative branch would read as none. An open or merged pull
 request from an initiative branch into any other branch is reported target.
 
 Reported for each acceptance criterion of a task, epic or initiative:
@@ -1022,6 +1022,10 @@ def main() -> int:
         kind = 'task' if task else 'epic' if epic else 'initiative'
     if args.initiative and kind != 'epic':
         sys.exit('--initiative names the initiative of an epic')
+    if kind == 'epic' and not args.initiative:
+        sys.exit('an epic needs --initiative, its initiative issue, whose Overview declares its initiative branches')
+    if kind == 'initiative' and args.prs is None:
+        sys.exit('an initiative needs --prs, its pull requests, among which its initiative reviews are read')
     if kind == 'initiative':
         INITIATIVE_BRANCHES = initiative_branches(issue)
     elif args.initiative:
@@ -1175,16 +1179,12 @@ def main() -> int:
         report['uncited'].extend(unlinked_reviews(prs, initiative, epic, issue_key(issue)))
         report['target'].extend(misrouted(prs, initiative, epic))
     if kind == 'initiative' and INITIATIVE_BRANCHES:
-        if not args.prs:
-            report['not checked'].append('initiative branch merges')
-            branches = 'initiative branches unchecked'
-        else:
-            home = issue['repository_url'].split('/repos/', 1)[1]
-            unmerged, misrouted_reviews = initiative_reviews(prs, home)
-            report['target'].extend(misrouted_reviews)
-            if not open_criteria and not open_rows and not unchecked and unmerged:
-                report['unmerged'].extend(unmerged)
-                branches = 'unmerged ' + ', '.join(unmerged)
+        home = issue['repository_url'].split('/repos/', 1)[1]
+        unmerged, misrouted_reviews = initiative_reviews(prs, home)
+        report['target'].extend(misrouted_reviews)
+        if not open_criteria and not open_rows and not unchecked and unmerged:
+            report['unmerged'].extend(unmerged)
+            branches = 'unmerged ' + ', '.join(unmerged)
     if not single:
         report['no epic'].extend(epicless(prs, initiative))
         report['retitle'].extend(line for line in task_titled(prs, initiative) if line not in report['retitle'])

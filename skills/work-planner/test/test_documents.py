@@ -318,6 +318,21 @@ class EpicDeliveryCallers(unittest.TestCase):
         for where, line in calls:
             with self.subTest(call=where):
                 self.assertIn('epic bases', checker.LINK.sub(lambda match: match[0][1:match[0].index(']')], line).lower())
+                self.assertIn('epic-issue-body.md#initiative-record', line)
+
+    def test_initiative_syncs_pass_the_pull_request_records(self):
+        """Sync Initiative reads an initiative review among its pull requests, so every call supplies them."""
+        found = []
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                if re.search(r'Run \[Sync Initiative\]\(', line):
+                    found.append((f'{path.relative_to(ROOT)}:{number}', line))
+        self.assertTrue(found)
+        for where, line in found:
+            with self.subTest(call=where):
+                self.assertIn('initiative-issue-body.md#pull-request-records', line)
 
     def test_sync_epic_takes_the_epic_bases(self):
         path = ROOT / 'artifacts' / 'epic-issue-body.md'

@@ -107,7 +107,7 @@ The agreed disposition of criteria a delivered row left unmet.
 
 #### 3. Reconcile Revised Delivery
 
-- Run [Sync Epic](#sync-epic "ƒ") for the revised epic in the project checkout with the same fetched epic bases.
+- Run [Sync Epic](#sync-epic "ƒ") for the revised epic in the project checkout with the same fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
 - Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") with the provided body.
 - Provide [Row Result](#row-result) with the saved row and criterion disposition.
 
@@ -133,7 +133,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - A row whose id links its task [issue links](#issue-links "○") the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
 - An unmerged epic base keeps the epic open, even when every row is delivered and every criterion is ticked.
-- `--initiative` takes the current issue JSON of the initiative whose Work Breakdown lists the epic, fetched with the epic by every caller. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
+- `--initiative` is required: without it a declared initiative branch would read as none. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
 - An epic base is reported `draft` only where it holds a commit its merge target lacks. The base is read at the `--revision` naming it and its merge target beside it on the same remote, so `origin/i07/e00/main` is compared with `origin/main`, or `origin/i07/main` where the initiative declares that branch; a base no `--revision` names is reported `unevaluable`.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before the run.
 - The long-lived branch names are the ones [Branches](delivery-branches.md#branches) declares; the `source` line names their path, commit and repository. Repeat `--revision` for every fetched epic base, such as `origin/i07/e00/main`, whose commits the draft check reads.
