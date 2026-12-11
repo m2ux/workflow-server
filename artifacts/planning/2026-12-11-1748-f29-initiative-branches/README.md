@@ -19,6 +19,13 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | [Suite Results](suite.txt) | Complete Work Planner test result |
 | [Checker Output](check.txt) | Skill file checker result |
 
+## Plan Changes
+
+| Change | State |
+| --- | --- |
+| Arising standalone issue [#1750](https://github.com/m2ux/workflow-server/issues/1750): cross-repository outputs through an initiative branch, and Branch: names checked against config/branches | Applied: saved on no board, as a standalone issue's Placement states |
+| Hoisting #1750 into an initiative or epic | Held: no initiative on the planning board owns initiative-branch follow-up; left for Hoist mode |
+
 ## Links
 
 | Resource | Link |
