@@ -285,8 +285,7 @@ def overview_lines(body: str) -> list[str]:
 
 def label_field(label: str, any_case: bool = False) -> re.Pattern:
     """A line opening with label and a colon: plain, indented, bulleted or bold, and capitalised as declared,
-    or in any case where any_case holds, as a kind declares its field. The hot-fix's Target: is read in any
-    case; the initiative's Branch: is read capitalised, so prose opening with the word branch is no field."""
+    or in any case where any_case holds, as the field's own definition states its case."""
     return re.compile(rf'^\s*(?:[-*+]\s+)?(?:\*\*|__)?{re.escape(label)}:', re.I if any_case else 0)
 
 
@@ -550,9 +549,6 @@ class Review:
                 self.decide.append(f'body follows the {other} template, not the {self.kind} one')
                 return body
 
-        if len(self.projects) > 1 and self.kind != 'initiative':
-            sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
-                     f'the {self.kind} takes one')
         if '\n'.join(preamble).strip():
             self.decide.append('text before the first section')
         for h in template.headings:
@@ -1152,6 +1148,9 @@ def main() -> int:
     review = Review(issue, initiative, epics, prs, files=files, projects=args.project)
     fixed = review.run()
     kind = getattr(review, 'kind', None) or 'unknown kind'
+    if len(args.project) > 1 and kind != 'initiative':
+        sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
+                 f'the {kind} takes one')
     print(f"#{issue.get('number')} {kind} ({issue.get('state')}): {len(review.fixed)} fixed, "
           f"{len(review.apply)} to apply, {len(review.decide)} to decide")
     for source in review.sources:

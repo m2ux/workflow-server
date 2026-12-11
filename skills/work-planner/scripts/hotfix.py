@@ -17,6 +17,8 @@ from priority import label as _label
 _TAG = re.compile(r'^\[(F\d\d)\]')
 _PRIORITY = 10
 _ITEM = re.compile(r'^(?:[-*+]|\d+[.)])\s')
+# The Target: field's label and its case rule, as Target in artifacts/hotfix-body.md states them: read in any case.
+_LABEL = {'label': 'Target', 'any_case': True}
 
 
 def tag(item: dict) -> str | None:
@@ -37,7 +39,7 @@ def faults(issue: dict) -> list[str]:
     from format import split_sections  # format imports this module
     from format import label_lines, malformed_label  # format imports this module
     found = [malformed_label(line, 'Target', 'target branch', '<long-lived branch>')
-             for line in label_lines(issue.get('body') or '', 'Target', any_case=True)[1]]
+             for line in label_lines(issue.get('body') or '', **_LABEL)[1]]
     named = _targets(issue)
     if len(named) != 1:
         found.append(f'{len(named) or "no"} Target: lines in the Overview; it names one target branch')
@@ -69,7 +71,7 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
     from format import label_lines  # format imports this module
-    return label_lines(issue.get('body') or '', 'Target', any_case=True)[0]
+    return label_lines(issue.get('body') or '', **_LABEL)[0]
 
 
 def target(issue: dict) -> str:
@@ -83,7 +85,7 @@ def issue_fields(body: str) -> list[str]:
     the field a hot-fix's Overview carries."""
     from format import label_field, prose, split_sections  # format imports this module
     _, sections = split_sections((body or '').replace('\r\n', '\n'))
-    field = label_field('Target', any_case=True)
+    field = label_field(**_LABEL)
     held = [heading for heading, lines in sections if any(field.match(line) for line in prose(lines))]
     return list(dict.fromkeys(held))
 

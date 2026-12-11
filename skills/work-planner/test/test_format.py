@@ -1177,6 +1177,23 @@ class InitiativeBranches(unittest.TestCase):
         self.assertIn('--project repeats for an initiative only, one checkout per repository holding an epic; '
                       'the epic takes one', done.stderr)
 
+    def test_the_refusal_holds_where_the_body_review_stops_early(self):
+        """An epic whose body follows the initiative template, and a title prefix of too many levels, both stop
+        the body review early; several --project checkouts are still refused."""
+        from fixtures import declared, initiative_body
+        records = {'other template': issue(2, '[I07:E00] Queue Plan: Epic', body=initiative_body(('E00', ''))),
+                   'too many levels': issue(3, '[I07:E00:W01:W02] Queue Plan: Task', body='## Overview\n\nWork.\n')}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            projects = [*declared(root / 'a', 'main'), *declared(root / 'b', 'main')]
+            for case, record in records.items():
+                with self.subTest(case=case):
+                    path = root / 'issue.json'
+                    path.write_text(json.dumps(record))
+                    done = run('format.py', str(path), *projects)
+                    self.assertEqual(done.returncode, 1)
+                    self.assertIn('--project repeats for an initiative only', done.stderr)
+
     def test_a_run_reads_and_names_the_declaration_its_kind_checks(self):
         """An initiative run reads config/branches and names that source alone; an epic run names the required
         criteria alone."""

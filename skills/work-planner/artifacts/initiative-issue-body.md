@@ -178,6 +178,7 @@ Branch: `i{{NN}}/{{LONG_LIVED}}`
 The optional `Branch:` lines of the Overview, one for each [initiative branch](delivery-branches.md#initiative-branches) the initiative declares, each naming its branch in a code span, eg `i07/main`. Where the branch lives and how delivery uses it is [Initiative Branches](delivery-branches.md#initiative-branches).
 
 - Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes, and no two name one long-lived branch.
+- The label is read capitalised as declared, plain, indented, bulleted or bold: a line opening with `Branch:` in another form is a fault, and one opening with lowercase `branch:` is prose.
 - A name is valid when the [Branches](delivery-branches.md#branches) of a repository holding one of the initiative's epics declares its long-lived branch, and a fault when none of them does.
 - The names are unchecked, naming each repository, while a repository holding one of its epics has no readable checkout, and wholly unchecked when no checkout is given.
 - An initiative integrating each epic into its long-lived branch carries no `Branch:` line: the template's line is deleted.
