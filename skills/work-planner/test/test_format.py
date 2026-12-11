@@ -1097,6 +1097,17 @@ class InitiativeBranches(unittest.TestCase):
                 self.assertIn(f'Branch: `{value}` names no initiative branch; it is i07/<long-lived branch>',
                               r.decide)
 
+    def test_a_branch_line_in_another_form_is_left_to_decide(self):
+        from format import initiative_branches
+        for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', 'branch: `i07/main`', '- Branch: `i07/main`'):
+            with self.subTest(line=line):
+                given = self.initiative(line)
+                self.assertEqual(initiative_branches(given), {})
+                r = Review(given)
+                r.run()
+                self.assertIn(f'{line} declares no initiative branch; it reads Branch: `i07/<long-lived branch>`',
+                              r.decide)
+
     def test_one_branch_per_long_lived_branch(self):
         r = Review(self.initiative('Branch: `i07/main`', 'Branch: `i07/main`'))
         r.run()
