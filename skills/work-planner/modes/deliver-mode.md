@@ -66,7 +66,8 @@ The continuing coordinator for one authorized delivery scope.
 
 - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") for each authorized epic the queue places Ready or In Progress, with current initiative, epic, prerequisite and base-merge records.
 
-- Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with each confirmed result and the project checkout.
+- For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) a confirmed epic's initiative declares, Follow [Initiative Branch Adoption](../protocols/initiative-branch-adoption.md "ƒ") with its [initiative record](../artifacts/delivery-branches.md#initiative-record), the project checkout of each repository on the board and the fetched board issues, retaining its provided branch result.
+- Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with each confirmed result and any adopted branch result, the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
 - Apply [Read Delivery Branches](../artifacts/delivery-branches.md#read-delivery-branches "ƒ") in the project checkout for the project and each epic.
 
 - Run [Compute Available Work](../artifacts/delivery-plan.md#compute-available-work "ƒ") for the selected board and the authorization’s requested lane in the project checkout, using the selected record date and requesting a dispatch export.
@@ -77,7 +78,7 @@ The continuing coordinator for one authorized delivery scope.
 
 - Retain an unavailable row dependency as that unit's blocker and continue with independently verified units.
 
-- For delivery discrepancies, Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") for the selected repositories and initiative against current issue records, then repeat this survey with its refreshed evidence before selecting a dispatch batch.
+- For delivery discrepancies, Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") for the selected repositories and the initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), against current issue records, then repeat this survey with its refreshed evidence before selecting a dispatch batch.
 
 - Reconcile each held record with actual harness sessions and the retained inventory, resuming the existing session when available and reporting an absent session without creating a duplicate.
 
@@ -106,10 +107,10 @@ The continuing coordinator for one authorized delivery scope.
 
 #### 4. Record Merge Results
 
-- For each authorized `merge` line, Apply [Merge Task Pull Requests](../artifacts/pull-request.md#merge-task-pull-requests "ƒ") with the project checkout and its unit checkout.
+- For each authorized `merge` line, Apply [Merge Task Pull Requests](../artifacts/pull-request.md#merge-task-pull-requests "ƒ") with the project checkout, its unit checkout and, for a task of an epic, the epic's [initiative record](../artifacts/pull-request.md#initiative-record).
 
-- Follow [Task Merge](../protocols/task-merge.md "ƒ") with each confirmed merge and selected board identity.
-- For an authorized `unrecorded` line, Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the merged pull request and Follow [Task Merge](../protocols/task-merge.md "ƒ") with that result.
+- Follow [Task Merge](../protocols/task-merge.md "ƒ") with each confirmed merge, its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record), where it has one, and selected board identity.
+- For an authorized `unrecorded` line, Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the merged pull request and Follow [Task Merge](../protocols/task-merge.md "ƒ") with that result and its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record), where it has one.
 - Return to advance after a recorded merge; its queue, dependencies and available units require fresh evidence.
 - Retain a merge or required-review blocker with its unit and continue with independent work.
 
@@ -221,8 +222,8 @@ Confirm the supplied reserved folder exists and the unit remains held for this s
 - A group with no available sub-agent capacity is delivered by this session, as is a unit of one group.
 
 - Once the unit's tests pass, commit each declared file on the [planning-records branch](../rules.md#rules) in the engineering worktree and push it straight to that branch.
-- A unit that changes only that branch opens no pull request. Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for its rows with the project checkout, the fetched epic bases and the pushed commit, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
-- For that unit, Follow [Task Merge](../protocols/task-merge.md "ƒ") in the project checkout with the pushed commit as its delivery, the unit's current task and epic evidence, and the board identity the brief names, then continue to [Arising Issues](#11-arising-issues).
+- A unit that changes only that branch opens no pull request. Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for its rows with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the pushed commit, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
+- For that unit, Follow [Task Merge](../protocols/task-merge.md "ƒ") in the project checkout with the pushed commit as its delivery, the unit's current task and epic evidence, the epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the board identity the brief names, then continue to [Arising Issues](#11-arising-issues).
 
 #### 7. Open the Pull Request
 
@@ -243,7 +244,7 @@ Confirm the supplied reserved folder exists and the unit remains held for this s
 - A hot-fix unit's title carries its prefix, so its [delivering pull request](../artifacts/hotfix.md#delivering-pull-request) opens as a draft.
 
 - For a unit of rows:
-  - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the unit's task rows, with the project checkout and the fetched epic bases.
+  - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the unit's task rows, with the project checkout and the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
 
 #### 8. Fix the Debt
@@ -264,8 +265,8 @@ Confirm the supplied reserved folder exists and the unit remains held for this s
 
 - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with check results, following [Test Plan](../artifacts/test-plan.md).
 
-- Apply [Merge Task Pull Requests](../artifacts/pull-request.md#merge-task-pull-requests "ƒ") for the task pull request, with the project checkout and the unit checkout.
-- On a confirmed merge, Follow [Task Merge](../protocols/task-merge.md "ƒ") in the project checkout with that merge result, the unit's current task and epic evidence, and the board identity the brief names.
+- Apply [Merge Task Pull Requests](../artifacts/pull-request.md#merge-task-pull-requests "ƒ") for the task pull request, with the project checkout, the unit checkout and, for a task of an epic, the epic's [initiative record](../artifacts/pull-request.md#initiative-record).
+- On a confirmed merge, Follow [Task Merge](../protocols/task-merge.md "ƒ") in the project checkout with that merge result, the unit's current task and epic evidence, the epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record), where it has one, and the board identity the brief names.
 - Resume [Arising Issues](#11-arising-issues) when recording returns; a merge or recording blocker remains explicit.
 
 #### 11. Arising Issues

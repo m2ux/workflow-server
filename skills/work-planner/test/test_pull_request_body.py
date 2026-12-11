@@ -1,5 +1,5 @@
 """pull_request_body.py: a pull request body checked against the Template, or against Review Body for an
-epic review, each finding naming its section, as Validate Pull Request Body states it.
+epic or initiative review, each finding naming its section, as Validate Pull Request Body states it.
 """
 import subprocess
 import sys
@@ -20,6 +20,9 @@ TASK = ['## Overview', '', 'Delivers the check.', '', '## Changes', '', 'One cha
         '## References', '', '- **R1.** [Source](https://example.com) — the source.']
 REVIEW = ['## Overview', '', 'The base.', '', '## Changes', '', '### Area', '', '- **Does.**', '  It.', '',
           '## References', '', '- **R1.** [#2](https://github.com/o/r/pull/2) — a task merge.']
+INITIATIVE_REVIEW = ['## Overview', '', 'The initiative.', '', '## Changes', '', '### Area', '', '- **Does.**', '  It.',
+                     '', '## References', '', '- **R1.** [#980](https://github.com/o/r/pull/980) — an epic review merged '
+                     'into the initiative branch.']
 
 
 def body(lines: list[str]) -> str:
@@ -109,6 +112,15 @@ class Command(unittest.TestCase):
         self.assertEqual(self.run_on(body(REVIEW), '--review').returncode, 0)
         self.assertEqual(self.run_on(body(REVIEW)).returncode, 1)
 
+    def test_an_initiative_review_body_checks_clean_with_the_review_flag(self):
+        result = self.run_on(body(INITIATIVE_REVIEW), '--review')
+        self.assertEqual((result.returncode, result.stdout), (0, ''))
+        self.assertIn('required section missing: Test Plan', self.run_on(body(INITIATIVE_REVIEW)).stdout)
+
+
+    def test_a_lower_case_target_line_alone_is_reported(self):
+        lines = TASK[:3] + ['target: `main`', ''] + TASK[3:]
+        self.assertEqual(findings(body(lines)), ['Overview: hot-fix issue field the template does not carry'])
 
 if __name__ == '__main__':
     unittest.main()

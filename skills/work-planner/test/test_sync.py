@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import (SCRIPTS, commit_branches, declared, epic_body, git, hotfix, hotfix_body, initiative_body, issue,
+from fixtures import (no_pulls, parent, SCRIPTS, commit_branches, declared, epic_body, git, hotfix, hotfix_body, initiative_body, issue,
                       links, pr, repository, run, tooling, url)
 
 sys.path.insert(0, str(SCRIPTS))
@@ -26,7 +26,7 @@ def synced(record: dict, pulls: list[dict], *args: str, held: list[dict] = ()) -
         body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
         body.write_text(json.dumps(record))
         pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-        done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+        done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                    '--links', links_file(root, list(held)),
                    *declared(root, 'docker', 'main', 'workflows'), *args)
         if done.returncode != 0:
@@ -36,17 +36,17 @@ def synced(record: dict, pulls: list[dict], *args: str, held: list[dict] = ()) -
 
 class OriginRepository(unittest.TestCase):
     def test_every_remote_url_form_names_its_owner_and_name(self):
-        import sync
+        import tooling
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp)
             git(checkout, 'init', '-q')
-            self.assertEqual(sync.origin_repository(str(checkout)), '')
+            self.assertEqual(tooling.origin_repository(str(checkout)), '')
             for url in ('git@github.com:o/r.git', 'git@gh-work:o/r.git', 'ssh://git@github.com:22/o/r.git',
                         'https://github.com/o/r', 'https://github.com/o/r.git/'):
                 with self.subTest(url=url):
                     git(checkout, 'remote', 'remove', 'origin') if 'origin' in git(checkout, 'remote') else None
                     git(checkout, 'remote', 'add', 'origin', url)
-                    self.assertEqual(sync.origin_repository(str(checkout)), 'o/r')
+                    self.assertEqual(tooling.origin_repository(str(checkout)), 'o/r')
 
 
 class Done(unittest.TestCase):
@@ -138,7 +138,7 @@ class Done(unittest.TestCase):
             epic_path, body, fixed = Path(tmp, 'epic.json'), Path(tmp, 'issue.json'), Path(tmp, 'fixed.md')
             epic_path.write_text(json.dumps(epic))
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(body), *no_pulls(body), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 | | ✓ |", fixed.read_text())
 
@@ -149,7 +149,7 @@ class Done(unittest.TestCase):
             epic_path, body, fixed = Path(tmp, 'epic.json'), Path(tmp, 'issue.json'), Path(tmp, 'fixed.md')
             epic_path.write_text(json.dumps(epic))
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(body), *no_pulls(body), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
             self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 |  | |", text)
@@ -302,7 +302,7 @@ class TaskLinks(unittest.TestCase):
                 path.write_text(json.dumps(task))
                 task_paths.append(str(path))
             extra = ['--tasks', *task_paths] if task_paths else []
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                        '--links', links_file(root, list(held)),
                        *declared(root, 'docker', 'main', 'workflows'), *extra, *args)
             return done, fixed.read_text() if fixed.exists() else ''
@@ -509,7 +509,7 @@ class TaskLinks(unittest.TestCase):
             body, pulls_path = root / 'issue.json', root / 'prs.json'
             body.write_text(json.dumps(epic))
             pulls_path.write_text(json.dumps(pr(950, '[I01:E00] Work')))
-            done = run('sync.py', str(body), '--prs', str(pulls_path))
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path))
             self.assertNotEqual(done.returncode, 0)
             self.assertIn('needs --links', done.stderr)
 
@@ -591,7 +591,7 @@ class InitiativeClose(unittest.TestCase):
                 path = root / f"epic-{epic['number']}.json"
                 path.write_text(json.dumps(epic))
                 paths.append(str(path))
-            done = run('sync.py', str(issue_path), '--epics', *(paths[:-1] if missing else paths))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', *(paths[:-1] if missing else paths))
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -622,7 +622,7 @@ class InitiativeClose(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             body = Path(tmp, 'issue.json')
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics')
+            done = run('sync.py', str(body), *no_pulls(body), '--epics')
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn('note: E00: its id links no issue', done.stdout)
         self.assertIn('closable: no (undelivered E00, unticked AC1)', done.stdout)
@@ -646,7 +646,7 @@ class InitiativeSubset(unittest.TestCase):
             issue_path, epic_path, fixed = root / 'issue.json', root / 'epic.json', root / 'fixed.md'
             issue_path.write_text(json.dumps(initiative))
             epic_path.write_text(json.dumps(given))
-            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
         for n in range(3):
@@ -669,7 +669,7 @@ class InitiativeSubset(unittest.TestCase):
             issue_path, epic_path, fixed = root / 'issue.json', root / 'epic.json', root / 'fixed.md'
             issue_path.write_text(json.dumps(initiative))
             epic_path.write_text(json.dumps(given))
-            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
         self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 | | ✓ |", text)
@@ -690,7 +690,7 @@ class EpicClose(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, list(held)),
                        *declared(root, 'docker', 'main', 'workflows'))
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -889,7 +889,7 @@ class ToolingDeclaration(unittest.TestCase):
             args = ['--project', str(checkout)]
             for revision in revisions:
                 args += ['--revision', revision]
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout, stated
 
@@ -1082,7 +1082,7 @@ class UnavailableDeclaration(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in self.pulls()))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
                        *[a.replace('<root>', str(root)) for a in args])
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
@@ -1148,7 +1148,7 @@ class UnavailableDeclaration(unittest.TestCase):
             issue_path = root / 'issue.json'
             issue_path.write_text(json.dumps(epic))
             (root / 'prs.json').write_text('')
-            done = run('sync.py', str(issue_path), '--prs', str(root / 'prs.json'), '--links', links_file(root, []),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(root / 'prs.json'), '--links', links_file(root, []),
                        '--revision', 'i01/e00/main')
         self.assertEqual(done.returncode, 1)
         self.assertIn('--revision needs --project', done.stderr)
@@ -1189,7 +1189,7 @@ class SeveralEpicBases(unittest.TestCase):
             args = ['--project', str(checkout)]
             for revision in revisions:
                 args += ['--revision', revision]
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout, commits, (checkout / '.git').resolve()
 
@@ -1246,7 +1246,7 @@ class TestPlanAgreement(unittest.TestCase):
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                        '--links', links_file(root, []),
                        *declared(root, 'docker', 'main', 'workflows'), *args)
             return done, fixed.read_text() if fixed.exists() else ''
@@ -1392,7 +1392,7 @@ class ReviewReferences(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []),
                        *declared(root, 'docker', 'main', 'workflows'))
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -1477,7 +1477,7 @@ class TaskCriteria(unittest.TestCase):
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed), *args)
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed), *args)
             return done, fixed.read_text() if fixed.exists() else ''
 
     def task(self, ticked: bool = False) -> dict:
@@ -1524,7 +1524,7 @@ class HistoricalDelivery(unittest.TestCase):
             source, records, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             source.write_text(json.dumps(record))
             records.write_text('\n'.join(json.dumps(p) for p in pulls))
-            result = run('sync.py', str(source), '--prs', str(records),
+            result = run('sync.py', str(source), *parent(source), '--prs', str(records),
                          '--links', links_file(root, []), '--fix', str(fixed),
                          *declared(root, 'main', 'workflows'), *args)
             return result, fixed.read_text() if fixed.exists() else None
@@ -1634,7 +1634,7 @@ class BranchContract(unittest.TestCase):
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
             names = declared(root, 'main', 'workspace') if project else []
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []), *names)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
@@ -1731,6 +1731,188 @@ class BranchContract(unittest.TestCase):
         self.assertIn('not checked: pull request targets', out)
 
 
+DECLARING = issue(1, '[I01] First: Initiative',
+                  body='## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n'
+                       + ticked(initiative_body((f"[E00]({url('issues', 2)})", ''))))
+
+
+class InitiativeBranch(unittest.TestCase):
+    """An initiative declaring i01/main integrates its epics there: each epic review pull request
+    merges its base into the initiative branch, and the initiative review pull request merges the
+    initiative branch into main."""
+
+    TASK = pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z', base='i01/e00/main', head='i01/e00/w01-work')
+
+    def run_epic(self, pulls: list[dict], parent: dict = DECLARING) -> str:
+        epic = issue(2, '[I01:E00] First: Epic', body=ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''))))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(parent))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       '--initiative', str(parent_path), *declared(root, 'main', 'workspace'))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def run_initiative(self, pulls: list[dict], epic_repo: str = 'o/r') -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, epic_path, pulls_path = root / 'issue.json', root / 'epic.json', root / 'prs.json'
+            declaring = dict(DECLARING, body=DECLARING['body'].replace(url('issues', 2), url('issues', 2, epic_repo)))
+            issue_path.write_text(json.dumps(declaring))
+            epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed', repo=epic_repo)))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
+            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--prs', str(pulls_path))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def test_an_epic_review_into_the_initiative_branch_delivers_the_epic(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='i01/main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
+
+    def test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start(self):
+        """The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge
+        into main, is closable; closed as completed on that report, it lets the epic depending on it start."""
+        import test_board_queue as queued
+        review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', base='i01/main', head='i01/e00/main')
+        self.assertIn('closable: yes', self.run_epic([self.TASK, review]))
+        current = queued.initiative(1, 'First: Initiative', (f"[E00]({url('issues', 2)})", ''),
+                                    (f"[E01]({url('issues', 3)})", f"[E00]({url('issues', 2)})"))
+        current['body'] = '## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n' + current['body']
+        prerequisite = queued.epic(2, '01:E00', (f"[W01]({url('pull', 950)})", 'Work', ''))
+        prerequisite['state'], prerequisite['state_reason'] = 'closed', 'completed'
+        dependent = queued.epic(3, '01:E01', ('W01', 'Work', ''))
+        out = queued.queue(queued.staged((current, 'In Progress'), (prerequisite, 'Done'), (dependent, 'Backlog')),
+                           [self.TASK, review])
+        self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
+
+    def test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='main', head='i01/e00/main')])
+        self.assertIn('target: #980 merges i01/e00/main into main; it targets i01/main', out)
+        self.assertIn('closable: no (unmerged i01/e00/main)', out)
+
+    def test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
+
+    def test_an_open_epic_review_into_the_initiative_branch_is_named(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='i01/main', head='i01/e00/main')])
+        self.assertIn('closable: no (unmerged i01/e00/main (#980 open))', out)
+
+    def test_an_initiative_declaring_no_branch_keeps_the_long_lived_target(self):
+        plain = issue(1, '[I01] First: Initiative', body=initiative_body((f"[E00]({url('issues', 2)})", '')))
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='i01/main', head='i01/e00/main')], plain)
+        self.assertIn('target: #980 merges i01/e00/main into i01/main; it targets main', out)
+
+    def test_another_initiative_is_refused(self):
+        other = issue(4, '[I02] Other: Initiative', body=initiative_body())
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(other))
+            pulls_path.write_text('')
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       '--initiative', str(parent_path))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('--initiative is not I01', done.stderr)
+
+    def test_the_initiative_waits_on_its_review_pull_request(self):
+        self.assertIn('closable: no (unmerged i01/main)', self.run_initiative([]))
+        out = self.run_initiative([pr(990, '[I01] First', draft=True, base='main', head='i01/main')])
+        self.assertIn('unmerged: i01/main (#990 draft)', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_the_initiative_review_into_the_long_lived_branch_closes_it(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main',
+                                      head='i01/main')])
+        self.assertIn('closable: yes', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_every_repository_holding_the_initiative_branch_needs_its_review_merged(self):
+        """An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch
+        whose own review must merge before the initiative closes, beside the one in the initiative's o/r."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='i01/main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertIn('unmerged: o/other:i01/main', out)
+        self.assertNotIn('unmerged: i01/main', out)
+        other_review = pr(991, '[I01] First', merged='2026-09-04T00:00:00Z', repo='o/other', base='main',
+                          head='i01/main')
+        self.assertIn('closable: yes', self.run_initiative([epic_review, home_review, other_review]))
+
+    def test_an_epic_review_merged_into_the_long_lived_branch_holds_no_initiative_branch(self):
+        """o/other's epic review merged straight into main, so o/other holds no i01/main to review."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertNotIn('o/other:i01/main', out)
+        self.assertIn('closable: yes', out)
+
+    def test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable(self):
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([home_review], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other: it holds an epic of the initiative and --prs holds none of its pull '
+                      'requests titled [I01, so its initiative branches are unread', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_another_initiatives_prefix_does_not_read_a_repository(self):
+        """[I010] opens with [I01 but names initiative 10, so o/other's pull request is not I01's."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        near = pr(501, '[I010] Other work', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                  head='i10/e00/w01-other')
+        out = self.run_initiative([home_review, near], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
+
+    def test_a_stray_linked_pull_request_does_not_read_a_repository(self):
+        """o/other's only given pull request is one a row links, with no initiative prefix: its epic and
+        initiative reviews were never fetched, so its initiative branches stay unread."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        stray = pr(500, 'Fix the parser', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                   head='fix-parser')
+        out = self.run_initiative([home_review, stray], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_an_initiative_review_of_another_repository_is_named_with_it(self):
+        out = self.run_initiative([pr(991, '[I01] First', merged='2026-09-03T00:00:00Z', repo='o/other',
+                                      base='workspace', head='i01/main')], epic_repo='o/other')
+        self.assertIn('target: o/other#991 merges i01/main into workspace; it targets main', out)
+
+    def test_an_initiative_review_into_another_branch_is_reported(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='workspace',
+                                      head='i01/main')])
+        self.assertIn('target: #990 merges i01/main into workspace; it targets main', out)
+        self.assertIn('closable: no (unmerged i01/main)', out)
+
+    def test_a_sync_missing_the_record_of_a_declaration_is_refused(self):
+        """Without its initiative, an epic would read a declared initiative branch as none; without its pull
+        requests, an initiative would read its initiative review as unmerged."""
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            epic_path, initiative_path, pulls_path = root / 'epic.json', root / 'initiative.json', root / 'prs.json'
+            epic_path.write_text(json.dumps(epic))
+            initiative_path.write_text(json.dumps(DECLARING))
+            pulls_path.write_text('')
+            epic_run = run('sync.py', str(epic_path), '--prs', str(pulls_path), '--links', links_file(root, []))
+            initiative_run = run('sync.py', str(initiative_path), '--epics', str(epic_path))
+        self.assertEqual(epic_run.returncode, 1)
+        self.assertIn('an epic needs --initiative', epic_run.stderr)
+        self.assertEqual(initiative_run.returncode, 1)
+        self.assertIn('an initiative needs --prs', initiative_run.stderr)
+
+
 class EpiclessTitles(unittest.TestCase):
     """An initiative pull request whose title names no epic is reported."""
 
@@ -1745,7 +1927,7 @@ class EpiclessTitles(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in self.PULLS))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -1801,7 +1983,7 @@ class DraftBase(unittest.TestCase):
             args = ['--project', str(checkout)]
             for revision in revisions:
                 args += ['--revision', revision]
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -1877,7 +2059,7 @@ class ReviewChanges(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout.replace(head[:9], '<head>')
@@ -1945,7 +2127,7 @@ class IssueWithoutRepository(unittest.TestCase):
             body, pulls = root / 'issue.json', root / 'prs.json'
             body.write_text(json.dumps(record))
             pulls.write_text(json.dumps(pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z')))
-            return run('sync.py', str(body), '--prs', str(pulls), '--links', links_file(root, [links(950, 3)]),
+            return run('sync.py', str(body), *parent(body), '--prs', str(pulls), '--links', links_file(root, [links(950, 3)]),
                        *args)
 
     def test_an_epic_without_repository_url_syncs(self):
@@ -1969,7 +2151,7 @@ class HotFixDelivery(unittest.TestCase):
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--links', links_file(root, held),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--links', links_file(root, held),
                        '--fix', str(fixed), *args)
             return done, fixed.read_text() if fixed.exists() else ''
 

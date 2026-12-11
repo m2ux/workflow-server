@@ -2,6 +2,7 @@
 scripts read, and a runner for the scripts on them."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -65,6 +66,25 @@ def initiative_body(*rows: tuple[str, str]) -> str:
              '| --- | --- | --- | --- | --- |']
     lines += [f'| {epic} | Work | AC1 | {depends} | |' for epic, depends in rows]
     return '\n'.join(lines + ['', '## Acceptance Criteria', '', '- [ ] **AC1.** Holds.', ''])
+
+
+def parent(issue_path) -> list[str]:
+    """The --initiative argument a sync of the epic in issue_path takes: its initiative, declaring no
+    initiative branch, written beside the epic's file; none for an issue that is no epic."""
+    record = json.loads(Path(issue_path).read_text())
+    epic = re.match(r'\[I(\d\d):E\d\d\]', record.get('title') or '')
+    if not epic:
+        return []
+    path = Path(issue_path).with_name(f'initiative-{epic[1]}.json')
+    path.write_text(json.dumps(issue(1, f'[I{epic[1]}] Parent: Initiative', body=initiative_body())))
+    return ['--initiative', str(path)]
+
+
+def no_pulls(issue_path) -> list[str]:
+    """The --prs argument of a sync of the initiative in issue_path given no pull requests."""
+    path = Path(issue_path).with_name('no-prs.json')
+    path.write_text('')
+    return ['--prs', str(path)]
 
 
 def pr(number: int, title: str, merged: str | None = None, state: str | None = None, draft: bool = False,

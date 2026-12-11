@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
-from format import split_sections
+from body_text import split_sections
 
 URL = re.compile(r'https://github\.com/([^/\s)<>]+)/([^/\s)#?<>]+)', re.I)
 

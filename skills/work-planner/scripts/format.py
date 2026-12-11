@@ -92,6 +92,12 @@ Left to decide, since each needs new content or a judgement:
     subtitle runs past ten
   - an issue several row ids link, which backs several tasks and so belongs under References
   - an unfilled {{...}} field or #E00 placeholder
+  - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
+    read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
+    another names; given a --project checkout of each repository holding an epic of the initiative, one
+    naming a long-lived branch none of their config/branches declares, as initiative_branch.faults checks them;
+    the check unchecked, naming each such repository without a readable checkout; and a checkout of
+    another repository named and set aside
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
     initiative's table does not list, or any at all when an epic is checked without --initiative
   - an epic lacking a criterion its project requires, and required criteria that are unevaluable
@@ -102,13 +108,14 @@ import argparse
 import difflib
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
-from typing import NamedTuple
 
+from body_text import cell, cells, id_cell, prose, split_sections, work_table
+import initiative_branch
 from lane import read_lanes
 from kinds import KINDS, interface, kind_of
+from tooling import Required, origin_repository, read_branches, required_criteria
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / 'artifacts'
 BODY_ARTIFACTS = {
@@ -145,39 +152,11 @@ OUTCOMES = re.compile(r'→ (AC\d+(?:, AC\d+)*)')
 COVERAGE = re.compile(r'AC\d+(?:, AC\d+)*')
 TASK_RANGE = re.compile(r'W(\d\d)[–-]W(\d\d)')
 LINK = re.compile(r'\[([^\]]*)\]\(([^)]*)\)')
-FENCE = re.compile(r'^ {0,3}(?:```|~~~)')
 EPIC_REF = re.compile(r'(?<![\w:])(?:I(\d\d):)?E(\d\d)(?::W\d\d)?(?![\w:])')
 DEPENDENCY = {
     'epic': re.compile(r'W\d\d(?:[–-]W\d\d)?|E\d\d:W\d\d|I\d\d:E\d\d(?::W\d\d)?|#\d+'),
     'initiative': re.compile(r'E\d\d|I\d\d:E\d\d|#\d+'),
 }
-
-
-def split_sections(text: str) -> tuple[list[str], list[list]]:
-    """Return the lines before the first H2, and [heading, lines] for each H2 section."""
-    preamble, sections, fence = [], [], False
-    for line in text.split('\n'):
-        if FENCE.match(line):
-            fence = not fence
-        m = None if fence else re.match(r'^## (.+?)\s*$', line)
-        if m:
-            sections.append([m[1], []])
-        elif sections:
-            sections[-1][1].append(line)
-        else:
-            preamble.append(line)
-    return preamble, sections
-
-
-def prose(lines: list[str]) -> list[str]:
-    """A section's lines outside fenced code, a fence opening and closing as split_sections reads it."""
-    kept, fence = [], False
-    for line in lines:
-        if FENCE.match(line):
-            fence = not fence
-        elif not fence:
-            kept.append(line)
-    return kept
 
 
 def join_sections(preamble: list[str], sections: list[list]) -> str:
@@ -186,10 +165,6 @@ def join_sections(preamble: list[str], sections: list[list]) -> str:
         content = '\n'.join(lines).strip('\n')
         parts.append(f'## {heading}\n\n{content}' if content else f'## {heading}')
     return '\n\n'.join(parts) + '\n'
-
-
-def cells(line: str) -> list[str]:
-    return [c.strip() for c in line.strip().strip('|').split('|')]
 
 
 def row(values: list[str]) -> str:
@@ -253,14 +228,6 @@ class Template:
                              if h == 'Work Breakdown' and l.startswith('|')), None)
 
 
-def work_table(body: str) -> tuple[list[str], list[str]]:
-    """An issue body's Work Breakdown header and its data rows."""
-    _, sections = split_sections(body.replace('\r\n', '\n'))
-    lines = next((l for h, l in sections if h == 'Work Breakdown'), [])
-    table = [l for l in lines if l.startswith('|')]
-    return (cells(table[0]), table[2:]) if len(table) >= 2 else ([], [])
-
-
 def epic_issues(body: str) -> dict[str, int]:
     """Map each epic number in an initiative's Work Breakdown to the issue its row id links."""
     header, rows = work_table(body)
@@ -296,12 +263,6 @@ def description(line: str, header: list[str]) -> str:
     return phrase(cell(header, cells(line), 'Description'))
 
 
-def cell(header: list[str], r: list[str], column: str) -> str:
-    """A table row's cell in the named column, empty where the table has none."""
-    at = header.index(column) if column in header else None
-    return r[at] if at is not None and at < len(r) else ''
-
-
 def phrase(text: str) -> str:
     """A Description cell's phrase, without the criteria it cites."""
     return text.split(' →', 1)[0].strip()
@@ -317,12 +278,6 @@ def done_mark(value: str) -> str | None:
     if value in ('', TICK):
         return value
     return CHECKBOX.get(value)
-
-
-def id_cell(header: list[str], r: list[str]) -> str:
-    """A row's id cell: the Task column, or the Epic column where the table has no Task."""
-    name = 'Task' if 'Task' in header else 'Epic' if 'Epic' in header else ''
-    return cell(header, r, name) if name else (r[0] if r else '')
 
 
 def row_id(text: str) -> str:
@@ -368,33 +323,6 @@ def colon_refs(text: str) -> str:
     return re.sub(r'\bE(\d\d) W(\d\d)\b', r'E\1:W\2', text)
 
 
-# The tooling branch's remote head, where config/ holds every project's declarations: its long-lived
-# branches and the criteria it requires of its epics.
-TOOLING_BRANCH = 'origin/workspace'
-DECLARATION = 'config/required-criteria.json'
-DECLARED_FIELDS = ('branch', 'paths', 'criterion', 'phrase', 'row')
-
-
-class Required(NamedTuple):
-    """The criteria a project requires of its epics and the source they were read from.
-
-    unevaluable names the fault when the declaration cannot be read, and then criteria is empty."""
-    criteria: tuple[dict, ...]
-    source: str
-    unevaluable: str = ''
-
-
-def git(project: str, *args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(['git', '-C', project, *args], capture_output=True, text=True)
-
-
-def filled(value, field: str) -> bool:
-    """A declared field holds a non-empty string, and paths a non-empty list of them."""
-    if field == 'paths':
-        return isinstance(value, list) and bool(value) and all(filled(v, 'path') for v in value)
-    return isinstance(value, str) and bool(value.strip())
-
-
 def names(paths: list[str], changed: str) -> bool:
     """A changed file is one of the declared paths, or lies under one."""
     return any(changed == p.strip('/') or changed.startswith(p.strip('/') + '/') for p in paths)
@@ -404,47 +332,24 @@ def refs(numbers: list[int]) -> str:
     return ', '.join(f'#{n}' for n in numbers)
 
 
-def required_criteria(project: str) -> Required:
-    """The required criteria config/required-criteria.json declares at the commit TOOLING_BRANCH resolves to.
-
-    The checkout locates the repository and nothing more: its working files, and which of the
-    repository's worktrees it is, do not choose the criteria. The source names the declaration path,
-    the resolved commit and the repository's shared git directory, which every worktree of it
-    resolves to. A missing or empty declaration at that commit, or an empty array, requires no
-    criterion. A tooling branch that resolves to no commit, unreadable JSON, a value other than an
-    array, or an entry lacking a field leaves the criteria unevaluable."""
-    resolved = git(project, 'rev-parse', '--verify', '--quiet', '--end-of-options', f'{TOOLING_BRANCH}^{{commit}}')
-    if resolved.returncode != 0:
-        source = f'{DECLARATION} at {TOOLING_BRANCH} in {project}'
-        return Required((), source, f'{TOOLING_BRANCH} resolves to no commit in {project}')
-    commit = resolved.stdout.strip()
-    repository = git(project, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.strip()
-    source = f'{DECLARATION} at {commit} in {repository}'
-    stated = git(project, 'cat-file', 'blob', f'{commit}:{DECLARATION}')
-    if stated.returncode != 0 or not stated.stdout.strip():
-        return Required((), source)
-    try:
-        entries = json.loads(stated.stdout)
-    except json.JSONDecodeError:
-        return Required((), source, f'{source} is not JSON')
-    if not isinstance(entries, list):
-        return Required((), source, f'{source} is not an array')
-    for entry in entries:
-        missing = [f for f in DECLARED_FIELDS if not isinstance(entry, dict) or not filled(entry.get(f), f)]
-        if missing:
-            return Required((), source, f'an entry in {source} lacks {", ".join(missing)}')
-    return Required(tuple(entries), source)
-
-
 class Review:
     def __init__(self, issue: dict, initiative: dict | None = None, epics: list[dict] | None = None,
                  prs: list[dict] | None = None, required: Required | None = None,
-                 files: dict[int, list[str]] | None = None):
+                 files: dict[int, list[str]] | None = None, branches: list | None = None,
+                 projects: list[str] | None = None):
         self.issue = issue
         self.initiative = initiative
         self.epics = {e['number']: title_name(e['title']) for e in epics or []}
         self.prs = prs or []
         self.required = required
+        # For each --project checkout, the long-lived branches its config/branches declares, as
+        # tooling.read_branches reads them, and the repository its origin names; None without --project.
+        self.branches = branches
+        # The --project checkouts, read for the declaration the issue's kind checks: required criteria for
+        # an epic, from the one checkout, and config/branches for an initiative, from each.
+        self.projects = projects or []
+        # The source of each declaration read, as the run prints it.
+        self.sources: list[str] = []
         self.files = files or {}
         self.fixed: list[str] = []
         self.apply: list[str] = []
@@ -606,6 +511,8 @@ class Review:
                 self.check_references(section[1])
 
         self.check_outcomes(sections)
+        if self.kind == 'initiative':
+            self.check_branches()
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
         self.check_history(sections)
@@ -616,6 +523,14 @@ class Review:
         if re.search(r'#E\d\d\b', fixed):
             self.decide.append('unreplaced #Exx placeholder')
         return fixed
+
+    def check_branches(self) -> None:
+        """The Initiative Branch field's validity: each fault initiative_branch.faults finds in the Branch: lines,
+        against the --project checkouts."""
+        if self.branches is None and self.projects:
+            self.branches = [(read_branches(project), origin_repository(project)) for project in self.projects]
+            self.sources.extend(names.source for names, _ in self.branches)
+        self.decide.extend(initiative_branch.faults(self.issue, self.branches))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
         """An initiative's criteria are SMART, local, one invariant each, and carry no stale counts."""
@@ -772,6 +687,9 @@ class Review:
         reach is measured from the pull requests naming this epic; without them nothing is lacking. A
         pull request reaching the branch whose changed files are unknown leaves the criterion
         unevaluable while no other is known to change a declared path."""
+        if self.required is None and self.projects:
+            self.required = required_criteria(self.projects[0])
+            self.sources.append(self.required.source)
         if self.required is None:
             return
         if self.required.unevaluable:
@@ -1129,28 +1047,32 @@ def main() -> int:
     parser.add_argument('--files', action='append', default=[], metavar='NUMBER=FILE',
                         help='epic: a pull request\'s changed files, one path per line; repeat for each '
                         'pull request reaching a declared branch')
-    parser.add_argument('--project', default='', help='epic: any checkout of the repository whose '
-                        'config/required-criteria.json declares the required criteria')
+    parser.add_argument('--project', action='append', default=[], help='epic: any checkout of the repository '
+                        'whose config/required-criteria.json declares the required criteria; initiative: a '
+                        'checkout of each repository holding one of its epics, repeated, whose config/branches '
+                        'between them its Branch: lines are checked against')
     args = parser.parse_args()
 
     issue = json.loads(Path(args.issue).read_text())
     initiative = json.loads(Path(args.initiative).read_text()) if args.initiative else None
     epics = [json.loads(Path(e).read_text()) for e in args.epic or []]
     prs = [json.loads(l) for l in Path(args.prs).read_text().splitlines() if l.strip()] if args.prs else None
-    required = required_criteria(args.project) if args.project else None
     files = {}
     for given in args.files:
         number, _, path = given.partition('=')
         if not number.isdigit() or not path:
             sys.exit(f'--files {given}: expected NUMBER=FILE')
         files[int(number)] = [l.strip() for l in Path(path).read_text().splitlines() if l.strip()]
-    review = Review(issue, initiative, epics, prs, required, files)
+    review = Review(issue, initiative, epics, prs, files=files, projects=args.project)
     fixed = review.run()
     kind = getattr(review, 'kind', None) or 'unknown kind'
+    if len(args.project) > 1 and kind != 'initiative':
+        sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
+                 f'the {kind} takes one')
     print(f"#{issue.get('number')} {kind} ({issue.get('state')}): {len(review.fixed)} fixed, "
           f"{len(review.apply)} to apply, {len(review.decide)} to decide")
-    if required:
-        print(f'  source: {required.source}')
+    for source in review.sources:
+        print(f'  source: {source}')
     for name, items in (('fixed', review.fixed), ('apply', review.apply), ('decide', review.decide)):
         for item in items:
             print(f'  {name}: {item}')

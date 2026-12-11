@@ -14,8 +14,8 @@ from fixtures import SCRIPTS, hotfix_body, issue, pr, run, tooling
 
 sys.path.insert(0, str(SCRIPTS))
 import kinds  # noqa: E402
-from format import (DECLARATION, DECLARED_FIELDS, DEPENDENCY, Required, Review, required_criteria,  # noqa: E402
-                    title_name)
+from format import DEPENDENCY, Review, title_name  # noqa: E402
+from tooling import DECLARATION, DECLARED_FIELDS, Required, required_criteria  # noqa: E402
 
 
 def body(problem: str, proposal: str) -> str:
@@ -1069,3 +1069,161 @@ class RegisteredKinds(unittest.TestCase):
         self.assertEqual(r.apply, [])
         self.assertIn('type:stand-in on a title without the stand-in tag: retitle it as a stand-in, '
                       'or remove the label', r.decide)
+
+
+class InitiativeBranches(unittest.TestCase):
+    """An initiative declares an initiative branch, i<its number>/<long-lived branch>, in a Branch: line of its
+    Overview, one per long-lived branch."""
+
+    def initiative(self, *declarations: str) -> dict:
+        lines = '\n\n'.join(declarations)
+        return issue(1, '[I07] Queue Plan: Initiative',
+                     body=f'## Overview\n\nOne merge.\n\n{lines}\n\n## Problem\n\n- **Gap.**\n  Evidence.\n')
+
+    def test_each_branch_line_maps_its_long_lived_branch(self):
+        from initiative_branch import branches as initiative_branches
+        found = initiative_branches(self.initiative('Branch: `i07/main`', 'Branch: `i07/workflows`'))
+        self.assertEqual(found, {'main': 'i07/main', 'workflows': 'i07/workflows'})
+        self.assertEqual(initiative_branches(self.initiative()), {})
+
+    def test_a_line_of_another_form_declares_nothing_and_is_left_to_decide(self):
+        from initiative_branch import branches as initiative_branches
+        for value in ('i08/main', 'main', 'i07/e00/main', 'i07/e01'):
+            with self.subTest(value=value):
+                given = self.initiative(f'Branch: `{value}`')
+                self.assertEqual(initiative_branches(given), {})
+                r = Review(given)
+                r.run()
+                self.assertIn(f'Branch: `{value}` names no initiative branch; it is i07/<long-lived branch>',
+                              r.decide)
+
+    def test_a_branch_line_in_another_form_is_left_to_decide(self):
+        from initiative_branch import branches as initiative_branches
+        for line in ('Branch: i07/main', 'Branch: `i07/main` (main)', '- Branch: `i07/main`', '**Branch:** `i07/main`',
+                     '- **Branch:** `i07/main`', '  Branch: `i07/main`'):
+            with self.subTest(line=line):
+                given = self.initiative(line)
+                self.assertEqual(initiative_branches(given), {})
+                r = Review(given)
+                r.run()
+                self.assertIn(f'{line!r} declares no initiative branch; '
+                              'it reads Branch: `i07/<long-lived branch>` at the start of a line', r.decide)
+
+    def test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project(self):
+        """With no epic linked, the initiative's own o/r is the repository holding it: a checkout of o/r checks
+        the lines against its config/branches, no --project checks nothing, and a checkout of o/elsewhere is set
+        aside, leaving the lines unchecked for want of a checkout of o/r."""
+        from fixtures import declared, git
+        given = self.initiative('Branch: `i07/main`', 'Branch: `i07/mian`')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'issue.json'
+            path.write_text(json.dumps(given))
+            project = declared(root, 'main', 'workspace')
+            git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+            checked = run('format.py', str(path), *project)
+            unchecked = run('format.py', str(path))
+            git(Path(project[1]), 'remote', 'set-url', 'origin', 'https://github.com/o/elsewhere.git')
+            elsewhere = run('format.py', str(path), *project)
+        self.assertIn('Branch: `i07/mian`: mian is no long-lived branch config/branches declares',
+                      checked.stdout)
+        self.assertNotIn('Branch: `i07/main` names', checked.stdout)
+        self.assertNotIn('config/branches declares', unchecked.stdout)
+        self.assertIn('initiative branches unchecked: no --project checkout of o/r', unchecked.stdout)
+        self.assertIn('initiative branches: --project is a checkout of o/elsewhere, which holds no epic of the '
+                      'initiative', elsewhere.stdout)
+        self.assertIn('initiative branches unchecked: no --project checkout of o/r', elsewhere.stdout)
+        self.assertNotIn('config/branches declares', elsewhere.stdout)
+
+    def test_a_branch_is_checked_against_every_repository_holding_an_epic(self):
+        """The epics live in o/r and o/other, and a Depends on cell links o/third, which holds none: i07/develop
+        applies where o/other declares develop, so it is a fault only when no supplied checkout declares it, and
+        unchecked while a repository holding an epic has no checkout."""
+        from fixtures import declared, git
+        table = ('## Work Breakdown\n\n| Epic | Description | Coverage | Depends on | Done |\n'
+                 '| --- | --- | --- | --- | --- |\n'
+                 '| [E00](https://github.com/o/r/issues/2) | Work | AC1 | | |\n'
+                 '| [E01](https://github.com/o/other/issues/3) | Work | AC1 | '
+                 '[I05:E00](https://github.com/o/third/issues/9) | |\n')
+        given = self.initiative('Branch: `i07/develop`', 'Branch: `i07/mian`')
+        given['body'] += '\n' + table
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'issue.json'
+            path.write_text(json.dumps(given))
+            projects = []
+            for name, origin, lived in (('r', 'o/r', ('main',)), ('other', 'o/other', ('main', 'develop'))):
+                project = declared(root / name, *lived)
+                git(Path(project[1]), 'remote', 'add', 'origin', f'https://github.com/{origin}.git')
+                projects.append(project)
+            partial = run('format.py', str(path), *projects[0])
+            both = run('format.py', str(path), *projects[0], *projects[1])
+        self.assertIn('initiative branches unchecked: no --project checkout of o/other', partial.stdout)
+        self.assertNotIn('config/branches declares', partial.stdout)
+        self.assertNotIn('unchecked', both.stdout)
+        self.assertNotIn('Branch: `i07/develop` names', both.stdout)
+        self.assertIn('Branch: `i07/mian`: mian is no long-lived branch config/branches declares',
+                      both.stdout)
+
+    def test_only_an_initiative_takes_several_project_checkouts(self):
+        from fixtures import declared
+        epic = issue(2, '[I07:E00] Queue Plan: Epic', body='## Overview\n\nWork.\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / 'issue.json'
+            path.write_text(json.dumps(epic))
+            done = run('format.py', str(path), *declared(root / 'a', 'main'), *declared(root / 'b', 'main'))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('--project repeats for an initiative only, one checkout per repository holding an epic; '
+                      'the epic takes one', done.stderr)
+
+    def test_the_refusal_holds_where_the_body_review_stops_early(self):
+        """An epic whose body follows the initiative template, and a title prefix of too many levels, both stop
+        the body review early; several --project checkouts are still refused."""
+        from fixtures import declared, initiative_body
+        records = {'other template': issue(2, '[I07:E00] Queue Plan: Epic', body=initiative_body(('E00', ''))),
+                   'too many levels': issue(3, '[I07:E00:W01:W02] Queue Plan: Task', body='## Overview\n\nWork.\n')}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            projects = [*declared(root / 'a', 'main'), *declared(root / 'b', 'main')]
+            for case, record in records.items():
+                with self.subTest(case=case):
+                    path = root / 'issue.json'
+                    path.write_text(json.dumps(record))
+                    done = run('format.py', str(path), *projects)
+                    self.assertEqual(done.returncode, 1)
+                    self.assertIn('--project repeats for an initiative only', done.stderr)
+
+    def test_a_run_reads_and_names_the_declaration_its_kind_checks(self):
+        """An initiative run reads config/branches and names that source alone; an epic run names the required
+        criteria alone."""
+        from fixtures import declared, git
+        given = self.initiative('Branch: `i07/main`')
+        epic = issue(2, '[I07:E00] Queue Plan: Epic', body='## Overview\n\nWork.\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = declared(root, 'main')
+            git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+            outputs = {}
+            for name, record in (('initiative', given), ('epic', epic)):
+                path = root / f'{name}.json'
+                path.write_text(json.dumps(record))
+                outputs[name] = run('format.py', str(path), *project).stdout
+        self.assertIn('source: config/branches at', outputs['initiative'])
+        self.assertNotIn('config/required-criteria.json', outputs['initiative'])
+        self.assertIn('source: config/required-criteria.json at', outputs['epic'])
+        self.assertNotIn('source: config/branches', outputs['epic'])
+
+    def test_prose_opening_with_the_word_branch_is_no_declaration(self):
+        r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))
+        r.run()
+        self.assertFalse([d for d in r.decide if 'initiative branch' in d], r.decide)
+
+    def test_one_branch_per_long_lived_branch(self):
+        r = Review(self.initiative('Branch: `i07/main`', 'Branch: `i07/main`'))
+        r.run()
+        self.assertIn('Branch: `i07/main` repeats main; an initiative has one branch per long-lived branch',
+                      r.decide)
+        r = Review(self.initiative('Branch: `i07/main`'))
+        r.run()
+        self.assertFalse([d for d in r.decide if d.startswith('Branch:')])

@@ -82,12 +82,14 @@ from collections.abc import Callable
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
-from board import Board, Resolution, linked_issue, tags
+from board import Board, Resolution, linked_issue
+from title_tags import PREFIX, tags
 from kinds import interface, kind_of
 from statuses import Key, label, pages, status_of
-from format import LINK, cell, id_cell, phrase, title_name, untagged
+from format import LINK, phrase, title_name, untagged
+from body_text import cell, id_cell
 from priority import execution_key
-from sync import PR_REF, PREFIX, PULL_REF, PULL_URL, Unreadable, attach_links, issue_key, links_issue, pull_requests
+from sync import PR_REF, PULL_REF, PULL_URL, Unreadable, attach_links, issue_key, links_issue, pull_requests
 
 SHOWN = 5
 DONE, WORKING, REVIEW, DRAFT, READY = '✅', '🔄', '👀', '📝', '▶️'

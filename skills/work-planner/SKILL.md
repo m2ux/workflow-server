@@ -41,10 +41,12 @@ Select the mode as appropriate to fulfill the user request:
   - Checks of existing issues against their templates and the rules that bind them, with fixes
   - Acceptance criteria checked for verifiability and against the sources the initiative marks
   - Epic branch structure and task pull request bases brought to the delivery shape
+  - Adoption of an [initiative branch](artifacts/delivery-branches.md#initiative-branches) by an initiative under way
 - **[Sync](modes/sync-mode.md "ƒ")**
   - Backward-looking, scoped to one epic, initiative or board
   - Delivery recorded against the issues that planned it
   - Closure of complete task issues, epics and initiatives
+  - Initiative review pull requests opened and handed to the user
   - The theme board brought current with its issues
 - **[Advance](modes/advance-mode.md "ƒ")**
   - Forward-looking, scoped to one board

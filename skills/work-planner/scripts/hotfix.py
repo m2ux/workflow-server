@@ -11,14 +11,15 @@ other public name, and only the registry imports it.
 import re
 
 from agent_review import check
+from body_text import label_field, label_lines, malformed_label, prose, split_sections
 from kinds import OFF_BOARD, Key, Review, Tips
 from priority import label as _label
 
 _TAG = re.compile(r'^\[(F\d\d)\]')
 _PRIORITY = 10
-_TARGET = re.compile(r'^Target: `([^`\s]+)`\s*$')
 _ITEM = re.compile(r'^(?:[-*+]|\d+[.)])\s')
-_TARGET_FIELD = re.compile(r'^\s*Target:', re.I)
+# The Target: field's label and its case rule, as Target in artifacts/hotfix-body.md states them: read in any case.
+_LABEL = {'label': 'Target', 'any_case': True}
 
 
 def tag(item: dict) -> str | None:
@@ -36,8 +37,8 @@ def faults(issue: dict) -> list[str]:
     """The conditions of a hot-fix body that no other kind carries, each the issue fails: one Target:
     line, no open question, and an Acceptance Criteria section holding a criterion. format.py reports
     these beside its own checks."""
-    from format import split_sections  # format imports this module
-    found = []
+    found = [malformed_label(line, _LABEL['label'], 'target branch', '<long-lived branch>')
+             for line in label_lines(issue.get('body') or '', **_LABEL)[1]]
     named = _targets(issue)
     if len(named) != 1:
         found.append(f'{len(named) or "no"} Target: lines in the Overview; it names one target branch')
@@ -68,10 +69,7 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
 
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
-    from format import prose, split_sections  # format imports this module
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    lines = prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
-    return [found[1] for line in lines if (found := _TARGET.match(line))]
+    return label_lines(issue.get('body') or '', **_LABEL)[0]
 
 
 def target(issue: dict) -> str:
@@ -81,11 +79,11 @@ def target(issue: dict) -> str:
 
 
 def issue_fields(body: str) -> list[str]:
-    """Each section of a pull request body holding a Target: line, in any form and outside fenced code,
-    the field a hot-fix's Overview carries."""
-    from format import prose, split_sections  # format imports this module
+    """Each section of a pull request body holding a line opening with the Target: label in any case, as
+    body_text.label_field finds it, outside fenced code: the field a hot-fix's Overview carries."""
     _, sections = split_sections((body or '').replace('\r\n', '\n'))
-    held = [heading for heading, lines in sections if any(_TARGET_FIELD.match(line) for line in prose(lines))]
+    field = label_field(**_LABEL)
+    held = [heading for heading, lines in sections if any(field.match(line) for line in prose(lines))]
     return list(dict.fromkeys(held))
 
 

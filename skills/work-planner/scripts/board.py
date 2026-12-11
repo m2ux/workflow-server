@@ -50,7 +50,7 @@ holds it In Progress.
 The board's Status field offers Backlog, Ready, In Progress and Done, and In Review optionally;
 statuses.py holds the field, the option body files and the fallback for an option the board lacks.
 
-A dependency within an epic is delivered when its task row is, or its issue is closed as completed. A dependency on another epic's task is met when that row is delivered and each output it delivered is available on its declared branch, as Outputs verifies; the producer epic's other rows and its closure gate nothing. It gates the row naming it and leaves its siblings free. board.py reads no checkout, so an output in the consumer's own repository is unverified here, and a task naming its row stays in Backlog until its session holds it; a pull-request output another repository holds is available once it has reached its long-lived branch. An epic starts only after every prerequisite epic its initiative row names is completed. A task row is
+A dependency within an epic is delivered when its task row is, or its issue is closed as completed. A dependency on another epic's task is met when that row is delivered and each output it delivered is available on its declared branch, as Outputs verifies; the producer epic's other rows and its closure gate nothing. It gates the row naming it and leaves its siblings free. board.py reads no checkout, so an output in the consumer's own repository is unverified here, and a task naming its row stays in Backlog until its session holds it; a pull-request output another repository holds is available once it has reached its long-lived branch, directly or through the initiative branch its initiative declares and that branch's later initiative review, or, for a consumer of the producer's initiative, once it has reached that initiative branch. An epic starts only after every prerequisite epic its initiative row names is completed. A task row is
 delivered when a linked pull request has merged, or its id links a commit and no pull request. A row that links a task
 issue and no pull request is delivered when that issue is closed as completed. An open pull request
 does not deliver the task. A linked entry names the issue its link names, in whichever repository,
@@ -67,7 +67,7 @@ Printed: the gh call for each issue to add, item to remove, Status to set and as
 remove, which statuses.py renders within the DELIVERY jurisdiction. Run the calls, fetch the issues
 and items again and re-run: the board is current when nothing is left to do.
 """
-from agent_review import epic_check, integration, load_records
+from agent_review import epic_check, load_records
 
 import argparse
 import json
@@ -78,10 +78,15 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
+from format import AC, LINK, TICK, done_mark, hrefs, reservation, row_id
+from body_text import cell, id_cell, split_sections
+from initiative_branch import (EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, epic_base_of, merge_target,
+                               ref_initiative)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
-from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, git, issue_done, issue_key,
+from sync import (PR_REF, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
+from title_tags import is_initiative, tags
+from tooling import git
 
 TASK = re.compile(r'W\d\d')
 ISSUE_URL = re.compile(r'/issues/(\d+)/?(?:[#?].*)?$')
@@ -90,24 +95,9 @@ ISSUE_REF = re.compile(r'github\.com/([^/]+/[^/]+)/issues/(\d+)/?(?:[#?].*)?$')
 RANGE = re.compile(r'^W(\d\d)[–-]W(\d\d)$')
 TASK_REF = re.compile(r'(?:^|:)(W\d\d)$')
 REPO_OF = re.compile(r'github\.com/([^/]+/[^/]+)/(?:pull|commit)/')
-EPIC_BASE = re.compile(r'^i\d\d/e\d\d/(?!w\d\d(?:-|$))([^/]+)$')
-INITIATIVE_REF = re.compile(r'^i\d\d/')
 REMOTE = 'origin'
 UNPLACED, RETAINED = 'unplaced', 'retained'
 READY_UNDER = ('Ready', 'In Progress')  # a parent Status under which a child can be Ready
-
-
-def tags(title: str) -> tuple[str, str, str] | None:
-    """The initiative, epic and task numbers an agent-engineering title opens with, each empty where
-    the tag names none, or None for a title with no [I00:E00:W00] tag."""
-    matched = PREFIX.match(title)
-    return (matched[1], matched[2] or '', matched[3] or '') if matched else None
-
-
-def is_initiative(issue: dict) -> bool:
-    """Whether the title's tag names an initiative alone: [I00]."""
-    parsed = tags(issue.get('title') or '')
-    return bool(parsed) and not any(parsed[1:])
 
 
 def load(paths: list[str]) -> dict[Key, dict]:
@@ -150,11 +140,11 @@ def linked_issue(cell: str) -> Key | None:
 
 
 def delivers(pr: dict, tag: str, epic: str) -> bool:
-    """Whether an open pull request carries task work to epic Ixx:Eyy: its title names the epic,
-    and it is not the epic's integration pull request."""
+    """Whether an open pull request carries task work to epic Ixx:Eyy: its title names the epic, and its
+    head is none of the epic's bases, whatever its base, as epic.md's In flight finding reads it."""
     ref = PR_REF.match(pr.get('title') or '')
     return (pr.get('state') == 'open' and bool(ref) and ref.groups() == (tag, epic)
-            and not integration(pr, tag, epic))
+            and not epic_base_of((pr.get('head') or {}).get('ref') or '', tag, epic))
 
 
 class Resolution(Enum):
@@ -184,7 +174,7 @@ class Output(NamedTuple):
     """One output a delivered producer row carries: the delivery naming it, the repository holding
     it, its commit, the long-lived branch it lands on, and the pull request delivering it. The branch
     is the planning-records branch for a linked commit, and empty for a pull request merged into a
-    ref that is neither an epic base nor a long-lived branch, such as a task branch."""
+    ref that is neither an epic base, an initiative branch nor a long-lived branch, such as a task branch."""
     delivery: str
     repo: str
     identity: str
@@ -194,14 +184,18 @@ class Output(NamedTuple):
 
 def landing(base: str) -> str:
     """The long-lived branch a pull request merged into base lands on: the last segment of an epic
-    base, the base itself outside the initiative namespace, and empty for any other initiative ref."""
-    lived = EPIC_BASE.match(base)
-    return lived[1] if lived else '' if INITIATIVE_REF.match(base) else base
+    base or an initiative branch, the base itself outside the initiative namespace, and empty for any
+    other initiative ref."""
+    if lived := EPIC_BASE.match(base):
+        return lived[1]
+    if lived := INITIATIVE_BRANCH.match(base):
+        return lived[2]
+    return '' if ref_initiative(base) else base
 
 
 def off_route(pull: dict) -> str:
     base = (pull.get('base') or {}).get('ref') or ''
-    return f'it merged into {base}, which is neither an epic base nor a long-lived branch'
+    return f'it merged into {base}, which is neither an epic base, an initiative branch nor a long-lived branch'
 
 
 class Outputs:
@@ -209,15 +203,20 @@ class Outputs:
     the repository project locates.
 
     It is available when its commit is an ancestor of the consumer epic's base on the output's
-    long-lived branch, as the remote holds it, or of that branch while the consumer has no base
-    there. A linked commit is available on the remote planning-records branch, which has no epic
-    base. A merge into the producer's own base alone is not availability. Every reading is recorded
-    in lines, naming the producer row, the output, the consumer commit and the answer. An output with no commit, one the checkout
-    does not hold, one merged into a branch that is neither an epic base nor a long-lived branch, such
-    as a task branch, or a reading with no project is unverified, and leaves the row unmet."""
+    long-lived branch, as the remote holds it, or, while the consumer has no base there, of the
+    initiative branch its initiative declares for that long-lived branch, else of that branch.
+    A linked commit is available on the remote planning-records branch, which has no epic base. A
+    merge into the producer's own base alone is not availability. Every reading is recorded in
+    lines, naming the producer row, the output, the consumer commit and the answer. An output with
+    no commit, one the checkout does not hold, one merged into a branch that is neither an epic
+    base, an initiative branch nor a long-lived branch, such as a task branch, or a reading with no
+    project is unverified, and leaves the row unmet."""
 
-    def __init__(self, project: str = ''):
+    def __init__(self, project: str = '', branches: dict[str, dict[str, str]] | None = None):
+        """branches maps each initiative number, such as 07, to the initiative branches it declares, by
+        long-lived branch, as initiative_branch.declarations reads them; an initiative it lacks declares none."""
         self.project = project
+        self.branches = branches or {}
         self.lines: list[str] = []
 
     def commit(self, revision: str) -> str:
@@ -226,8 +225,11 @@ class Outputs:
 
     def consumer(self, prefix: str, branch: str) -> list[tuple[str, str]]:
         """The (revision, commit) an output on branch is read against. Planning records use the
-        remote branch directly; product outputs use the consumer's base when it exists."""
-        names = [f'{REMOTE}/{prefix}/{branch}'] if prefix and branch != RECORDS_BRANCH else []
+        remote branch directly; product outputs use the consumer's base when it exists, then the
+        initiative branch its initiative declares for branch."""
+        target = merge_target(f'{prefix}/{branch}', self.branches.get(ref_initiative(prefix), {})) if prefix else branch
+        names = ([f'{REMOTE}/{prefix}/{branch}'] + ([f'{REMOTE}/{target}'] if target != branch else [])
+                 if prefix and branch != RECORDS_BRANCH else [])
         for revision in names + [f'{REMOTE}/{branch}']:
             if found := self.commit(revision):
                 return [(revision, found)]
@@ -267,7 +269,7 @@ class Board:
     def __init__(self, issues: dict[Key, dict], unresolved: list[str], home: str, prs: list[dict] | None = None,
                  outputs: Outputs | None = None):
         self.issues = issues
-        self.outputs = outputs or Outputs()
+        self.outputs = outputs or Outputs(branches=declarations(issues))
         self.unresolved = unresolved
         self.home = home
         self.pulls = {p['html_url']: p for p in prs or []}
@@ -338,10 +340,14 @@ class Board:
                                       pr.get('merge_commit_sha') or '', landing(base), pr))
         return outputs
 
-    def integrated(self, output: Output, why: str) -> Resolution:
-        """Whether a pull-request output another repository holds has reached its long-lived
-        branch: delivered there, or carried by a later integration. A direct commit needs a
-        checkout of its repository to verify its ancestry on the planning-records branch."""
+    def integrated(self, output: Output, why: str, initiative: str = '') -> Resolution:
+        """Whether a pull-request output another repository holds has reached the branch the consumer
+        integrates through: delivered to its long-lived branch, or carried there by a later integration of
+        the producer's base; or, where the producer's initiative declares an initiative branch for that
+        long-lived branch, carried into it by a later integration and then to the long-lived branch by an
+        initiative review merged after that; or, for a consumer whose initiative, numbered initiative, is the
+        producer's, carried into that initiative branch alone. A direct commit needs a checkout of its
+        repository to verify its ancestry on the planning-records branch."""
         named = f'{why}: {output.delivery}'
         if output.pull is None:
             self.outputs.lines.append(f'{named} unverified: {output.repo} {output.branch} '
@@ -354,22 +360,42 @@ class Board:
         if base == output.branch:
             self.outputs.lines.append(f'{named} available on {output.repo} {output.branch}')
             return Resolution.MET
-        merges = sorted(p['number'] for p in self.pulls.values()
-                        if repo_of(p['html_url']) == output.repo
-                        and (p.get('head') or {}).get('ref') == base
-                        and (p.get('base') or {}).get('ref') == output.branch
-                        and (p.get('merged_at') or '') >= output.pull['merged_at'])
-        if merges:
-            self.outputs.lines.append(f'{named} available on {output.repo} {output.branch} by '
-                                      f'{label((output.repo, merges[0]), self.home)}')
+        producer = ref_initiative(base)
+        target = merge_target(base, self.outputs.branches.get(producer, {})) if producer else output.branch
+        declared = target if target != output.branch else None
+        own = bool(declared) and producer == initiative
+
+        def merged(head: str, into: str, since: str) -> list[dict]:
+            return sorted((p for p in self.pulls.values()
+                           if repo_of(p['html_url']) == output.repo
+                           and (p.get('head') or {}).get('ref') == head
+                           and (p.get('base') or {}).get('ref') == into
+                           and (p.get('merged_at') or '') >= since), key=lambda p: p['merged_at'])
+
+        def available(pull: dict, into: str, through: str = '') -> Resolution:
+            self.outputs.lines.append(f'{named} available on {output.repo} {into} by '
+                                      f"{label((output.repo, pull['number']), self.home)}"
+                                      + (f' through {through}' if through else ''))
             return Resolution.MET
-        self.outputs.lines.append(f'{named} absent: {output.repo} {base} has not merged into {output.branch} since')
+
+        since = output.pull['merged_at']
+        if direct := merged(base, output.branch, since):
+            return available(direct[0], output.branch)
+        carried = merged(base, declared, since) if declared else []
+        if own and carried:
+            return available(carried[0], declared)
+        if carried and (review := merged(declared, output.branch, carried[0]['merged_at'])):
+            return available(review[0], output.branch, declared)
+        waiting = (f'{base} has not merged into {declared}' if own or (declared and not carried)
+                   else f'{declared} has not merged into {output.branch}' if declared
+                   else f'{base} has not merged into {output.branch}')
+        self.outputs.lines.append(f'{named} absent: {output.repo} {waiting} since')
         return Resolution.UNMET
 
     def outputs_available(self, key: Key, task: str, home: Key, producer: str, why: str) -> Resolution:
         """Whether every output a delivered row of another epic carries is available to the row
         naming it: on the planning-records branch for a linked commit, at the consumer's base for
-        a product output, and on its long-lived branch for a pull request another repository holds.
+        a product output, and where integrated finds it for a pull request another repository holds.
         producer is the entry as written."""
         outputs = [output._replace(delivery=f'{producer} {output.delivery}')
                    for output in self.delivered_outputs(key, task)]
@@ -379,7 +405,7 @@ class Board:
         found = tags(self.issues.get(home, {}).get('title') or '')
         prefix = f'i{found[0]}/e{found[1]}' if found and found[1] else ''
         return weakest([self.outputs.read(output, prefix, why) if output.repo.lower() == home[0].lower()
-                        else self.integrated(output, why) for output in outputs])
+                        else self.integrated(output, why, found[0] if found else '') for output in outputs])
 
     def issue_delivered(self, key: Key, why: str) -> Resolution:
         if key not in self.issues:
@@ -388,9 +414,9 @@ class Board:
         return Resolution.MET if issue_done(self.issues[key]) else Resolution.UNMET
 
     def epic_prerequisites_met(self, key: Key, epics: dict[str, Key], why: str) -> Resolution:
-        """Whether the whole epics an initiative row names as this one's prerequisites have reached
-        their long-lived branches. Closed as completed is the delivery evidence sync records after
-        an epic's bases merge. A row naming one task of another epic gates that row alone."""
+        """Whether the whole epics an initiative row names as this one's prerequisites are closed as
+        completed, the delivery evidence sync records once an epic's bases have merged into their merge
+        target. A row naming one task of another epic gates that row alone."""
         answers = []
         for parent, issue in self.issues.items():
             if not is_initiative(issue):
@@ -648,7 +674,7 @@ def main() -> int:
         if epic['state'] == 'closed':
             status[number] = 'Done' if issue_done(epic) else None
         elif criteria_met(epic):
-            problem = epic_check(epic, prs, reviews)
+            problem = epic_check(epic, prs, reviews, branches(initiative))
             status[number] = 'In Progress' if problem else 'In Review'
             if problem:
                 review_blocked = True

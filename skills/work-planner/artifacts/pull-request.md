@@ -10,7 +10,7 @@ One delivery pull request's confirmed merge, human handoff or classified refusal
 
 #### 1. Read Target Review Requirements
 
-- When the pull request is an epic review, its head an [epic base](delivery-branches.md#epic-bases), provide [Merge Result](#merge-result) with outcome `human-handoff` and the verified head, and return without a merge attempt. The user reviews and merges every epic review pull request, whatever its target's protection.
+- When the pull request is an epic review, its head an [epic base](delivery-branches.md#epic-bases), or an [initiative review](#initiative-review), its head an [initiative branch](delivery-branches.md#initiative-branches), provide [Merge Result](#merge-result) with outcome `human-handoff` and the verified head, and return without a merge attempt. The user reviews and merges every epic and initiative review pull request, whatever its target's protection.
 - Read the supplied [Target Requirements](#target-requirements) alongside the [Verified Head](#verified-head) and confirm the supplied [Merge Authorization](#merge-authorization) against [Merge Permission](#merge-permission).
 - When the target is the default branch or requires an approving review from a person, provide [Merge Result](#merge-result) with outcome `human-handoff`, the verified head and target requirements, and return without a merge attempt. The reviewer owns the merge even when every other condition holds.
 - An agent cannot approve a [pull request](#identity) it opened.
@@ -134,7 +134,7 @@ The current delivery pull requests for one initiative: each one whose title name
 
 #### 1. Fetch Initiative-Prefixed Pull Requests
 
-Run [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests "ƒ") for the selected initiative.
+Run [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests "ƒ") for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
 
 #### 2. Fetch All Plan-Linked Pull Requests
 
@@ -166,13 +166,13 @@ One pull request created or updated from supplied content and metadata.
 
 #### 1. Validate Supplied Body
 
-- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body "ƒ") to the [Body File](#body-file), as an epic review when the [Kind](#kind) is epic.
+- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body "ƒ") to the [Body File](#body-file), as a review body when the [Kind](#kind) is an epic or initiative review.
 - On a finding, provide [Failure](#failure) with its [Body Findings](pull-request-body.md#body-findings), publishing nothing.
 
 #### 2. Create Delivery Pull Request
 
-- For creation, Run [Open Task Pull Request](#open-task-pull-request "ƒ") or Run [Open Epic Pull Request](#open-epic-pull-request "ƒ") as the selected kind requires.
-- For a task or epic pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue "ƒ"), meeting [Issue Links](#issue-links).
+- For creation, Run [Open Task Pull Request](#open-task-pull-request "ƒ") or Run [Open Review Pull Request](#open-review-pull-request "ƒ") as the selected kind requires.
+- For a task, epic or initiative review pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue "ƒ"), meeting [Issue Links](#issue-links).
 
 - A pull request outside epic delivery targets a long-lived branch. An open stacked pull request targets its long-lived branch once its base merges.
 
@@ -198,7 +198,7 @@ Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close "ƒ
 
 #### 2. Merge Verified Task Pull
 
-- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout) and that base.
+- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
 - Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") for the task pull request and its base.
 - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
 - Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
@@ -302,22 +302,23 @@ gh api &#92;
 - Supply the [title](#title "○"), the task branch as head, the base [Task Branches](delivery-branches.md#task-branches) names as base, and the [complete body file](#body-file "○").
 - A title opening with a hot-fix prefix, `[F00]`, always adds `-F draft=true`, as a [delivering pull request](hotfix.md#delivering-pull-request) opens; [Review Hot-fix Before Merge](hotfix.md#review-hot-fix-before-merge "ƒ") marks it ready.
 
-### Open Epic Pull Request
+### Open Review Pull Request
 
-Create the draft pull request from an epic base to its long-lived target and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Create the draft review pull request from an epic base to its [merge target](delivery-branches.md#merge-target), or from an [initiative branch](delivery-branches.md#initiative-branches) to its long-lived branch, and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
 
 <big><pre>
 gh api &#92;
   --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls &#92;
   -f title='[**&lt;title&gt;**](#title "○")' &#92;
-  -f head='[**&lt;epic-base&gt;**](#head-branch "○")' &#92;
-  -f base='[**&lt;long-lived-base&gt;**](#base-branch "○")' &#92;
+  -f head='[**&lt;review-head&gt;**](#head-branch "○")' &#92;
+  -f base='[**&lt;review-base&gt;**](#base-branch "○")' &#92;
   -F draft=true &#92;
   -F 'body=@[**&lt;body-file&gt;**](#body-file "○")' &#92;
   --jq .html_url
 </pre></big>
 
-- Supply the epic prefix and name as [title](#title "○"), the epic base as head, its long-lived branch as base, and the populated review [body file](#body-file "○").
+- Supply the epic prefix and name as [title](#title "○"), the epic base as head, its merge target as base, and the populated review [body file](#body-file "○").
+- For an [initiative review](#initiative-review), supply the initiative prefix and name as title, the initiative branch as head and its long-lived branch as base.
 - `draft` is true, including when the work is already complete.
 
 ### Merge Pull Request
@@ -349,10 +350,10 @@ gh api --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&g
 
 ### Find Review Pull Request
 
-Find the open pull request whose head is the supplied epic base and provide [Review Number](#review-number "●") to the requester, or [Failure](#failure "●") if the operation fails. If none exists, provide no result.
+Find the open pull request whose head is the supplied epic base or initiative branch and provide [Review Number](#review-number "●") to the requester, or [Failure](#failure "●") if the operation fails. If none exists, provide no result.
 
 <big><pre>
-gh api "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=open&head=[**&lt;owner&gt;**](#repository "○"):[**&lt;epic-base&gt;**](#head-branch "○")" --jq '.[0].number'
+gh api "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=open&head=[**&lt;owner&gt;**](#repository "○"):[**&lt;review-head&gt;**](#head-branch "○")" --jq '.[0].number'
 </pre></big>
 
 ### Read Merge Result
@@ -561,7 +562,7 @@ gh pr ready [**&lt;pull-request-number&gt;**](#identity "○") --undo --repo [**
 
 ### State
 
-A pull request is open, draft, ready for review, merged or closed without merge. A draft is never merged. A merged result identifies the verified head, target and merge commit. An epic review is draft from the first task merge until every task is delivered, every epic criterion is verified and ticked, and current agent review evidence passes. An epic review, or a hot-fix's [delivering pull request](hotfix.md#delivering-pull-request), is marked ready for review only while its issue stands In Review, which [Item Status](board-status.md#item-status) grants only with every criterion ticked; the issue is recorded In Review first and the pull request leaves draft after.
+A pull request is open, draft, ready for review, merged or closed without merge. A draft is never merged. A merged result identifies the verified head, target and merge commit. An epic review is draft from the first task merge until every task is delivered, every epic criterion is verified and ticked, and current [agent review evidence](agent-review.md#review-record) on it passes. An [initiative review](#initiative-review) is draft from its opening until current agent review evidence on it passes. An epic or initiative review, or a hot-fix's [delivering pull request](hotfix.md#delivering-pull-request), is marked ready for review only while its issue stands In Review, which [Item Status](board-status.md#item-status) grants only with every criterion ticked; the issue is recorded In Review first and the pull request leaves draft after.
 
 ### Scope
 
@@ -572,7 +573,7 @@ The task-id set delivered by the pull request. A task pull request delivers one 
 The set of Development relations between issue and pull-request identities.
 
 - GitHub shows the link in the pull request's Development field and in the issue's Linked pull requests field, which the project board reads.
-- A task pull request links the task's issue, and a review pull request links its epic's issue.
+- A task pull request links the task's issue, an epic review pull request its epic's issue, and an [initiative review](#initiative-review) its initiative's issue.
 - The link is addressed by issue, so a pull request whose work carries no issue links nothing. A task pull request delivering rows that have no issue of their own is the whole of what stays unlinked.
 - The link is stored on the pull request. It holds on any base branch and on a pull request that has merged, and a later body edit leaves it standing.
 - A linked issue remains open until its criteria and delivery requirements hold and every Development-linked pull request is merged.
@@ -585,7 +586,7 @@ The pull request’s repository-qualified identity, or its repository and local 
 
 ### Kind
 
-The selected task or epic delivery kind.
+The selected task, epic or [initiative review](#initiative-review) delivery kind.
 
 ### Verified Head
 
@@ -609,7 +610,7 @@ The confirmed authorization for the agent to merge.
 
 ### Merge Result
 
-The operation's result has `outcome`, pull request identity, exact verified `head`, `target` and evidence. Its outcomes are `confirmed-merge` (the readback-confirmed merge commit), `human-handoff` (an epic review, or the default-branch or required-person merge boundary), `harness-denial` (the observed permission refusal with no GitHub response), and `github-refusal` (GitHub's refusal response). Only `confirmed-merge` carries a confirmed merge commit; every other outcome leaves the pull request open. An unreadable response or disagreeing readback is [Failure](#failure), with no confirmed merge. eg `{"outcome":"confirmed-merge","pull_request":"m2ux/workflow-server#950","head":"0123456789abcdef0123456789abcdef01234567","target":"i07/e00/main","merge_commit":"89abcdef0123456789abcdef0123456789abcdef01","evidence":"merge response and matching readback"}`
+The operation's result has `outcome`, pull request identity, exact verified `head`, `target` and evidence. Its outcomes are `confirmed-merge` (the readback-confirmed merge commit), `human-handoff` (an epic or initiative review, or the default-branch or required-person merge boundary), `harness-denial` (the observed permission refusal with no GitHub response), and `github-refusal` (GitHub's refusal response). Only `confirmed-merge` carries a confirmed merge commit; every other outcome leaves the pull request open. An unreadable response or disagreeing readback is [Failure](#failure), with no confirmed merge. eg `{"outcome":"confirmed-merge","pull_request":"m2ux/workflow-server#950","head":"0123456789abcdef0123456789abcdef01234567","target":"i07/e00/main","merge_commit":"89abcdef0123456789abcdef0123456789abcdef01","evidence":"merge response and matching readback"}`
 
 ### Merge Response
 
@@ -659,6 +660,10 @@ The fetched plan issues supplied as issue files, or board items containing their
 
 The JSON-lines pull request collection destination. It is absent before a fresh fetch creates it; an append receives the existing collection.
 
+### Initiative Record
+
+The supplied current issue JSON of the initiative of the epic a task pull request delivers to, as [Initiative Record](initiative.md#initiative-record) defines it.
+
 ### Initiative Prefix
 
 The opening bracket and initiative id matched against task and epic titles. eg `[I07`
@@ -693,11 +698,11 @@ The complete selected pull request title. eg `[I07:E00] Purpose`, `[F00] Reject 
 
 ### Head Branch
 
-The task branch or epic-base head selected for creation. eg `task-branch: i07/e00/w01-purpose`, `hot-fix-branch: f00-key-validation`, `epic-base: i07/e00/main`
+The task branch, epic-base or initiative-branch head selected for creation. eg `task-branch: i07/e00/w01-purpose`, `hot-fix-branch: f00-key-validation`, `review-head: i07/e00/main`, `review-head: i07/main`
 
 ### Base Branch
 
-The task base, epic’s long-lived target or replacement base selected by the operation. eg `target-branch: i07/e00/main`, `base: i07/e00/main`, `long-lived-base: main`
+The task base, review pull request's target or replacement base selected by the operation. eg `target-branch: i07/e00/main`, `base: i07/e00/main`, `review-base: main`, `review-base: i07/main`
 
 ### Selected Changes
 
@@ -705,7 +710,7 @@ The supplied body, title, head or base fields for creation or update; an existin
 
 ### Review Number
 
-The open review pull request number for an epic-base head, or an absent-review finding.
+The open review pull request number for an epic-base or initiative-branch head, or an absent-review finding.
 
 ### Head Checks
 
@@ -763,7 +768,17 @@ The operation and error, discrepancy or missing evidence that prevents a verifie
 
 ### Merge Permission
 
-Delivery requires the user's authorization for the selected target and the harness capability to execute its mutation. A task merges into its [epic base](delivery-branches.md#epic-bases), and a [hot-fix](hotfix.md#delivery-unit) into its declared long-lived target, within the authorization and harness permission granted for that target. A target that requires an approving review is merged by its reviewer. An epic review pull request is the user's to merge, as [Read Target Review Requirements](#1-read-target-review-requirements) states.
+Delivery requires the user's authorization for the selected target and the harness capability to execute its mutation. A task merges into its [epic base](delivery-branches.md#epic-bases), and a [hot-fix](hotfix.md#delivery-unit) into its declared long-lived target, within the authorization and harness permission granted for that target. A target that requires an approving review is merged by its reviewer. An epic or initiative review pull request is the user's to merge, as [Read Target Review Requirements](#1-read-target-review-requirements) states.
 
 - **Claude Code.**
   User settings (`~/.claude/settings.json`) grant it with an `autoMode.allow` rule and an `autoMode.environment` entry, each array keeping `"$defaults"`; auto mode reads neither from project settings. `claude auto-mode config` prints the rules in effect. eg `{"autoMode": {"environment": ["$defaults", "Source control: github.com/m2ux/workflow-server. Epic bases named iNN/eNN/<branch> carry no review requirement; the default branch requires an approving review"], "allow": ["$defaults", "Merging a task pull request into an epic base iNN/eNN/<branch> of github.com/m2ux/workflow-server is allowed: the work-planner skill's Deliver mode authorizes it and the base requires no review"]}}`
+
+### Initiative Review
+
+The pull request that carries an initiative's whole work from one of its [initiative branches](delivery-branches.md#initiative-branches) into that branch's long-lived branch.
+
+- Titled with the initiative's prefix and name, `[I07] Name`, its head the initiative branch and its base the long-lived branch.
+- It opens on the [Unmerged](initiative.md#delivery-findings) finding, and links the initiative's issue, as [Issue Links](#issue-links) states. Its draft and ready states are [State](#state).
+- Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
+- Each repository holding the initiative branch, as [Initiative Branches](delivery-branches.md#initiative-branches) states, has its own.
+- It is the user's to review and merge, as [Merge Permission](#merge-permission) states. Its merge is one condition of the initiative's completion, which [Delivery State](initiative.md#delivery-state) states.

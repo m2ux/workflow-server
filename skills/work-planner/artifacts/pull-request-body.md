@@ -6,7 +6,7 @@ Populates one pull request body from its change, review scope and validation evi
 
 ### Validate Pull Request Body
 
-One body file checked against the [Template](#template), or against [Review Body](#review-body) for an epic review.
+One body file checked against the [Template](#template), or against [Review Body](#review-body) for an epic or initiative review.
 
 #### 1. Check Body Against Template
 
@@ -18,19 +18,19 @@ Provide the [Body Findings](#body-findings).
 
 ### Populate Review Body
 
-The current change carried by one epic base.
+The current change carried by one epic base, or by one initiative branch for an [initiative review](pull-request.md#initiative-review).
 
 #### 1. Populate Base Review
 
-- Populate the [Template](#template) from the actual task merges in [Change Evidence](#change-evidence), incorporating [Current Body](#current-body) when present and writing to [Output Body](#output-body).
+- Populate the [Template](#template) from the actual merges in [Change Evidence](#change-evidence): the task merges into an epic base, or the epic review merges into an initiative branch. Incorporate [Current Body](#current-body) when present and write to [Output Body](#output-body).
 - All populated fields must meet [Fields](#fields).
 
 #### 2. Account for Task Merge
 
-- For a later task merge:
+- For a later task merge, or epic review merge into an initiative branch:
   - Restate each standing Changes bullet the merged change makes false, so the bullet states the base as it now is.
   - Add its functional change under the corresponding area.
-  - Cite the merged task pull request as the next reference.
+  - Cite the merged pull request as the next reference.
 
 #### 3. Provide Updated Body
 
@@ -48,7 +48,7 @@ Exit 1 means the body has a finding.
 [**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/pull_request_body.py '[**&lt;body-file&gt;**](#body-file "○")'
 </pre></big>
 
-- An epic review body adds `--review`, which holds it to [Review Body](#review-body).
+- An epic or initiative review body adds `--review`, which holds it to [Review Body](#review-body).
 
 ## Fields
 
@@ -92,22 +92,22 @@ The Test Plan section holds the table [Test Plan](test-plan.md) defines.
 - A pull request working on neither an epic nor a hot-fix takes `Name: Subtitle`, with no prefix, as a revision of the skill itself does.
 - The prefix is how an epic's pull requests are found, and each one, open or merged, is matched to the tasks it works on from its changes and the tasks' Descriptions.
 - The pull request that merges an epic base carries the same prefix. Its head is the epic base, which tells it from a task pull request.
-- A title carrying an initiative's prefix names one of its epics. An epic sync reports one that names none as `no epic`, and one naming its epic by a task id, `[I07:E00:W01]`, as `retitle`.
+- A title carrying an initiative's prefix names one of its epics, other than an [initiative review](pull-request.md#initiative-review)'s, whose head is an [initiative branch](delivery-branches.md#initiative-branches). One naming no epic, or an epic by a task id, is a [No epic or Retitle](epic.md#delivery-findings) finding.
 
 ### Review Body
 
-The epic review document, containing Overview, Changes and References sections.
+The epic or [initiative review](pull-request.md#initiative-review) document, containing Overview, Changes and References sections.
 
-- Overview is one or two sentences stating what the epic delivers and why. A task merge leaves it as written; only Changes and References follow the merges.
+- Overview is one or two sentences stating what the epic or initiative delivers and why. A merge leaves it as written; only Changes and References follow the merges.
 - Changes holds one heading per area, with a bullet per functional change.
 - A Changes bullet states what the base does and carries no count of the corpus, such as how many specifications or files it holds. A count belongs in the unit's planning record, with the revision that produced it.
 - Each file a Changes bullet names in a code span stands at the base's head. A code name, such as `board.Outputs`, names no file.
-- References cites each task pull request merged into that base.
-- It carries no [Test Plan](test-plan.md), since it delivers no task of its own, and no statement about what the epic has yet to deliver. The epic's Work Breakdown is where delivery state is read.
+- References cites each task pull request merged into that base, or, for an [initiative review](pull-request.md#initiative-review), each epic review pull request merged into its initiative branch.
+- It carries no [Test Plan](test-plan.md), since it delivers no task of its own, and no statement about what the epic or initiative has yet to deliver. Its issue's Work Breakdown is where delivery state is read.
 
 ### Change Evidence
 
-The supplied current change summary and delivery scope, with validation evidence, and task-merge evidence for an epic review body.
+The supplied current change summary and delivery scope, with validation evidence, task-merge evidence for an epic review body, and the epic review merges into the initiative branch for an initiative review body.
 
 ### Current Body
 
