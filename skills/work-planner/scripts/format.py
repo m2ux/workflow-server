@@ -94,8 +94,9 @@ Left to decide, since each needs new content or a judgement:
   - an unfilled {{...}} field or #E00 placeholder
   - an initiative Overview's Branch: label, plain, indented, bulleted or bold, on a line that does not
     read Branch: `i<its number>/<long-lived branch>` from its start, or one naming a long-lived branch
-    another names; with --project, one naming a long-lived branch config/branches does not declare, as
-    sync.read_branches reads it, and the check unevaluable when those names are
+    another names; with --project, a checkout of one repository the initiative changes, one naming a
+    long-lived branch that repository's config/branches does not declare, as sync.read_branches reads it,
+    and the check unchecked when those names are unevaluable or the checkout's origin is another repository
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
     initiative's table does not list, or any at all when an epic is checked without --initiative
   - an epic lacking a criterion its project requires, and required criteria that are unevaluable
@@ -310,6 +311,15 @@ def initiative_branches(initiative: dict) -> dict[str, str]:
     return found
 
 
+def initiative_repositories(initiative: dict) -> set[str]:
+    """The repositories, owner/name in lower case, holding the initiative's issue or an epic its Work Breakdown
+    links: the repositories the initiative changes."""
+    found = {(initiative.get('repository_url') or '').split('/repos/', 1)[-1].lower()}
+    for line in work_table(initiative.get('body') or '')[1]:
+        found |= {repo.lower() for repo in re.findall(r'github\.com/([^/\s]+/[^/\s]+)/issues/\d+', line)}
+    return found - {''}
+
+
 def branch_faults(initiative: dict, lived: tuple[str, ...] | None = None) -> list[str]:
     """Each line of an initiative's Overview opening with the Branch: label, plain, indented, bulleted or
     bold, that declares no initiative branch, quoted as written; each long-lived branch two name; and,
@@ -513,8 +523,8 @@ class Review:
         self.epics = {e['number']: title_name(e['title']) for e in epics or []}
         self.prs = prs or []
         self.required = required
-        # The long-lived branches config/branches declares, as sync.read_branches reads them, for an
-        # initiative checked with --project; None without it.
+        # The long-lived branches the --project checkout's config/branches declares, as sync.read_branches
+        # reads them, and the repository its origin names, for an initiative; None without --project.
         self.branches = branches
         self.files = files or {}
         self.fixed: list[str] = []
@@ -680,11 +690,16 @@ class Review:
         if self.kind == 'initiative':
             lived = None
             if self.branches is not None and overview_values(self.issue.get('body') or '', 'Branch'):
-                if self.branches.problem:
-                    self.decide.append(f'initiative branches unchecked: {self.branches.source} '
-                                       f'{self.branches.problem}')
+                branches, checkout = self.branches
+                changed = initiative_repositories(self.issue)
+                if checkout.lower() not in changed:
+                    self.decide.append(f'initiative branches unchecked: --project is a checkout of '
+                                       f'{checkout or "no GitHub repository"}, which neither the initiative nor '
+                                       'its epics live in')
+                elif branches.problem:
+                    self.decide.append(f'initiative branches unchecked: {branches.source} {branches.problem}')
                 else:
-                    lived = self.branches.names
+                    lived = branches.names
             self.decide.extend(branch_faults(self.issue, lived))
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
@@ -1210,8 +1225,9 @@ def main() -> int:
                         help='epic: a pull request\'s changed files, one path per line; repeat for each '
                         'pull request reaching a declared branch')
     parser.add_argument('--project', default='', help='epic: any checkout of the repository whose '
-                        'config/required-criteria.json declares the required criteria; initiative: any '
-                        'checkout whose config/branches declares the long-lived branches its Branch: lines name')
+                        'config/required-criteria.json declares the required criteria; initiative: a checkout '
+                        'of one repository the initiative or its epics live in, whose config/branches its '
+                        'Branch: lines are checked against')
     args = parser.parse_args()
 
     issue = json.loads(Path(args.issue).read_text())
@@ -1221,8 +1237,8 @@ def main() -> int:
     required = required_criteria(args.project) if args.project else None
     branches = None
     if args.project:
-        from sync import read_branches  # sync imports this module
-        branches = read_branches(args.project)
+        from sync import origin_repository, read_branches  # sync imports this module
+        branches = (read_branches(args.project), origin_repository(args.project))
     files = {}
     for given in args.files:
         number, _, path = given.partition('=')

@@ -1110,18 +1110,27 @@ class InitiativeBranches(unittest.TestCase):
                               'it reads Branch: `i07/<long-lived branch>` at the start of a line', r.decide)
 
     def test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project(self):
-        from fixtures import declared
+        """The lines are checked against the config/branches of the --project checkout, a checkout of one
+        repository the initiative changes; one of any other repository leaves them unchecked."""
+        from fixtures import declared, git
         given = self.initiative('Branch: `i07/main`', 'Branch: `i07/mian`')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             path = root / 'issue.json'
             path.write_text(json.dumps(given))
-            checked = run('format.py', str(path), *declared(root, 'main', 'workspace'))
+            project = declared(root, 'main', 'workspace')
+            git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+            checked = run('format.py', str(path), *project)
             unchecked = run('format.py', str(path))
+            git(Path(project[1]), 'remote', 'set-url', 'origin', 'https://github.com/o/elsewhere.git')
+            elsewhere = run('format.py', str(path), *project)
         self.assertIn('Branch: `i07/mian` names mian, which is no long-lived branch config/branches declares',
                       checked.stdout)
         self.assertNotIn('Branch: `i07/main` names', checked.stdout)
         self.assertNotIn('config/branches declares', unchecked.stdout)
+        self.assertIn('initiative branches unchecked: --project is a checkout of o/elsewhere, which neither the '
+                      'initiative nor its epics live in', elsewhere.stdout)
+        self.assertNotIn('config/branches declares', elsewhere.stdout)
 
     def test_prose_opening_with_the_word_branch_is_no_declaration(self):
         r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))

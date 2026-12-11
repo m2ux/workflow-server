@@ -149,7 +149,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - The format reader takes the template fence from the body artifact and its table columns where present. A body with a Work Breakdown table requires coverage for every criterion.
 - For an epic, supply its parent with `--initiative`. For an initiative, supply every linked epic by repeating `--epic`; omit those options for other kinds.
 - For epic delivery checks, supply the pull request snapshot with `--prs` and repeat `--files` for each supplied changed-path record.
-- Supply `--project` for project-required-criteria validation, which reads the [Required Criteria](epic-issue-body.md#required-criteria) declaration, and for an initiative's [Initiative Branch](initiative-issue-body.md#initiative-branch) lines, which it checks against [Branches](delivery-branches.md#branches). Omit it when that validation is outside the request.
+- Supply `--project` for project-required-criteria validation, which reads the [Required Criteria](epic-issue-body.md#required-criteria) declaration, and for an initiative's [Initiative Branch](initiative-issue-body.md#initiative-branch) lines. For an initiative, `--project` is a checkout of one repository the initiative or its epics live in; its lines are checked against that repository's [Branches](delivery-branches.md#branches), and reported unchecked for a checkout of any other. Omit it when that validation is outside the request.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before a run with `--project`.
 - Omit optional flags whose corresponding evidence is not applicable; retain all evidence required by the selected kind. Omit `--fix` when no corrected body is requested.
 
