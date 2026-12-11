@@ -175,7 +175,7 @@ Branch: `i{{NN}}/{{LONG_LIVED}}`
 
 The optional `Branch:` lines of the Overview, one for each [initiative branch](delivery-branches.md#initiative-branches) the initiative declares, each naming its branch in a code span, eg `i07/main`.
 
-- Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes, and no two name one long-lived branch.
+- Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes and [Branches](delivery-branches.md#branches) declares, and no two name one long-lived branch.
 - An initiative integrating each epic into its long-lived branch carries no `Branch:` line: delete the template's line.
 - The scripts read the declaration from these lines alone. Adding one to an initiative already under way follows [Adopt Initiative Branch](delivery-branches.md#adopt-initiative-branch "ƒ") with its [initiative record](delivery-branches.md#initiative-record).
 
