@@ -8,14 +8,14 @@ from unittest.mock import patch
 from fixtures import SCRIPTS
 
 sys.path.insert(0, str(SCRIPTS))
-from kinds import KINDS as BODY_ARTIFACTS  # noqa: E402
+from kinds import KINDS  # noqa: E402
 from templates import Template, template_body  # noqa: E402
 
 
 class ArtifactTemplates(unittest.TestCase):
     def test_every_issue_kind_reads_only_its_body_sections(self):
         common = ['Overview', 'Problem', 'Proposal']
-        for kind in BODY_ARTIFACTS:
+        for kind in KINDS:
             with self.subTest(kind=kind):
                 template = Template(kind)
                 expected = common.copy()

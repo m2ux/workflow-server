@@ -215,6 +215,7 @@ class RegistrationCoverage(unittest.TestCase):
                             (issue(3, '[I07:E02] Skill Separation'), 'epic'),
                             (issue(4, '[I07:E02:W03] Kind Registry'), 'task'),
                             (issue(5, '[I07:E02] Kind Registry', labels=('type:task',)), 'task'),
+                            (issue(9, '[I07] Kind Registry', labels=('type:task',)), 'task'),
                             (hotfix_issue(6), 'hot-fix'),
                             (issue(7, 'Key Validation: Reject Bad Keys'), 'issue'),
                             (issue(8, '[I07:E02:W03:W04] Too Deep'), None)):
