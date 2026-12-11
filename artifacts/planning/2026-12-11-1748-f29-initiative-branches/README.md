@@ -13,6 +13,7 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | Artifact | What it holds |
 | --- | --- |
 | [F29 work item](f29.md) | Declared files, design and test plan |
+| [Agent Review](agent-review.json) | Exact-head review of PR #1749, its fixed findings and exclusions |
 | [Validation](validation.md) | Tested revision and each test plan row's result |
 | [Focused Results](focused.txt) | The criterion tests' verbose output |
 | [Suite Results](suite.txt) | Complete Work Planner test result |
@@ -23,4 +24,6 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | Resource | Link |
 | --- | --- |
 | Hot-fix issue | [F29 #1748](https://github.com/m2ux/workflow-server/issues/1748) |
+| Pull request | [#1749](https://github.com/m2ux/workflow-server/pull/1749) |
+| Arising issue | [#1750](https://github.com/m2ux/workflow-server/issues/1750) |
 | Theme board | [Project 17 — Process: How Work Is Planned and Delivered](https://github.com/users/m2ux/projects/17) |

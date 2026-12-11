@@ -1,0 +1,58 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1749",
+    "head": "05a6ab6bab9c4f1d7b9be754fd7e96f941e87b44",
+    "base": "58e8c1e125f8cd2b1ea988d7ccf9095a955151c0",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1748-f29-initiative-branches/agent-review.json",
+    "reviewer": "Claude Code independent read-only review sub-agent (head e76b4be, fix rounds to 5ef0e2c and db80c6a), delivery session (its proposed wording at 05a6ab6)",
+    "reviewed_at": "2026-12-11T18:00:00+00:00",
+    "scope": "Complete diff 58e8c1e..05a6ab6 in skills/work-planner. Scripts and callers: format.overview_values, initiative_branches, branch_faults and Review; hotfix._targets; sync.integration_target, initiative_reviews, unmerged_epic_bases, base_lead, draft_bases, misrouted, epicless, belongs, delivery_branch, unlinked_reviews, review_changes and main's kind and closable logic; agent_review.integration; board.landing, Outputs.consumer, integrated, epic_prerequisites_met, startable; deliver.survey, branch_lines, ready_merges, target_fault. Every Sync Epic and Sync Initiative caller in modes, protocols and artifacts; a grep for long-lived merge wording; the new tests read against their claims. Rejected as no defect: the initiative-branch regex accepting a task branch or epic base (two segments only, eNN excluded, tested); agent_review.integration accepting another initiative (rejected, tested); initiative sync reporting unmerged before epics complete (gated); repo case handling; the hotfix._targets refactor (identical). Excluded to arising issue https://github.com/m2ux/workflow-server/issues/1750: cross-repository Board.integrated second hop through an initiative branch, and checking a Branch: line's long-lived name against config/branches. Excluded as pre-existing: the long docstring line at board.py:56.",
+    "criteria": "AC1: with no Branch: line INITIATIVE_BRANCHES is empty and integration_target is the identity; the whole existing suite passes with no changed assertion. AC2: test_deliver Survey prints base i07/e00/main from i07/main with a declaration and no suffix without. AC3: test_sync InitiativeBranch closes an epic whose base merged into i01/main, the closure the queue reads, and test_board_queue starts its dependent. AC4: test_sync InitiativeBranch: epic reviews target the initiative branch, the initiative review targets main and closes the initiative; test_agent_review accepts an epic review into its initiative branch. AC5: delivery-branches.md Initiative Branches, Merge Target, Epic Bases and Branches and the initiative template define the branch, its iNN/<long-lived> name and its Branch: declaration; test_documents InitiativeBranchHome asserts them.",
+    "validation": "At 05a6ab6: python3 -m unittest discover -s test in skills/work-planner ran 1240 tests, OK, 1 skipped (optional live Development-link test); skills/scripts/check_skill_files.py skills/work-planner: 65 files, 0 findings; focused criterion tests 21 passed. The repository runs no CI checks on this pull request.",
+    "findings": [
+      {
+        "description": "An epic whose review merged into the long-lived branch before its initiative adopted a branch was reported unmerged and off route once the declaration existed, contradicting 'epics already merged stay delivered'. A merge into the long-lived branch counts as merged and on route; only an open review there is reported.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5ef0e2cb89251e623c33fe83ca7c4ab850a96465"
+      },
+      {
+        "description": "The board-queue AC3 test passes on closure alone; its docstring states the queue reads closure and points to the sync test that shows the initiative-branch merge closing the epic.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5ef0e2cb89251e623c33fe83ca7c4ab850a96465"
+      },
+      {
+        "description": "Sync Epic, Tick Epic Criteria and Sync Initiative callers did not name the new --initiative and --prs inputs; the commands state every caller fetches them with the epic or initiative, and Tick Epic Criteria passes --initiative.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5ef0e2cb89251e623c33fe83ca7c4ab850a96465"
+      },
+      {
+        "description": "The initiative review pull request lacked a kind, head, issue link and body definition in pull-request.md and pull-request-body.md; each now covers it.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5ef0e2cb89251e623c33fe83ca7c4ab850a96465"
+      },
+      {
+        "description": "Stale prose named only the long-lived branch: epic.md Unevaluable, delivery-plan.md fetch and unit-line format, board.py and delivery-branches.md off-route wording, Prepare Delivery Bases' source of the merge target.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/5ef0e2cb89251e623c33fe83ca7c4ab850a96465"
+      },
+      {
+        "description": "Prose described a 'before adoption' timing the code does not read, and Validate Pull Request Body named only an epic review. The rule is stated as applied, with its trade-off in Adopt Initiative Branch, and the validation names an initiative review.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/db80c6aded682dd0aedf075c3540dd9d2ef26460"
+      },
+      {
+        "description": "Adopt Initiative Branch's off-route sentence read as if nothing else is reported off route; it scopes the report to an open review into the long-lived branch, in the reviewer's wording.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/05a6ab6bab9c4f1d7b9be754fd7e96f941e87b44"
+      }
+    ]
+  }
+]
