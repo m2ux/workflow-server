@@ -1,6 +1,6 @@
-"""The helpers progress.py shares with board.py, sync.py and format.py, the title tags board.py owns,
+"""The helpers progress.py shares with board.py, sync.py and format.py, the title tags title_tags.py owns,
 the completion and issue identity it reaches through sync.py, and the title-tag, pull-request home and
-epic pull-request title patterns every script reaches through their one definition in sync.py.
+epic pull-request title patterns every script reaches through their one definition, imported by sync.py.
 """
 import importlib.util
 import json
@@ -14,7 +14,9 @@ from fixtures import parent, SCRIPTS, issue, links as held_links, pr, run
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
 import sync  # noqa: E402
-from board import Board, is_initiative, tags  # noqa: E402
+from board import Board  # noqa: E402
+import title_tags  # noqa: E402
+from title_tags import is_initiative, tags  # noqa: E402
 from statuses import status_of  # noqa: E402
 from format import cell, description, phrase  # noqa: E402
 from sync import Unreadable, attach_links, issue_done, issue_key, links_issue  # noqa: E402
@@ -145,7 +147,7 @@ def loaded(path: Path):
 
 class SharedPatterns(unittest.TestCase):
     def test_tag_parsing_and_pull_request_homes_import_the_definitions(self):
-        self.assertIs(board.PREFIX, sync.PREFIX)
+        self.assertIs(title_tags.PREFIX, sync.PREFIX)
         for script, name in (('progress.py', 'PREFIX'), ('progress.py', 'PULL_REF'), ('board-queue.py', 'PULL_REF'),
                              ('deliver.py', 'PR_REF'), ('renumber.py', 'PR_REF')):
             with self.subTest(script=script, name=name):

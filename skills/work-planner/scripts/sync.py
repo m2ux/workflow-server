@@ -111,14 +111,14 @@ import re
 import sys
 from pathlib import Path
 
+from title_tags import PREFIX
 from tooling import TOOLING_BRANCH, git, long_lived_names, read_branches
-from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, repositories
+from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, ref_initiative, repositories
 from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell,
                     join_sections, row, row_id, split_sections)
 from kinds import interface, kind_of
 import testplan
 
-PREFIX = re.compile(r'^\[I(\d\d)(?::E(\d\d))?(?::W(\d\d))?\]')
 PR_REF = re.compile(r'^\[I(\d\d):E(\d\d)\]')
 TICKED = re.compile(r'^- \[[xX]\] ')
 ISSUE_URL = re.compile(r'/issues/(\d+)$')
@@ -383,7 +383,7 @@ def initiative_reviews(prs: list[dict], home: str, initiative: str, epic_repos: 
             given.add(repo.lower())
         live = pr.get('merged_at') or pr.get('state') == 'open'
         reviewed = EPIC_BASE.match(head)
-        if live and base in lived and head.startswith(f'i{initiative}/') and reviewed and reviewed[1] == lived[base]:
+        if live and base in lived and ref_initiative(head) == initiative and reviewed and reviewed[1] == lived[base]:
             held.add((repo, base))
         if head not in lived:
             continue

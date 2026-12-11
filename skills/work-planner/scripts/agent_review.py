@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 from initiative_branch import epic_base_of, merge_target
+from title_tags import tags
 from kinds import Review, Tips, interface, kind_of
 
 
@@ -110,9 +111,7 @@ def integration(pr, initiative, epic, declared):
 
 def epic_check(epic, prs, records, declared):
     """Require current evidence for every open integration pull request belonging to the epic, whose
-    title tag board.tags reads, its merge target read from its initiative's declared branches, declared."""
-    # board imports this module, so its title-tag reader is reached at call time.
-    from board import tags
+    title tag title_tags.tags reads, its merge target read from its initiative's declared branches, declared."""
     tagged = tags(epic.get('title') or '')
     if not tagged or not tagged[1] or tagged[2]:
         return 'a task does not stand In Review'

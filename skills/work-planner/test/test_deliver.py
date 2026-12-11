@@ -16,6 +16,7 @@ from test_agent_review import reviewed_pr
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
+import title_tags  # noqa: E402
 import deliver  # noqa: E402
 import kinds  # noqa: E402
 import priority  # noqa: E402
@@ -1384,7 +1385,7 @@ class KindRegistry(unittest.TestCase):
 
 class SharedRules(unittest.TestCase):
     def test_deliver_reaches_tag_parsing_identity_and_execution_order_through_their_single_homes(self):
-        self.assertIs(deliver.tags, board.tags)
+        self.assertIs(deliver.tags, title_tags.tags)
         self.assertIs(deliver.issue_key, sync.issue_key)
         self.assertIs(deliver.execution_key, priority.execution_key)
         for copy in ('key_of', 'PREFIX'):

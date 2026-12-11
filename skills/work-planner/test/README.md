@@ -57,7 +57,7 @@ These modules exercise the programs in `../scripts`, which the coverage table ma
 | [test_renumber](test_renumber.py) | [renumber](../scripts/renumber.py) rewrites an initiative's epic numbers, or one epic's task numbers, across issue bodies |
 | [test_revision_check](test_revision_check.py) | An instrument runs at the commit a branch or tag resolves to, and the run leaves no checkout |
 | [test_review_scope](test_review_scope.py) | An agent review record's scope notes waive no finding: every finding meets its disposition rules |
-| [test_shared](test_shared.py) | The helpers [progress](../scripts/progress.py) shares with [board](../scripts/board.py), [sync](../scripts/sync.py) and [format](../scripts/format.py), the title tags [board](../scripts/board.py) owns, the completion and issue identity it reaches through [sync](../scripts/sync.py), and the title-tag, pull-request home and epic pull-request title patterns every script reaches through their one definition in [sync](../scripts/sync.py) |
+| [test_shared](test_shared.py) | The helpers [progress](../scripts/progress.py) shares with [board](../scripts/board.py), [sync](../scripts/sync.py) and [format](../scripts/format.py), the title tags [title_tags](../scripts/title_tags.py) owns, the completion and issue identity it reaches through [sync](../scripts/sync.py), and the title-tag, pull-request home and epic pull-request title patterns every script reaches through their one definition, imported by [sync](../scripts/sync.py) |
 | [test_statuses](test_statuses.py) | The jurisdiction each mode's Status changes are held to, and the calls they render |
 | [test_sync](test_sync.py) | Done on a Work Breakdown row, ticked when the row is complete |
 | [test_task_worktree](test_task_worktree.py) | Retained preparations validate and preserve real Git task worktrees |
@@ -122,6 +122,7 @@ One row per script in `../scripts`, then one per document the tests read. The ta
 | [statuses](../scripts/statuses.py) | [test_board](test_board.py), [test_shared](test_shared.py), [test_statuses](test_statuses.py) |
 | [sync](../scripts/sync.py) | [test_align](test_align.py), [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_initiative_branch](test_initiative_branch.py), [test_link_capture](test_link_capture.py), [test_progress](test_progress.py), [test_shared](test_shared.py), [test_statuses](test_statuses.py), [test_sync](test_sync.py) |
 | [testplan](../scripts/testplan.py) | [test_align](test_align.py), [test_testplan](test_testplan.py) |
+| [title_tags](../scripts/title_tags.py) | [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_progress](test_progress.py), [test_shared](test_shared.py) |
 | [tooling](../scripts/tooling.py) | [test_format](test_format.py), [test_sync](test_sync.py) |
 
 ### Documents

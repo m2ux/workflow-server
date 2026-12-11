@@ -104,7 +104,8 @@ from collections import Counter
 from datetime import date as day
 from pathlib import Path
 
-from board import Board, Outputs, epic_state, in_flight, linked_issue, tags, units
+from board import Board, Outputs, epic_state, in_flight, linked_issue, units
+from title_tags import tags
 from initiative_branch import declarations, merge_target
 from deps import BRANCH, read_components
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes

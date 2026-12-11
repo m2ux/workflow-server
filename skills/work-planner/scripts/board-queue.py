@@ -32,8 +32,8 @@ from collections import Counter
 from pathlib import Path
 
 from agent_review import load_records
-from board import (READY_UNDER, Board, Resolution, criteria_met, delivers, epic_state, is_initiative,
-                   linked_issue, rows, tags, units)
+from board import READY_UNDER, Board, Resolution, criteria_met, delivers, epic_state, linked_issue, rows, units
+from title_tags import is_initiative, tags
 from lane import check_unit, label as lane_label, read_lanes
 from priority import rank
 from format import cell, id_cell, row_id

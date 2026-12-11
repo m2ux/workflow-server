@@ -82,7 +82,8 @@ from collections.abc import Callable
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 
-from board import Board, Resolution, linked_issue, tags
+from board import Board, Resolution, linked_issue
+from title_tags import tags
 from kinds import interface, kind_of
 from statuses import Key, label, pages, status_of
 from format import LINK, cell, id_cell, phrase, title_name, untagged

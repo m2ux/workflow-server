@@ -9,6 +9,7 @@ names the repositories an initiative changes (repositories), and gives an epic b
 import re
 
 from format import PREFIX, cells, id_cell, label_lines, work_table, malformed_label
+from title_tags import is_initiative, tags
 from tooling import undeclared
 
 # An initiative branch: i<initiative-number>/<long-lived branch>.
@@ -37,7 +38,6 @@ def declarations(issues: dict) -> dict[str, dict[str, str]]:
     long-lived branch, empty where it declares none, whichever repository holds it: a declared branch
     applies in every repository the initiative changes. An initiative missing from the result was not
     given, so its declaration is unread."""
-    from board import is_initiative, tags  # board imports this module
     found = {}
     for issue in issues.values():
         if is_initiative(issue):

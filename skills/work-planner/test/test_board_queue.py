@@ -16,6 +16,7 @@ from fixtures import SCRIPTS, epic_body, hotfix, initiative_body, issue, item, p
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
+import title_tags  # noqa: E402
 import kinds  # noqa: E402
 import priority  # noqa: E402
 import sync  # noqa: E402
@@ -911,7 +912,7 @@ class KindRegistry(unittest.TestCase):
 class SharedRules(unittest.TestCase):
     def test_tags_identity_and_priority_come_from_their_single_homes(self):
         module = board_queue()
-        self.assertIs(module.tags, board.tags)
+        self.assertIs(module.tags, title_tags.tags)
         self.assertIs(module.PULL_REF, sync.PULL_REF)
         self.assertIs(module.issue_key, sync.issue_key)
         self.assertIs(module.rank, priority.rank)

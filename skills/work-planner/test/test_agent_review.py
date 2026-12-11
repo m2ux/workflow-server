@@ -197,12 +197,12 @@ class AgentReview(unittest.TestCase):
         self.pr['base']['ref'] = 'i08/workspace'
         self.assertIn('missing open', epic_check(epic, [self.pr], [self.record], declared))
 
-    def test_only_an_epic_title_stands_in_review_as_board_tags_reads_it(self):
+    def test_only_an_epic_title_stands_in_review_as_title_tags_reads_it(self):
         for title in ('[I07:E00:W01] Task', '[I07] Initiative', 'Untagged', '[F04] Fix'):
             with self.subTest(title=title):
                 self.assertEqual(epic_check(issue(943, title), [self.pr], [self.record], {}),
                                  'a task does not stand In Review')
-        with mock.patch('board.tags', return_value=('07', '00', '')):
+        with mock.patch('agent_review.tags', return_value=('07', '00', '')):
             self.assertIsNone(epic_check(issue(943, 'Read through the title-tag owner'), [self.pr], [self.record], {}))
 
     def test_wrong_repository_or_task_pr_cannot_supply_review(self):

@@ -82,8 +82,9 @@ from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation,
 from initiative_branch import (EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, epic_base_of, merge_target,
                                ref_initiative)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
-from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
+from sync import (PR_REF, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
+from title_tags import is_initiative, tags
 from tooling import git
 
 TASK = re.compile(r'W\d\d')
@@ -93,23 +94,9 @@ ISSUE_REF = re.compile(r'github\.com/([^/]+/[^/]+)/issues/(\d+)/?(?:[#?].*)?$')
 RANGE = re.compile(r'^W(\d\d)[–-]W(\d\d)$')
 TASK_REF = re.compile(r'(?:^|:)(W\d\d)$')
 REPO_OF = re.compile(r'github\.com/([^/]+/[^/]+)/(?:pull|commit)/')
-INITIATIVE_REF = re.compile(r'^i\d\d/')
 REMOTE = 'origin'
 UNPLACED, RETAINED = 'unplaced', 'retained'
 READY_UNDER = ('Ready', 'In Progress')  # a parent Status under which a child can be Ready
-
-
-def tags(title: str) -> tuple[str, str, str] | None:
-    """The initiative, epic and task numbers an agent-engineering title opens with, each empty where
-    the tag names none, or None for a title with no [I00:E00:W00] tag."""
-    matched = PREFIX.match(title)
-    return (matched[1], matched[2] or '', matched[3] or '') if matched else None
-
-
-def is_initiative(issue: dict) -> bool:
-    """Whether the title's tag names an initiative alone: [I00]."""
-    parsed = tags(issue.get('title') or '')
-    return bool(parsed) and not any(parsed[1:])
 
 
 def load(paths: list[str]) -> dict[Key, dict]:
@@ -202,7 +189,7 @@ def landing(base: str) -> str:
         return lived[1]
     if lived := INITIATIVE_BRANCH.match(base):
         return lived[2]
-    return '' if INITIATIVE_REF.match(base) else base
+    return '' if ref_initiative(base) else base
 
 
 def off_route(pull: dict) -> str:
