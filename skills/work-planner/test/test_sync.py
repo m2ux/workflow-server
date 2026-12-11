@@ -1756,12 +1756,12 @@ class InitiativeBranch(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
-    def run_initiative(self, pulls: list[dict]) -> str:
+    def run_initiative(self, pulls: list[dict], epic_repo: str = 'o/r') -> str:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             issue_path, epic_path, pulls_path = root / 'issue.json', root / 'epic.json', root / 'prs.json'
             issue_path.write_text(json.dumps(DECLARING))
-            epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed')))
+            epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed', repo=epic_repo)))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
             done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--prs', str(pulls_path))
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -1848,6 +1848,27 @@ class InitiativeBranch(unittest.TestCase):
         other_review = pr(991, '[I01] First', merged='2026-09-04T00:00:00Z', repo='o/other', base='main',
                           head='i01/main')
         self.assertIn('closable: yes', self.run_initiative([epic_review, home_review, other_review]))
+
+    def test_an_epic_review_merged_into_the_long_lived_branch_holds_no_initiative_branch(self):
+        """o/other's epic review merged straight into main, so o/other holds no i01/main to review."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertNotIn('o/other:i01/main', out)
+        self.assertIn('closable: yes', out)
+
+    def test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable(self):
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([home_review], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other: it holds an epic of the initiative and --prs holds none of its pull '
+                      'requests, so its initiative branches are unread', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_an_initiative_review_of_another_repository_is_named_with_it(self):
+        out = self.run_initiative([pr(991, '[I01] First', merged='2026-09-03T00:00:00Z', repo='o/other',
+                                      base='workspace', head='i01/main')], epic_repo='o/other')
+        self.assertIn('target: o/other#991 merges i01/main into workspace; it targets main', out)
 
     def test_an_initiative_review_into_another_branch_is_reported(self):
         out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='workspace',

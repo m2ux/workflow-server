@@ -61,7 +61,9 @@ verified by the automated test it names, or confirmed by the user where it names
 is closable once every criterion is ticked, every epic row is delivered, and each initiative branch it
 declares has merged into its long-lived branch in every repository holding it: each initiative review pull
 request, whose head is the initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
-reported unmerged, naming an open pull request that merges it. An initiative sync needs --prs, and an
+reported unmerged, naming an open pull request that merges it; a repository holding an epic of the
+initiative, as --epics records it, whose pull requests --prs lacks is reported unevaluable, and the
+initiative is not closable. An initiative sync needs --prs, and an
 epic sync --initiative, since without either a declared initiative branch would read as none. An open
 or merged pull request from an initiative branch into any other branch is reported target.
 
@@ -361,45 +363,53 @@ def integration_target(long_lived: str) -> str:
     return INITIATIVE_BRANCHES.get(long_lived, long_lived)
 
 
-def initiative_reviews(prs: list[dict], home: str, initiative: str) -> tuple[list[str], list[str]]:
+def initiative_reviews(prs: list[dict], home: str, initiative: str,
+                       epic_repos: set[str]) -> tuple[list[str], list[str], list[str]]:
     """Each declared initiative branch, in each repository holding it, not yet merged into its long-lived
-    branch, naming an open pull request that merges it; and each open or merged pull request from an
-    initiative branch into any other branch, naming where it goes and where it belongs.
+    branch, naming an open pull request that merges it; each open or merged pull request from an
+    initiative branch into any other branch, naming where it goes and where it belongs; and each
+    repository of epic_repos, those holding an epic of the initiative, whose pull requests prs lacks, so
+    its initiative branches are unread.
 
-    An initiative branch lives in every repository the initiative changes: each repository an epic review
-    or initiative review pull request of that branch belongs to, or the initiative's own repository, home,
+    An initiative branch lives in every repository the initiative changes: each repository holding an epic
+    review merged or open into it, or an initiative review of it, or the initiative's own repository, home,
     while there is none. Each has its own initiative review pull request, merging iNN/<long-lived> into
     that long-lived branch, and only its merge delivers the initiative's work there. A repository other
-    than home is named before the branch, as o/other:i07/main."""
+    than home is named before the branch, as o/other:i07/main, and before a pull request, as o/other#990."""
     merged: set[tuple[str, str]] = set()
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
     held: set[tuple[str, str]] = set()
     lines = []
     lived = {branch: name for name, branch in INITIATIVE_BRANCHES.items()}
+    given = set()
     for pr in sorted(prs, key=lambda p: p['number']):
         head = (pr.get('head') or {}).get('ref') or ''
         base = (pr.get('base') or {}).get('ref') or ''
         repo = pr_repo(pr)
         repo = '' if repo.lower() in ('', home.lower()) else repo
+        given.add(repo.lower())
         live = pr.get('merged_at') or pr.get('state') == 'open'
-        reviewed = re.fullmatch(rf'i{initiative}/e\d\d/([^/]+)', head)
-        if reviewed and live and f'i{initiative}/{reviewed[1]}' in lived:
-            held.add((repo, f'i{initiative}/{reviewed[1]}'))
+        if live and base in lived and re.fullmatch(rf'i{initiative}/e\d\d/{re.escape(lived[base])}', head):
+            held.add((repo, base))
         if head not in lived:
             continue
         key = (repo, head)
         if live:
             held.add(key)
         if base != lived[head]:
-            if pr.get('merged_at') or pr.get('state') == 'open':
-                lines.append(f"#{pr['number']} merges {head} into {base or 'no base'}; it targets {lived[head]}")
+            if live:
+                lines.append(f"{repo}#{pr['number']} merges {head} into {base or 'no base'}; "
+                             f'it targets {lived[head]}')
             continue
         if pr.get('merged_at'):
             merged.add(key)
         elif pr.get('state') == 'open':
             opened.setdefault(key, (pr['number'], bool(pr.get('draft'))))
     held |= {('', branch) for branch in lived if not any(ref == branch for _, ref in held)}
-    return pending_refs(held, merged, opened, home), lines
+    unread = [f'{repo}: it holds an epic of the initiative and --prs holds none of its pull requests, so its '
+              'initiative branches are unread'
+              for repo in sorted(epic_repos) if repo.lower() not in given and repo.lower() != home.lower()]
+    return pending_refs(held, merged, opened, home), lines, unread
 
 
 def pr_repo(pr: dict) -> str:
@@ -1194,11 +1204,15 @@ def main() -> int:
         report['target'].extend(misrouted(prs, initiative, epic))
     if kind == 'initiative' and INITIATIVE_BRANCHES:
         home = issue['repository_url'].split('/repos/', 1)[1]
-        unmerged, misrouted_reviews = initiative_reviews(prs, home, initiative)
+        epic_repos = {issue_key(json.loads(Path(path).read_text()))[0] for path in args.epics}
+        unmerged, misrouted_reviews, unread = initiative_reviews(prs, home, initiative, epic_repos)
         report['target'].extend(misrouted_reviews)
+        report['unevaluable'].extend(unread)
         if not open_criteria and not open_rows and not unchecked and unmerged:
             report['unmerged'].extend(unmerged)
             branches = 'unmerged ' + ', '.join(unmerged)
+        if unread:
+            branches = ', '.join(filter(None, [branches, 'initiative branches unevaluable']))
     if not single:
         report['no epic'].extend(epicless(prs, initiative))
         report['retitle'].extend(line for line in task_titled(prs, initiative) if line not in report['retitle'])
