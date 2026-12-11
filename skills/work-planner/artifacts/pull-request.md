@@ -188,31 +188,6 @@ Apply [Read Pull Request State](#read-pull-request-state "ƒ") again.
 
 Provide the saved [Pull Request Record](#pull-request-record) or [Failure](#failure) with the discrepancy.
 
-### Merge Task Pull Requests
-
-Merges each open task pull request whose [test plan has passed](test-plan.md#passed-plan).
-
-#### 1. Confirm Repository and Base
-
-Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close "ƒ") for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
-
-#### 2. Merge Verified Task Pull
-
-- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
-- Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") for the task pull request and its base.
-- Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
-- Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
-
-- Only for `github-refusal`, refresh once:
-  - Apply [Update Task Branch](delivery-branches.md#update-task-branch "ƒ") with the [unit checkout](#unit-checkout), the task branch and its base.
-  - Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") again for the updated task head.
-  - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
-
-#### 3. Confirm Task Merge Result
-
-- Only for `confirmed-merge`, Apply [Read Pull Request State](#read-pull-request-state "ƒ") to confirm the merged state, head, base and merge commit.
-- Provide [Merge Result](#merge-result), or [Failure](#failure) with the unresolved conflict, refusal or handoff.
-
 ### Fetch Merge Readiness
 
 The current pull request's readiness against its target requirements and head checks.
@@ -300,7 +275,7 @@ gh api &#92;
 </pre></big>
 
 - Supply the [title](#title "○"), the task branch as head, the base [Task Branches](delivery-branches.md#task-branches) names as base, and the [complete body file](#body-file "○").
-- A title opening with a hot-fix prefix, `[F00]`, always adds `-F draft=true`, as a [delivering pull request](hotfix.md#delivering-pull-request) opens; [Review Hot-fix Before Merge](hotfix.md#review-hot-fix-before-merge "ƒ") marks it ready.
+- A title opening with a hot-fix prefix, `[F00]`, always adds `-F draft=true`, as a [delivering pull request](hotfix.md#delivering-pull-request) opens, and leaves draft only as that field states.
 
 ### Open Review Pull Request
 
@@ -660,10 +635,6 @@ The fetched plan issues supplied as issue files, or board items containing their
 
 The JSON-lines pull request collection destination. It is absent before a fresh fetch creates it; an append receives the existing collection.
 
-### Initiative Record
-
-The supplied current issue JSON of the initiative of the epic a task pull request delivers to, as [Initiative Record](initiative.md#initiative-record) defines it.
-
 ### Initiative Prefix
 
 The opening bracket and initiative id matched against task and epic titles. eg `[I07`
@@ -747,14 +718,6 @@ The checkout holding the installed skill, its scripts and tests.
 ### Repository
 
 The owner and repository addressed by the operation, written as `owner/repo`.
-
-### Project Checkout
-
-The project repository checkout supplied for branch and delivery reads or writes.
-
-### Unit Checkout
-
-The task branch checkout supplied for this unit.
 
 ### Authenticated Access
 

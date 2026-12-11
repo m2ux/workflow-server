@@ -62,8 +62,8 @@ The epic bases a unit changes are those whose long-lived branch its rows' work i
 row links its work-item file, which --engineering, the checkout holding the planning records, gives
 to read; the file's declaration line names the long-lived branch and the path of each file it changes:
   **Component:** workspace:skills/work-planner/scripts/deliver.py, main:src/index.ts
-The planning-records branch, engineering, takes direct pushes, as rules.md's Planning-records branch
-rule states: it has no epic base, a base named for it is ignored, a pull request into one is no
+The planning-records branch, engineering, takes direct pushes, as Planning-Records Branch in
+artifacts/delivery-branches.md states: it has no epic base, a base named for it is ignored, a pull request into one is no
 merge, and a unit whose rows declare a file on it pushes it. A unit declaring files on that branch
 alone has no branch. A unit of an epic with one base works on that base for every other file. A free
 row linking no work item is unplanned: its session writes the work item after dispatch, so its unit

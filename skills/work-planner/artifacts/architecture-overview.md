@@ -2,6 +2,35 @@
 
 The architecture overview explains one pull request's changes to the engineer who reviews them: where the change sits in the system, how it behaves, and in what order to read the diff. Its reader knows software and does not know this codebase. It lives in a planning record.
 
+## Operations
+
+### Populate Architecture Overview
+
+One overview written for one pull request's change from its measurements, providing the [Overview File](#overview-file).
+
+#### 1. Check Measured Diagrams
+
+- Take the graph [Measurements](#measurements) and check the proposed diagrams against them.
+- The diagrams must meet [Diagrams](#diagrams).
+- A component diagram's areas and edges, and a sequence's step order, are the ones measured over the graph. A boundary taken from the directory layout, and a call order traced by hand, are each a defect.
+
+#### 2. Populate Overview Template
+
+- Populate the overview from the [Template](#template) at the destination in [Overview File](#overview-file), replacing any overview already there.
+- All populated fields must meet [Fields](#fields).
+- The reader is an engineer meeting this codebase for the first time. A component, type or function carries the name the diff carries, so the document and the diff name one thing once. A term the codebase coins is defined where it first appears.
+- Items of one kind go in a bulleted list, never packed into a paragraph. Each opens with a bold lead naming the item, and its body is the line beneath.
+- About two hundred lines, diagrams counted.
+
+#### 3. Pin Code References
+
+- Pin each code reference to the [Pull Request Head](#pull-request-head).
+- Each reference must meet [Code References](#code-references).
+
+#### 4. Provide Overview File
+
+Provide the completed [Overview File](#overview-file).
+
 ## Fields
 
 ### Template

@@ -36,7 +36,7 @@ The skill is an object model in prose: an artifact owns state and callable capab
 - **Kind extension.**
   A new kind of work has its own artifact and script module. A general file links the kind's operation or definition at the step that uses it, and a general script reaches the kind's module through the script registry.
 - **Interface operations.**
-  An operation several kinds supply under one name, a body's population or validation, lives in [Work Kind](artifacts/work-kind.md), whose step links each supplying kind's operation by name before the general route. An operation one kind alone supplies is linked directly from each step applying it.
+  An operation several kinds supply under one name, such as a body's population, validation or criterion ticks, lives in [Work Kind](artifacts/work-kind.md), whose step links each supplying kind's operation by name before the general route. An operation one kind alone supplies is linked directly from each step applying it.
 
 ### Liskov Substitution
 

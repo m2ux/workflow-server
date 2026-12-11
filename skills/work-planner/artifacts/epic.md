@@ -30,13 +30,13 @@ The delivery findings for one epic from supplied evidence.
 
 #### 1. Match Supplied Delivery
 
-- Run [Match Pull Requests](#match-pull-requests "ƒ") for the selected epic and its [initiative record](#initiative-record), using a local scratch output body.
+- Run [Sync Epic](epic-issue-body.md#sync-epic "ƒ") for the selected epic's [Epic Record](#epic-record) with its [Pull Request Records](#pull-request-records), [Issue Links](#issue-links), the fetched epic bases where the caller supplies them and the [initiative record](epic-issue-body.md#initiative-record), writing a local scratch [Output Body](#output-body).
 - A closed epic is normalized to the current Work Breakdown columns before its tasks are read, using the shared format rules. Ambiguous or unsupported table content is a blocker.
-- For reported table normalization, Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ"), fetch the saved epic and repeat the match before returning its evidence.
 
 #### 2. Provide Delivery Findings
 
-Provide the [Delivery Findings](#delivery-findings); missing linked pull requests are missing evidence for the caller to supply.
+- Provide the [Delivery Findings](#delivery-findings); missing linked pull requests are missing evidence for the caller to supply.
+- With a Normalized finding, provide the [Output Body](#output-body) holding the corrected table for the caller to save.
 
 ### Check Epic Readiness
 
@@ -53,21 +53,6 @@ Confirm every task is delivered, every epic criterion has current [Verification 
 #### 3. Provide Integration Readiness
 
 Provide the integration readiness in [Delivery State](#delivery-state), with the evidence revisions and each blocker. Readiness establishes the epic's content conditions; the caller supplies pull-request review, target and head-check evidence for the handoff.
-
-## Commands
-
-### Match Pull Requests
-
-Report an epic's delivery state against the pull requests that name it and provide [Delivery Findings](#delivery-findings "●") to the requester.
-
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --fix '[**&lt;epic-body-file&gt;**](#output-body "○")'
-</pre></big>
 
 ## Fields
 
@@ -88,7 +73,7 @@ An epic is delivered once its issue is closed as completed, for its initiative's
 | Line | What it names |
 | --- | --- |
 | Normalized | Closed-epic table corrections present in the output body. |
-| Retitle | A merged pull request linked by a task row whose title has no prefix or only a matching initiative or task prefix, or any pull request whose title names an epic of the initiative by a task id, with the required title for publication and readback. |
+| Retitle | A merged pull request linked by a task row whose title has no prefix or only a matching initiative or task prefix, or any pull request whose title names an epic of the initiative by a task id, with the required title for publication and readback. The required title keeps the pull request's purpose and carries the row's owning epic prefix, as [Named Delivery](delivery-evidence.md#named-delivery) states, and is published without another confirmation. A title naming another epic is a conflict. |
 | Conflict | Tasks that share a pull request and do not name each other in Joins. A row linked to a pull request whose title names another epic. |
 | Unmatched | A merged pull request that names the epic and that no row links. |
 | In flight | An open pull request that names the epic and that no row links. A pull request whose head is an epic base is not a task match. |
@@ -149,10 +134,6 @@ The complete expected epic-base list and each base's merge evidence into its [me
 ### Output Body
 
 The supplied local scratch destination for the corrected epic body. eg `epic-body.md`
-
-### Workspace
-
-The absolute checkout holding the installed Work Planner scripts and sandbox helper.
 
 ### Epic Body
 

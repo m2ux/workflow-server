@@ -56,7 +56,7 @@ For each epic pull request reaching a branch the declaration names, Apply [Read 
 #### 3. Validate Kind Conditions
 
 - Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and initiative context, including each changed-path record.
-- Supply the parent initiative of the [initiative context](#initiative-context) with `--initiative`, its [pull request records](#pull-request-records) with `--prs`, each changed-path record by repeating `--files`, and its [project checkout](#project-checkout) with `--project` for the [Required Criteria](#required-criteria) declaration.
+- Supply the parent initiative of the [initiative context](#initiative-context) with `--initiative`, its [pull request records](#pull-request-records) with `--prs`, each changed-path record by repeating `--files`, and its [project checkout](#project-checkout) with a single `--project` for the [Required Criteria](#required-criteria) declaration.
 
 #### 4. Read Delivery Reach
 
@@ -112,11 +112,23 @@ The agreed disposition of criteria a delivered row left unmet.
 - Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") with the provided body.
 - Provide [Row Result](#row-result) with the saved row and criterion disposition.
 
+### Tick Epic Criteria
+
+The confirmed epic criteria and completed rows recorded in the epic body.
+
+#### 1. Run Epic Sync With Ticks
+
+Run [Sync Epic](#sync-epic "ƒ") for the current epic with the verified criterion ids as its [Criterion Selection](#criterion-selection), the project checkout, the fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
+
+#### 2. Provide Ticked Epic Body
+
+Provide the [Output Body](#output-body) and each criterion refused as not ready to verify, with what it is missing.
+
 ## Commands
 
 ### Sync Epic
 
-Link each named task id to the open or merged pull requests naming the epic it is delivered through, tick Done on completed rows, and provide [Output Body](#output-body "●") and [Delivery Findings](epic.md#delivery-findings "●") to the requester.
+Report an epic's delivery state against the pull requests naming it, link each named task id to the open or merged pull requests it is delivered through, tick confirmed criteria and Done on completed rows, and provide [Output Body](#output-body "●"), [Delivery Findings](epic.md#delivery-findings "●") and [Criterion Selection](#criterion-selection "●") to the requester.
 
 <big><pre>
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
@@ -128,8 +140,11 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
   --revision '[**&lt;epic-base-revision&gt;**](#epic-bases "○")' &#92;
+  --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
 </pre></big>
+
+- `--tasks`, `--link`, `--project`, `--revision` and `--tick` are optional: an absent input omits its flag and value.
 
 - A row whose id links its task [issue links](#issue-links "○") the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
@@ -144,24 +159,9 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Repeat a task id in `--link` once per pull request, one per long-lived branch its unit changes, or once with the full SHA of the pushed commit when its unit changes only the planning-records branch. Retain its existing deliveries and add only those missing, so repeated execution is idempotent.
 
 - `<task-pull-request-map>` is a comma-separated list of `<task-id>=<pull-request-number>` pairs, with a pair for each pull request a task id links, and a `<task-id>=<commit-sha>` pair for each commit it links. Pass each task JSON file as a separate argument after `--tasks`.
+- `<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○"). A criterion not ready to verify is refused and left unticked.
 
 - Updated rows must meet [Task Delivery](#task-delivery) and [Work Breakdown](#work-breakdown).
-
-### Tick Epic Criteria
-
-Tick confirmed epic criteria and completed rows, refusing criteria not ready to verify, and provide [Output Body](#output-body "●") and [Criterion Selection](#criterion-selection "●") to the requester.
-
-`<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○").
-
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
 
 ### Reserve Row
 
@@ -333,7 +333,7 @@ Each task's delivery state consists of its Task-cell references, reservation or 
 - **Task ids.**
   - An unreserved task awaiting its pull request links its file in the planning record: `[W01](…/w01.md)`. The file name is the task id in lower case.
   - Every link on a task row names that row's id, and the row carries one delivery per long-lived branch its unit changes. A reserved task links only its planning folder: `[W01](…/2026-10-06-943-i07-e00-w01-queue-plan/)`. Every row of a joined unit links the one folder its first row names. The folder's README links each work-item file by the name the row's link carries. Releasing the reservation points the row to that file.
-  - Once a pull request is open, its link replaces the planning link: `[W01](…/pull/950)`. A unit changing two long-lived branches links the pull request on each: `[W01](…/pull/950), [W01](…/pull/951)`. Further delivery work on one of those branches gets another task row under Task grain. Joined rows each link their shared pull request. A file pushed to the [planning-records branch](../rules.md#rules) is linked by its commit: `[W01](…/commit/b41c0bf…)`.
+  - Once a pull request is open, its link replaces the planning link: `[W01](…/pull/950)`. A unit changing two long-lived branches links the pull request on each: `[W01](…/pull/950), [W01](…/pull/951)`. Further delivery work on one of those branches gets another task row under Task grain. Joined rows each link their shared pull request. A file pushed to the [planning-records branch](delivery-branches.md#planning-records-branch) is linked by its commit: `[W01](…/commit/b41c0bf…)`.
   - The task is delivered when a linked pull request has merged, or its id links a commit and no pull request.
   - A link to an open pull request does not deliver the task.
   - A linked pull request whose title names another epic delivers the task once it has merged. The mismatch is reported, and the row stays open while a criterion its Coverage names is unticked.

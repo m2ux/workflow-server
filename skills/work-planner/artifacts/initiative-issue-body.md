@@ -78,34 +78,23 @@ Include excluded names in Problem and Proposal and criterion/source departures i
 
 Provide [Output Files](#output-files) with the corrected body and [Validation Findings](#validation-findings) containing the mechanical diff and unresolved findings.
 
+### Tick Initiative Criteria
+
+The confirmed initiative criteria and completed rows recorded in the initiative body.
+
+#### 1. Run Initiative Sync With Ticks
+
+Run [Sync Initiative](#sync-initiative "ƒ") for the current initiative with the verified criterion ids as its [Criterion Selection](#criterion-selection), every linked epic's [Epic Records](#epic-records), the initiative's [pull request records](initiative-issue-body.md#pull-request-records) and an output body file.
+
+#### 2. Provide Ticked Initiative Body
+
+Provide [Output Files](#output-files) with the resulting body and each criterion refused as not ready to verify, with what it is missing.
+
 ## Commands
 
 ### Sync Initiative
 
-Report an initiative's delivery state against its epics, tick Done on an epic row whose epic is [delivered](epic.md#delivered-epic), and provide [Delivery Findings](initiative.md#delivery-findings "●") and, when a body was requested, [Output Files](#output-files "●") to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
-
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
-</pre></big>
-
-- Omit `--fix` when only a delivery report is requested.
-
-- `--prs` is required: without it an initiative review would read as unmerged.
-- It reports the [Delivery Findings](initiative.md#delivery-findings), and closable as [Delivery State](initiative.md#delivery-state) states.
-
-- It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
-
-- Pass every epic JSON file as a separate argument after `--epics`.
-
-### Tick Initiative Criteria
-
-Tick confirmed initiative criteria and completed rows, refusing criteria not ready to verify, and provide [Output Files](#output-files "●") and [Criterion Selection](#criterion-selection "●") to the requester.
-
-Pass every epic JSON file as a separate argument after `--epics`. `<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○").
+Report an initiative's delivery state against its epics, tick confirmed criteria and Done on an epic row whose epic is [delivered](epic.md#delivered-epic), and provide [Delivery Findings](initiative.md#delivery-findings "●"), [Criterion Selection](#criterion-selection "●") and, when a body was requested, [Output Files](#output-files "●") to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
 
 <big><pre>
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
@@ -115,6 +104,16 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
 </pre></big>
+
+- Omit `--fix` when only a delivery report is requested, and `--tick` when no criterion is to be ticked; `--tick` requires `--fix`.
+- `<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○"). A criterion not ready to verify is refused and left unticked.
+
+- `--prs` is required: without it an initiative review would read as unmerged.
+- It reports the [Delivery Findings](initiative.md#delivery-findings), and closable as [Delivery State](initiative.md#delivery-state) states.
+
+- It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
+
+- Pass every epic JSON file as a separate argument after `--epics`.
 
 ### Fetch Source
 

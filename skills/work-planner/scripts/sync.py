@@ -127,7 +127,7 @@ COMMIT = re.compile(r'[0-9a-f]{40}')
 PULL_REF = re.compile(r'github\.com/([^/]+/[^/]+)/pull/\d+')
 BELONGS = re.compile(r'\b(?:belongs? to|left to|owned by)\s+(W\d\d)\b', re.IGNORECASE)
 LONG_LIVED: tuple[str, ...] = ()
-# The planning-records branch: direct pushes and no epic base, as rules.md states.
+# The planning-records branch: direct pushes and no epic base, as Planning-Records Branch in artifacts/delivery-branches.md states.
 RECORDS_BRANCH = 'engineering'
 
 

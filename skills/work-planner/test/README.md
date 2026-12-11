@@ -136,6 +136,7 @@ One row per script in `../scripts`, then one per document the tests read. The ta
 | `artifacts/` | [test_board_status](test_board_status.py), [test_checkouts](test_checkouts.py), [test_command_contracts](test_command_contracts.py), [test_documents](test_documents.py) |
 | [pull-request](../artifacts/pull-request.md) | [test_merge_outcomes](test_merge_outcomes.py) |
 | [epic-integration](../protocols/epic-integration.md) | [test_merge_outcomes](test_merge_outcomes.py) |
+| [task-pull-request-merge](../protocols/task-pull-request-merge.md) | [test_merge_outcomes](test_merge_outcomes.py) |
 | [hotfix](../artifacts/hotfix.md) | [test_kind_operations](test_kind_operations.py) |
 | [work-kind](../artifacts/work-kind.md) | [test_kind_operations](test_kind_operations.py) |
 | [delivery-branches](../artifacts/delivery-branches.md) | [test_worktrees](test_worktrees.py) |

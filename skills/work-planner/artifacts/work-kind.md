@@ -1,6 +1,6 @@
 # Work Kind
 
-Each kind of work, as its [Registration](#registration) lists it, and the two operations several kinds supply: each step links each supplying kind's operation by name, then the general route for any other kind.
+Each kind of work, as its [Registration](#registration) lists it, and the operations several kinds supply: each step links each supplying kind's operation by name, then the general route for any other kind.
 
 ## Operations
 
@@ -11,6 +11,7 @@ One issue body populated to its kind's template, providing the [Body](issue-body
 #### 1. Select Population Route
 
 - Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, any current body and the output path, for the [Item Work Kind](#item-work-kind).
+- For a proposal, Apply [Populate Proposal Body](proposal-body.md#populate-proposal-body "ƒ") with them.
 - For an initiative, Apply [Populate Initiative Issue Body](initiative-issue-body.md#populate-initiative-issue-body "ƒ") with them.
 - For an epic, Apply [Populate Epic Issue Body](epic-issue-body.md#populate-epic-issue-body "ƒ") with them.
 - For a standalone issue, Apply [Populate Standalone Body](standalone-body.md#populate-standalone-body "ƒ") with them.
@@ -31,6 +32,18 @@ One issue body checked against its kind's template and conditions, providing [Fo
 - For any other kind, Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") with them and the [kind conditions](issue-body.md#kind-conditions) its body artifact's Fields state.
 - Provide the findings and corrected body the applied operation provides.
 
+### Tick Criteria
+
+One body's verified criteria and completed rows ticked, providing the resulting body and each criterion refused as not ready to verify.
+
+#### 1. Select Tick Route
+
+- Use the [Operation Inputs](#operation-inputs): the issue record, its fetched delivery evidence, the verified criterion ids and the output path, for the [Item Work Kind](#item-work-kind).
+- For an initiative, Apply [Tick Initiative Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ") with them and the initiative's [pull request records](initiative-issue-body.md#pull-request-records).
+- For an epic, Apply [Tick Epic Criteria](epic-issue-body.md#tick-epic-criteria "ƒ") with them and the epic's [initiative record](epic-issue-body.md#initiative-record).
+- For any other kind, provide the body unchanged: its criteria are ticked as its delivery is recorded.
+- Provide the resulting body and refused criteria the applied operation provides.
+
 ## Fields
 
 ### Work Kind Definition
@@ -43,13 +56,13 @@ Each kind of work with what it is, then each artifact holding it, followed by th
 
 - **Proposal**  States the problem and the goal, with no Work Breakdown.
   - [Proposal](proposal.md)
-  - [Proposal Body](proposal-body.md)  [Validate Body](proposal-body.md#validate-proposal-body "ƒ")
+  - [Proposal Body](proposal-body.md)  [Populate Body](proposal-body.md#populate-proposal-body "ƒ"), [Validate Body](proposal-body.md#validate-proposal-body "ƒ")
 - **Initiative**  States a goal and lists its epics.
   - [Initiative](initiative.md)
-  - [Initiative Issue Body](initiative-issue-body.md)  [Populate Body](initiative-issue-body.md#populate-initiative-issue-body "ƒ"), [Validate Body](initiative-issue-body.md#validate-initiative-body "ƒ")
+  - [Initiative Issue Body](initiative-issue-body.md)  [Populate Body](initiative-issue-body.md#populate-initiative-issue-body "ƒ"), [Validate Body](initiative-issue-body.md#validate-initiative-body "ƒ"), [Tick Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ")
 - **Epic**  Lists its tasks in a Work Breakdown table.
   - [Epic](epic.md)
-  - [Epic Issue Body](epic-issue-body.md)  [Populate Body](epic-issue-body.md#populate-epic-issue-body "ƒ"), [Validate Body](epic-issue-body.md#validate-epic-body "ƒ")
+  - [Epic Issue Body](epic-issue-body.md)  [Populate Body](epic-issue-body.md#populate-epic-issue-body "ƒ"), [Validate Body](epic-issue-body.md#validate-epic-body "ƒ"), [Tick Criteria](epic-issue-body.md#tick-epic-criteria "ƒ")
 - **Task**  One pull request's worth of work.
   - [Task Body](task-body.md)
 - **Standalone issue**  Work outside any initiative.

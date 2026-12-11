@@ -1,6 +1,7 @@
 """The installed prose API exposes complete inputs and directed reading paths, Work Priority, Proposal and Test Plan
 each define what every other file reaching it links, Proposals Board alone selects and creates the proposals
 board, and every document naming a config/ declaration reads it on the tooling branch."""
+import html
 import json
 import re
 import tempfile
@@ -375,21 +376,23 @@ class InitiativeInputs(unittest.TestCase):
                     elif "sync.py '[**&lt;initiative-json-file&gt;**]" in block:
                         found += 1
                         self.assertIn('--prs', block)
-        self.assertGreaterEqual(found, 5)
+        self.assertGreaterEqual(found, 2)
 
     def test_the_inputs_reach_through_every_intermediate(self):
         needs = initiative_inputs()
         for key in (('acceptance-criteria.md', 'tick-verified-criteria'), ('task-merge.md', ''),
-                    ('delivery-branches.md', 'update-epic-base'), ('pull-request.md', 'merge-task-pull-requests')):
+                    ('delivery-branches.md', 'update-epic-base'), ('task-pull-request-merge.md', '')):
             with self.subTest(callable=key):
                 self.assertIn(key, needs)
 
     def test_every_call_names_the_input(self):
+        """Work Kind's Registration declares which operations a kind supplies and calls none of them."""
         needs = initiative_inputs()
+        declared = {number - 1 for number in registration_lines()}
         for path in self.documents():
             lines, fenced, _ = checker.scan(path)
             for index, line in enumerate(lines):
-                if fenced[index] or NO_INITIATIVE.search(line):
+                if fenced[index] or NO_INITIATIVE.search(line) or (path == KIND and index in declared):
                     continue
                 for target in calls(path, line):
                     if target in needs:
@@ -807,3 +810,189 @@ class InitiativeBranchHome(unittest.TestCase):
                       for _, target in checker.targets(path, lines, fenced)}
             with self.subTest(file=str(path.relative_to(ROOT))):
                 self.assertIn(DELIVERY_BRANCHES.resolve(), linked)
+
+
+# A script's first argument after its path: a subcommand word or the placeholder of the record it reads.
+FIRST_ARGUMENT = re.compile(r"""scripts/([\w-]+)\.py["']?\s+(?:'(<[\w-]+>)'|"(<[\w-]+>)"|(<[\w-]+>)|([a-z][\w-]*)\b)""")
+
+
+def invocation_shapes():
+    """Each command specification running a script, by the script and its first argument, as file and title.
+    An invocation opening with a flag is told apart by its flags, so it takes no shape here."""
+    shapes = {}
+    for path in sorted(ROOT.rglob('*.md')):
+        if 'test' in path.relative_to(ROOT).parts:
+            continue
+        lines, _, headings = checker.scan(path)
+        for first, last in checker.scan_blocks(lines).invocations:
+            block = '\n'.join(lines[first:last + 1]).replace('&#92;\n', ' ')
+            visible = html.unescape(checker.ARGUMENT_LINK.sub(lambda match: match[1], block))
+            match = FIRST_ARGUMENT.search(visible)
+            if not match:
+                continue
+            title = [name for index, _, name in headings if index < first][-1]
+            argument = next(group for group in match.groups()[1:] if group)
+            shapes.setdefault((match[1], argument), []).append(f'{path.relative_to(ROOT)}#{checker.anchor_of(title)}')
+    return shapes
+
+
+class OneSpecificationPerInvocation(unittest.TestCase):
+    """A script run on one record or subcommand has one command specification, which every caller runs."""
+
+    def test_each_invocation_shape_has_one_specification(self):
+        shapes = invocation_shapes()
+        self.assertIn(('sync', '<epic-json-file>'), shapes)
+        self.assertIn(('sync', '<initiative-json-file>'), shapes)
+        for shape, homes in sorted(shapes.items()):
+            with self.subTest(shape=shape):
+                self.assertEqual(len(homes), 1, homes)
+
+    def test_the_epic_sync_is_specified_in_the_epic_body(self):
+        self.assertEqual(invocation_shapes()[('sync', '<epic-json-file>')],
+                         ['artifacts/epic-issue-body.md#sync-epic'])
+
+    def test_the_shape_reads_a_subcommand_and_a_record(self):
+        for text, shape in (("scripts/lane.py\" read 'x'", ('lane', 'read')),
+                            ("scripts/sync.py '<epic-json-file>' --fix", ('sync', '<epic-json-file>'))):
+            with self.subTest(text=text):
+                match = FIRST_ARGUMENT.search(text)
+                self.assertEqual((match[1], next(group for group in match.groups()[1:] if group)), shape)
+        self.assertIsNone(FIRST_ARGUMENT.search("scripts/deliver.py --epic 'x'"))
+
+
+def operation_body(path, title):
+    """The lines of one level-three section."""
+    lines, _, headings = checker.scan(path)
+    start = next(index for index, level, name in headings if level == 3 and name == title)
+    return '\n'.join(lines[start + 1:checker.heading_end(headings, start, 3, len(lines))])
+
+
+REVIEW_PULL_REQUEST = '(../protocols/review-pull-request.md "ƒ")'
+
+
+class OperationsOwnTheirOutput(unittest.TestCase):
+    """Each mode and protocol reaches the output another subject owns through that subject's operation or the
+    protocol owning the change, rather than producing it inline."""
+
+    def test_change_overview_applies_the_overview_population(self):
+        overview = ROOT / 'artifacts' / 'architecture-overview.md'
+        self.assertIn('Populate Architecture Overview', {title for _, level, title in checker.scan(overview)[2]
+                                                         if level == 3})
+        body = operation_body(overview, 'Populate Architecture Overview')
+        self.assertIn('[Template](#template)', body)
+        self.assertIn('About two hundred lines', body)
+        protocol = (ROOT / 'protocols' / 'change-overview.md').read_text()
+        self.assertIn('Apply [Populate Architecture Overview](../artifacts/architecture-overview.md'
+                      '#populate-architecture-overview "ƒ")', protocol)
+        for rule in ('architecture-overview.md#template', 'architecture-overview.md#diagrams',
+                     'architecture-overview.md#code-references', 'About two hundred lines'):
+            with self.subTest(rule=rule):
+                self.assertNotIn(rule, protocol)
+
+    def test_sync_mode_follows_issue_delivery_and_review_pull_request(self):
+        text = (ROOT / 'modes' / 'sync-mode.md').read_text()
+        self.assertIn('Follow [Issue Delivery](../protocols/issue-delivery.md "ƒ")', text)
+        self.assertIn('Follow [Review Pull Request]' + REVIEW_PULL_REQUEST, text)
+        self.assertNotIn('#sync-task-issue', text)
+
+    def test_align_mode_follows_review_pull_request(self):
+        self.assertIn('Follow [Review Pull Request]' + REVIEW_PULL_REQUEST,
+                      (ROOT / 'modes' / 'align-mode.md').read_text())
+
+    def test_every_draft_review_pull_request_is_opened_through_review_pull_request(self):
+        for folder in ('modes', 'protocols'):
+            for path in sorted((ROOT / folder).glob('*.md')):
+                if path.name == 'review-pull-request.md':
+                    continue
+                lines, fenced, _ = checker.scan(path)
+                for index, line in enumerate(lines):
+                    if not fenced[index] and re.search(r'(?i)\bdraft review pull request', line):
+                        with self.subTest(line=f'{path.relative_to(ROOT)}:{index + 1}'):
+                            self.assertIn('review-pull-request.md "ƒ")', line)
+
+    def test_proposal_population_is_the_proposal_body_operation(self):
+        text = (ROOT / 'modes' / 'propose-mode.md').read_text()
+        self.assertIn('Apply [Populate Proposal Body](../artifacts/proposal-body.md#populate-proposal-body "ƒ")', text)
+        self.assertNotIn('proposal-body.md#template', text)
+
+
+class ProtocolShapedOperations(unittest.TestCase):
+    """A sequence changing several subjects is a protocol, and an artifact operation changes its own subject."""
+
+    def test_the_hot_fix_review_and_task_merge_are_protocols(self):
+        for name in ('hotfix-review.md', 'task-pull-request-merge.md'):
+            with self.subTest(protocol=name):
+                self.assertTrue((ROOT / 'protocols' / name).is_file())
+        merge = (ROOT / 'protocols' / 'task-pull-request-merge.md').read_text()
+        self.assertIn('#update-epic-base "ƒ")', merge)
+        self.assertIn('#update-task-branch "ƒ")', merge)
+
+    def test_no_artifact_holds_them_or_calls_a_protocol(self):
+        for path in sorted((ROOT / 'artifacts').glob('*.md')):
+            text = path.read_text()
+            titles = {title for _, _, title in checker.scan(path)[2]}
+            with self.subTest(file=path.name):
+                self.assertFalse({'Review Hot-fix Before Merge', 'Merge Task Pull Requests'} & titles)
+                self.assertNotIn('Follow [', text)
+                self.assertNotRegex(text, r'Hot-[Ff]ix Review|Task Pull Request Merge')
+
+    def test_pull_request_operations_update_no_branch(self):
+        text = (ROOT / 'artifacts' / 'pull-request.md').read_text()
+        self.assertNotIn('#update-epic-base', text)
+        self.assertNotIn('#update-task-branch', text)
+
+    def test_hot_fix_operations_change_only_its_board_item(self):
+        for name, body in (('Settle Hot-fix Board Status',
+                            operation_body(ROOT / 'artifacts' / 'hotfix.md', 'Settle Hot-fix Board Status')),):
+            with self.subTest(operation=name):
+                for call in ('#produce-agent-review', '#publish-planning-record', '#mark-review-ready',
+                             '#save-tracker-issue'):
+                    self.assertNotIn(call, body)
+
+    def test_reads_only_read(self):
+        for path, title in ((ROOT / 'artifacts' / 'delivery-evidence.md', 'Read Delivery Evidence'),
+                            (ROOT / 'artifacts' / 'epic.md', 'Inspect Epic Delivery')):
+            body = operation_body(path, title)
+            with self.subTest(operation=title):
+                self.assertNotIn('#publish-pull-request', body)
+                self.assertNotIn('#save-tracker-issue', body)
+
+
+PLANNING_RECORDS = re.compile(r'(?i)planning-records branch')
+
+
+class PlanningRecordsBranchHome(unittest.TestCase):
+    """Delivery Branches holds the planning-records branch rule beside the other branch rules, and Rules and every
+    other file naming the branch link it."""
+
+    def test_delivery_branches_holds_the_rule(self):
+        section = field(DELIVERY_BRANCHES, 'Planning-Records Branch')
+        self.assertIn('takes direct pushes and is never reviewed', section)
+        self.assertIn('opens no pull request', section)
+
+    def test_rules_links_it_without_restating_it(self):
+        rules = (ROOT / 'rules.md').read_text()
+        self.assertIn('(artifacts/delivery-branches.md#planning-records-branch)', rules)
+        self.assertNotIn('takes direct pushes', rules)
+
+    def test_no_file_links_the_rules_for_it(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertNotIn('rules.md#rules', path.read_text())
+
+    def test_every_file_naming_the_branch_links_delivery_branches(self):
+        naming = []
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
+                continue
+            lines, fenced, _ = checker.scan(path)
+            if not any(PLANNING_RECORDS.search(line) for index, line in enumerate(lines) if not fenced[index]):
+                continue
+            naming.append(str(path.relative_to(ROOT)))
+            linked = {(path.parent / target.partition('#')[0]).resolve()
+                      for _, target in checker.targets(path, lines, fenced)}
+            with self.subTest(file=naming[-1]):
+                self.assertIn(DELIVERY_BRANCHES.resolve(), linked)
+        self.assertIn('rules.md', naming)

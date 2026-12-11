@@ -21,21 +21,9 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 3. Draft the Body
 
-- Use the confirmed proposal context and selected output path.
-
-- Populate the [Template](../artifacts/proposal-body.md#template) from [Proposal Context](../artifacts/proposal-body.md#proposal-context) at the destination in [Output Body](../artifacts/proposal-body.md#output-body).
-- The complete body must meet the shared [Body](../artifacts/issue-body.md#body) conditions, and its labels must meet [Labels](../artifacts/issue-body.md#labels).
-- The title must meet the shared [Titles](../artifacts/issue-body.md#titles) conditions and the proposal [Titles](../artifacts/proposal-body.md#titles).
-- The Problem must meet the shared [Problem and Proposal](../artifacts/issue-body.md#problem-and-proposal) conditions.
-- All populated fields must meet [Fields](../artifacts/proposal-body.md#fields).
-
-- Retain the populated [Output Body](../artifacts/proposal-body.md#output-body) for publication.
-
-- The local file is the source for the issue.
-
 - Apply [Select Tracker Number](../artifacts/issue.md#select-tracker-number "ƒ") with the proposal prefix letter, and carry the provided proposal number in the title.
-- The goal clauses are the clauses the user confirmed. The Non-Goals are the boundary.
-- The design, the acceptance criteria, and the breakdown belong to a later goal.
+- Apply [Populate Proposal Body](../artifacts/proposal-body.md#populate-proposal-body "ƒ") with the confirmed [Proposal Context](../artifacts/proposal-body.md#proposal-context), that title and the selected output path.
+- Retain the provided [Output Body](../artifacts/proposal-body.md#output-body) for publication.
 
 ### 4. Validate
 
