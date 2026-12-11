@@ -135,7 +135,7 @@ Provide [Worktree Result](#worktree-result) with the selected detached worktree 
 
 ### Adopt Initiative Branch
 
-A declared initiative branch present in the adopting repository, the one whose remote the [project checkout](#project-checkout) it runs in fetches from, and every open epic review pull request of that repository into its long-lived branch targeting it. Each repository the initiative changes runs it in its own project checkout. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
+A declared initiative branch present in the adopting repository, the one whose remote the [project checkout](#project-checkout) it runs in fetches from, and every open epic review pull request of that repository into its long-lived branch targeting it, in each repository [Initiative Branches](#initiative-branches) places one. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
 
 #### 1. Require the Declaration
 
@@ -150,7 +150,7 @@ Require the [initiative record](#initiative-record) to declare the branch, as [I
 #### 3. Retarget Open Epic Reviews
 
 - Apply [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") for the initiative the [initiative record](#initiative-record) names.
-- For each open epic review pull request among them in the adopting repository, whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base. A review in another repository is retargeted by that repository's own run.
+- For each open epic review pull request among them in the adopting repository, whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
 - An epic review already merged into the long-lived branch is not retargeted.
 
 #### 4. Provide Adopted Branch

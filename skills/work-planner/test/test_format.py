@@ -1110,8 +1110,9 @@ class InitiativeBranches(unittest.TestCase):
                               'it reads Branch: `i07/<long-lived branch>` at the start of a line', r.decide)
 
     def test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project(self):
-        """The lines are checked against the config/branches of the --project checkout, a checkout of one
-        repository the initiative changes; one of any other repository leaves them unchecked."""
+        """With no epic linked, the initiative's own o/r is the repository holding it: a checkout of o/r checks
+        the lines against its config/branches, no --project checks nothing, and a checkout of o/elsewhere is set
+        aside, leaving the lines unchecked for want of a checkout of o/r."""
         from fixtures import declared, git
         given = self.initiative('Branch: `i07/main`', 'Branch: `i07/mian`')
         with tempfile.TemporaryDirectory() as tmp:

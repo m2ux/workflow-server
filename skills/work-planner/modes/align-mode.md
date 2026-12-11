@@ -156,7 +156,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Use the provided long-lived target; for example, `main`, `i07/main` and `i07/e00/main` identify the same target.
   - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to point an open task pull request at its epic base.
   - When that pull request is not mergeable, Apply [Update Task Branch](../artifacts/delivery-branches.md#update-task-branch "ƒ") with the epic base, task branch and the unit checkout holding it. A conflict is reported and the pull request stays open.
-  - An open pull request whose head is an epic base targets its [merge target](../artifacts/delivery-branches.md#merge-target). For an initiative that adopts an initiative branch, Apply [Adopt Initiative Branch](../artifacts/delivery-branches.md#adopt-initiative-branch "ƒ") in the project checkout of each repository the initiative changes with its [initiative record](../artifacts/delivery-branches.md#initiative-record) once its body declares it.
+  - An open pull request whose head is an epic base targets its [merge target](../artifacts/delivery-branches.md#merge-target). For an initiative that adopts an initiative branch, Apply [Adopt Initiative Branch](../artifacts/delivery-branches.md#adopt-initiative-branch "ƒ") in the project checkout of that pull request's repository, one whose epics change that long-lived branch as [Initiative Branches](../artifacts/delivery-branches.md#initiative-branches) states, with its [initiative record](../artifacts/delivery-branches.md#initiative-record) once its body declares it.
   - A merged pull request is left as merged.
   - A base that is none of these is put to the user.
 
