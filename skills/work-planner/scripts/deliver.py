@@ -104,7 +104,7 @@ from collections import Counter
 from datetime import date as day
 from pathlib import Path
 
-from board import Board, Outputs, epic_state, in_flight, linked_issue, tags, units
+from board import Board, Outputs, declarations, epic_state, in_flight, linked_issue, tags, units
 from deps import BRANCH, read_components
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
@@ -395,9 +395,7 @@ def survey(args: argparse.Namespace) -> int:
             epics.setdefault(parsed[0], {})[f'E{parsed[1]}'] = key
         elif parsed and not parsed[1]:
             sources[(key[0].lower(), parsed[0])] = initiative_branches(issue)
-    declarations = {initiative: branches for (repo, initiative), branches in sources.items()
-                    if branches and (not repository or repo == repository.lower())}
-    board = Board(issues, [], home, prs, Outputs(args.project, declarations))
+    board = Board(issues, [], home, prs, Outputs(args.project, declarations(issues, repository)))
 
     when = args.date or day.today().isoformat()
     available = held = waiting = unreadable = undeclared = invalid = 0

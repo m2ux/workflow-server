@@ -80,6 +80,30 @@ class RowPrerequisites(unittest.TestCase):
         self.assertIn('consumer: I02:E00:W01 o/other#9 available on o/other main by o/other#12',
                       board.outputs.lines)
 
+    def test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch(self):
+        """The producer's epic review merges its base into i02/main, which its initiative declares; the long-lived
+        branch receives it only through the initiative review, so a consumer of the same initiative reads the
+        initiative branch, and an initiative declaring none leaves it waiting on main."""
+        upstream = issue(2, '[I02:E00] Producer: Work', repo='o/other', body=epic_body(
+            (f"[W01]({url('pull', 9, 'o/other')})", 'Produce', '')))
+        key = ('o/r', 3)
+        dependency = f"[I02:E00:W01]({url('issues', 2, 'o/other')})"
+        consumer = issue(3, '[I02:E01] Consumer: Work', body=epic_body(('W01', 'Consume', dependency)))
+        pulls = [pr(9, '[I02:E00] Produce', merged='2026-01-01T00:00:00Z', repo='o/other',
+                    base='i02/e00/main', head='i02/e00/w01-produce'),
+                 pr(12, '[I02:E00] Producer', merged='2026-01-02T00:00:00Z', repo='o/other',
+                    base='i02/main', head='i02/e00/main')]
+        rows = initiative_body((f"[E00]({url('issues', 2, 'o/other')})", ''), (f"[E01]({url('issues', 3)})", ''))
+        for declaration, answer in (('Branch: `i02/main`', Resolution.MET), ('', Resolution.UNMET)):
+            with self.subTest(declaration=declaration):
+                parent = issue(1, '[I02] Shared: Initiative',
+                               body=f'## Overview\n\nOne merge.\n\n{declaration}\n\n{rows}')
+                board = Board({('o/other', 2): upstream, key: consumer, ('o/r', 1): parent}, [], 'o/r', pulls)
+                self.assertIs(board.met(dependency, key, {}, 'consumer'), answer)
+                if answer is Resolution.MET:
+                    self.assertIn('consumer: I02:E00:W01 o/other#9 available on o/other i02/main by o/other#12',
+                                  board.outputs.lines)
+
     def test_a_cross_repository_commit_needs_checkout_ancestry_evidence(self):
         upstream = issue(2, '[I02:E00] Producer: Work', repo='o/other', body=epic_body(
             (f"[W01]({url('commit', 'b41c0bf3e2201452ba9b9fffe6c681b157a5e946', 'o/other')})",
