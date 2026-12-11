@@ -108,13 +108,10 @@ The closable report establishes normal delivery readiness. Completing the issue 
 import argparse
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
-from typing import NamedTuple
 
-from tooling import (TOOLING_BRANCH, Branches, git, long_lived_names, origin_repository,
-                     read_branches)
+from tooling import TOOLING_BRANCH, git, long_lived_names, read_branches
 from initiative_branch import EPIC_BASE, branches as declared_branches, merge_target, repositories
 from format import (Review, Template, AC, LINK, TICK, cell, cells, cited, id_cell,
                     join_sections, row, row_id, split_sections)

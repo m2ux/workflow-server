@@ -118,5 +118,9 @@ class Command(unittest.TestCase):
         self.assertIn('required section missing: Test Plan', self.run_on(body(INITIATIVE_REVIEW)).stdout)
 
 
+    def test_a_lower_case_target_line_alone_is_reported(self):
+        lines = TASK[:3] + ['target: `main`', ''] + TASK[3:]
+        self.assertEqual(findings(body(lines)), ['Overview: hot-fix issue field the template does not carry'])
+
 if __name__ == '__main__':
     unittest.main()

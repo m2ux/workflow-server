@@ -37,7 +37,7 @@ def faults(issue: dict) -> list[str]:
     from format import split_sections  # format imports this module
     from format import label_lines, malformed_label  # format imports this module
     found = [malformed_label(line, 'Target', 'target branch', '<long-lived branch>')
-             for line in label_lines(issue.get('body') or '', 'Target')[1]]
+             for line in label_lines(issue.get('body') or '', 'Target', any_case=True)[1]]
     named = _targets(issue)
     if len(named) != 1:
         found.append(f'{len(named) or "no"} Target: lines in the Overview; it names one target branch')
@@ -69,7 +69,7 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
     from format import label_lines  # format imports this module
-    return label_lines(issue.get('body') or '', 'Target')[0]
+    return label_lines(issue.get('body') or '', 'Target', any_case=True)[0]
 
 
 def target(issue: dict) -> str:
@@ -79,11 +79,11 @@ def target(issue: dict) -> str:
 
 
 def issue_fields(body: str) -> list[str]:
-    """Each section of a pull request body holding a line opening with the Target: label, as format.label_field finds it, outside fenced code,
+    """Each section of a pull request body holding a line opening with the Target: label in any case, as format.label_field finds it, outside fenced code,
     the field a hot-fix's Overview carries."""
     from format import label_field, prose, split_sections  # format imports this module
     _, sections = split_sections((body or '').replace('\r\n', '\n'))
-    field = label_field('Target')
+    field = label_field('Target', any_case=True)
     held = [heading for heading, lines in sections if any(field.match(line) for line in prose(lines))]
     return list(dict.fromkeys(held))
 

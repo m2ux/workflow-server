@@ -1177,6 +1177,26 @@ class InitiativeBranches(unittest.TestCase):
         self.assertIn('--project repeats for an initiative only, one checkout per repository holding an epic; '
                       'the epic takes one', done.stderr)
 
+    def test_a_run_reads_and_names_the_declaration_its_kind_checks(self):
+        """An initiative run reads config/branches and names that source alone; an epic run names the required
+        criteria alone."""
+        from fixtures import declared, git
+        given = self.initiative('Branch: `i07/main`')
+        epic = issue(2, '[I07:E00] Queue Plan: Epic', body='## Overview\n\nWork.\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = declared(root, 'main')
+            git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+            outputs = {}
+            for name, record in (('initiative', given), ('epic', epic)):
+                path = root / f'{name}.json'
+                path.write_text(json.dumps(record))
+                outputs[name] = run('format.py', str(path), *project).stdout
+        self.assertIn('source: config/branches at', outputs['initiative'])
+        self.assertNotIn('config/required-criteria.json', outputs['initiative'])
+        self.assertIn('source: config/required-criteria.json at', outputs['epic'])
+        self.assertNotIn('source: config/branches', outputs['epic'])
+
     def test_prose_opening_with_the_word_branch_is_no_declaration(self):
         r = Review(self.initiative('One merge reaches\nbranch: develop gets it once the review merges.'))
         r.run()

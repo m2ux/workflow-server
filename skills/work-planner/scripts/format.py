@@ -108,15 +108,12 @@ import argparse
 import difflib
 import json
 import re
-import subprocess
 import sys
 from pathlib import Path
-from typing import NamedTuple
 
 from lane import read_lanes
 from kinds import KINDS, interface, kind_of
-from tooling import (DECLARATION, DECLARED_FIELDS, TOOLING_BRANCH, Required, git, origin_repository,
-                     read_branches, required_criteria)
+from tooling import Required, origin_repository, read_branches, required_criteria
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / 'artifacts'
 BODY_ARTIFACTS = {
@@ -286,16 +283,18 @@ def overview_lines(body: str) -> list[str]:
     return prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
 
 
-def label_field(label: str) -> re.Pattern:
-    """A line opening with label and a colon, capitalised as declared: plain, indented, bulleted or bold."""
-    return re.compile(rf'^\s*(?:[-*+]\s+)?(?:\*\*|__)?{re.escape(label)}:')
+def label_field(label: str, any_case: bool = False) -> re.Pattern:
+    """A line opening with label and a colon: plain, indented, bulleted or bold, and capitalised as declared,
+    or in any case where any_case holds, as a kind declares its field. The hot-fix's Target: is read in any
+    case; the initiative's Branch: is read capitalised, so prose opening with the word branch is no field."""
+    return re.compile(rf'^\s*(?:[-*+]\s+)?(?:\*\*|__)?{re.escape(label)}:', re.I if any_case else 0)
 
 
-def label_lines(body: str, label: str) -> tuple[list[str], list[str]]:
+def label_lines(body: str, label: str, any_case: bool = False) -> tuple[list[str], list[str]]:
     """The value each `<label>: `<value>`` line of the body's Overview names, in order, outside fenced code,
     and each other Overview line opening with the label, which declares nothing, as label_field finds it."""
     declared = re.compile(rf'^{re.escape(label)}: `([^`\s]+)`\s*$')
-    field = label_field(label)
+    field = label_field(label, any_case)
     values, malformed = [], []
     for line in overview_lines(body):
         if found := declared.match(line):
@@ -418,7 +417,8 @@ def refs(numbers: list[int]) -> str:
 class Review:
     def __init__(self, issue: dict, initiative: dict | None = None, epics: list[dict] | None = None,
                  prs: list[dict] | None = None, required: Required | None = None,
-                 files: dict[int, list[str]] | None = None, branches: list | None = None):
+                 files: dict[int, list[str]] | None = None, branches: list | None = None,
+                 projects: list[str] | None = None):
         self.issue = issue
         self.initiative = initiative
         self.epics = {e['number']: title_name(e['title']) for e in epics or []}
@@ -427,6 +427,11 @@ class Review:
         # For each --project checkout, the long-lived branches its config/branches declares, as
         # tooling.read_branches reads them, and the repository its origin names; None without --project.
         self.branches = branches
+        # The --project checkouts, read for the declaration the issue's kind checks: required criteria for
+        # an epic, from the one checkout, and config/branches for an initiative, from each.
+        self.projects = projects or []
+        # The source of each declaration read, as the run prints it.
+        self.sources: list[str] = []
         self.files = files or {}
         self.fixed: list[str] = []
         self.apply: list[str] = []
@@ -545,6 +550,9 @@ class Review:
                 self.decide.append(f'body follows the {other} template, not the {self.kind} one')
                 return body
 
+        if len(self.projects) > 1 and self.kind != 'initiative':
+            sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
+                     f'the {self.kind} takes one')
         if '\n'.join(preamble).strip():
             self.decide.append('text before the first section')
         for h in template.headings:
@@ -605,6 +613,9 @@ class Review:
         """The Initiative Branch field's validity: each fault initiative_branch.faults finds in the Branch: lines,
         against the --project checkouts."""
         from initiative_branch import faults  # initiative_branch imports this module
+        if self.branches is None and self.projects:
+            self.branches = [(read_branches(project), origin_repository(project)) for project in self.projects]
+            self.sources.extend(names.source for names, _ in self.branches)
         self.decide.extend(faults(self.issue, self.branches))
 
     def check_initiative_criteria(self, lines: list[str]) -> None:
@@ -762,6 +773,9 @@ class Review:
         reach is measured from the pull requests naming this epic; without them nothing is lacking. A
         pull request reaching the branch whose changed files are unknown leaves the criterion
         unevaluable while no other is known to change a declared path."""
+        if self.required is None and self.projects:
+            self.required = required_criteria(self.projects[0])
+            self.sources.append(self.required.source)
         if self.required is None:
             return
         if self.required.unevaluable:
@@ -1129,24 +1143,19 @@ def main() -> int:
     initiative = json.loads(Path(args.initiative).read_text()) if args.initiative else None
     epics = [json.loads(Path(e).read_text()) for e in args.epic or []]
     prs = [json.loads(l) for l in Path(args.prs).read_text().splitlines() if l.strip()] if args.prs else None
-    required = required_criteria(args.project[0]) if args.project else None
-    branches = [(read_branches(project), origin_repository(project)) for project in args.project] or None
     files = {}
     for given in args.files:
         number, _, path = given.partition('=')
         if not number.isdigit() or not path:
             sys.exit(f'--files {given}: expected NUMBER=FILE')
         files[int(number)] = [l.strip() for l in Path(path).read_text().splitlines() if l.strip()]
-    review = Review(issue, initiative, epics, prs, required, files, branches)
+    review = Review(issue, initiative, epics, prs, files=files, projects=args.project)
     fixed = review.run()
     kind = getattr(review, 'kind', None) or 'unknown kind'
-    if len(args.project) > 1 and kind != 'initiative':
-        sys.exit(f'--project repeats for an initiative only, one checkout per repository holding an epic; '
-                 f'the {kind} takes one')
     print(f"#{issue.get('number')} {kind} ({issue.get('state')}): {len(review.fixed)} fixed, "
           f"{len(review.apply)} to apply, {len(review.decide)} to decide")
-    if required:
-        print(f'  source: {required.source}')
+    for source in review.sources:
+        print(f'  source: {source}')
     for name, items in (('fixed', review.fixed), ('apply', review.apply), ('decide', review.decide)):
         for item in items:
             print(f'  {name}: {item}')
