@@ -16,7 +16,6 @@ from priority import label as _label
 
 _TAG = re.compile(r'^\[(F\d\d)\]')
 _PRIORITY = 10
-_TARGET = re.compile(r'^Target: `([^`\s]+)`\s*$')
 _ITEM = re.compile(r'^(?:[-*+]|\d+[.)])\s')
 _TARGET_FIELD = re.compile(r'^\s*Target:', re.I)
 
@@ -68,10 +67,8 @@ def board_status(issue: dict, held: str | None, delivering: list[dict], reviews:
 
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
-    from format import prose, split_sections  # format imports this module
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    lines = prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
-    return [found[1] for line in lines if (found := _TARGET.match(line))]
+    from format import overview_values  # format imports this module
+    return overview_values(issue.get('body') or '', 'Target')
 
 
 def target(issue: dict) -> str:

@@ -1069,3 +1069,39 @@ class RegisteredKinds(unittest.TestCase):
         self.assertEqual(r.apply, [])
         self.assertIn('type:stand-in on a title without the stand-in tag: retitle it as a stand-in, '
                       'or remove the label', r.decide)
+
+
+class InitiativeBranches(unittest.TestCase):
+    """An initiative declares an initiative branch, i<its number>/<long-lived branch>, in a Branch: line of its
+    Overview, one per long-lived branch."""
+
+    def initiative(self, *declarations: str) -> dict:
+        lines = '\n\n'.join(declarations)
+        return issue(1, '[I07] Queue Plan: Initiative',
+                     body=f'## Overview\n\nOne merge.\n\n{lines}\n\n## Problem\n\n- **Gap.**\n  Evidence.\n')
+
+    def test_each_branch_line_maps_its_long_lived_branch(self):
+        from format import initiative_branches
+        found = initiative_branches(self.initiative('Branch: `i07/main`', 'Branch: `i07/workflows`'))
+        self.assertEqual(found, {'main': 'i07/main', 'workflows': 'i07/workflows'})
+        self.assertEqual(initiative_branches(self.initiative()), {})
+
+    def test_a_line_of_another_form_declares_nothing_and_is_left_to_decide(self):
+        from format import initiative_branches
+        for value in ('i08/main', 'main', 'i07/e00/main', 'i07/e01'):
+            with self.subTest(value=value):
+                given = self.initiative(f'Branch: `{value}`')
+                self.assertEqual(initiative_branches(given), {})
+                r = Review(given)
+                r.run()
+                self.assertIn(f'Branch: `{value}` names no initiative branch; it is i07/<long-lived branch>',
+                              r.decide)
+
+    def test_one_branch_per_long_lived_branch(self):
+        r = Review(self.initiative('Branch: `i07/main`', 'Branch: `i07/main`'))
+        r.run()
+        self.assertIn('Branch: `i07/main` repeats main; an initiative has one branch per long-lived branch',
+                      r.decide)
+        r = Review(self.initiative('Branch: `i07/main`'))
+        r.run()
+        self.assertFalse([d for d in r.decide if d.startswith('Branch:')])

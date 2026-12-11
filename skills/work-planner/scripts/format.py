@@ -92,6 +92,8 @@ Left to decide, since each needs new content or a judgement:
     subtitle runs past ten
   - an issue several row ids link, which backs several tasks and so belongs under References
   - an unfilled {{...}} field or #E00 placeholder
+  - an initiative Overview's Branch: line naming no initiative branch, i<its number>/<long-lived branch>,
+    or naming a long-lived branch another Branch: line names
   - a Work Breakdown reference to an epic that cannot be linked: one of another initiative, one the
     initiative's table does not list, or any at all when an epic is checked without --initiative
   - an epic lacking a criterion its project requires, and required criteria that are unevaluable
@@ -270,6 +272,49 @@ def epic_issues(body: str) -> dict[str, int]:
         if epic:
             found[epic[1]] = int(epic[2])
     return found
+
+
+def overview_values(body: str, field: str) -> list[str]:
+    """The value each `<field>: `<value>`` line of the body's Overview names, in order, outside fenced code."""
+    _, sections = split_sections((body or '').replace('\r\n', '\n'))
+    lines = prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
+    pattern = re.compile(rf'^{re.escape(field)}: `([^`\s]+)`\s*$')
+    return [found[1] for line in lines if (found := pattern.match(line))]
+
+
+# An initiative branch: i<initiative-number>/<long-lived branch>, as Initiative Branches in
+# artifacts/delivery-branches.md names it.
+INITIATIVE_BRANCH = re.compile(r'^i(\d\d)/(?!e\d\d$)([^/]+)$')
+
+
+def initiative_branches(initiative: dict) -> dict[str, str]:
+    """Each long-lived branch the initiative declares an initiative branch for, mapped to that branch: every
+    Branch: line of its Overview naming i<its number>/<long-lived>. A line of any other form declares nothing,
+    and an initiative with none has no initiative branch."""
+    number = PREFIX.match(initiative.get('title') or '')
+    found = {}
+    for value in overview_values(initiative.get('body') or '', 'Branch'):
+        named = INITIATIVE_BRANCH.match(value)
+        if number and named and f'I{named[1]}' == number[1]:
+            found.setdefault(named[2], value)
+    return found
+
+
+def branch_faults(initiative: dict) -> list[str]:
+    """Each Branch: line of an initiative's Overview that declares no initiative branch, and each long-lived
+    branch two of them name."""
+    number = PREFIX.match(initiative.get('title') or '')
+    own = number[1][1:] if number else 'NN'
+    faults, seen = [], set()
+    for value in overview_values(initiative.get('body') or '', 'Branch'):
+        named = INITIATIVE_BRANCH.match(value)
+        if not named or named[1] != own:
+            faults.append(f'Branch: `{value}` names no initiative branch; it is i{own}/<long-lived branch>')
+        elif named[2] in seen:
+            faults.append(f'Branch: `{value}` repeats {named[2]}; an initiative has one branch per long-lived branch')
+        else:
+            seen.add(named[2])
+    return faults
 
 
 def initiative_rows(body: str) -> list[str]:
@@ -606,6 +651,8 @@ class Review:
                 self.check_references(section[1])
 
         self.check_outcomes(sections)
+        if self.kind == 'initiative':
+            self.decide.extend(branch_faults(self.issue))
         if self.kind == 'epic':
             self.check_required({h: lines for h, lines in sections}.get('Acceptance Criteria', []))
         self.check_history(sections)
