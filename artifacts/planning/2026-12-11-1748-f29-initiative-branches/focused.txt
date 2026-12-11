@@ -1,12 +1,11 @@
 test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it (test_deliver.Survey.test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it) ... ok
 test_a_consumer_without_a_base_reads_its_initiative_branch (test_deliver.ProducerOutputs.test_a_consumer_without_a_base_reads_its_initiative_branch) ... ok
-test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_board_queue.Queue.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
-The queue reads a prerequisite's closure, which Sync Epic allows once its base has merged into the ... ok
+test_a_sync_missing_the_record_of_a_declaration_is_refused (test_sync.InitiativeBranch.test_a_sync_missing_the_record_of_a_declaration_is_refused)
+Without its initiative, an epic would read a declared initiative branch as none; without its pull ... ok
 test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered (test_sync.InitiativeBranch.test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered) ... ok
 test_an_epic_review_into_the_initiative_branch_delivers_the_epic (test_sync.InitiativeBranch.test_an_epic_review_into_the_initiative_branch_delivers_the_epic) ... ok
 test_an_initiative_declaring_no_branch_keeps_the_long_lived_target (test_sync.InitiativeBranch.test_an_initiative_declaring_no_branch_keeps_the_long_lived_target) ... ok
 test_an_initiative_review_into_another_branch_is_reported (test_sync.InitiativeBranch.test_an_initiative_review_into_another_branch_is_reported) ... ok
-test_an_initiative_synced_without_pull_requests_leaves_its_merge_unchecked (test_sync.InitiativeBranch.test_an_initiative_synced_without_pull_requests_leaves_its_merge_unchecked) ... ok
 test_an_open_epic_review_into_the_initiative_branch_is_named (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_initiative_branch_is_named) ... ok
 test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged) ... ok
 test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_initiative_is_refused) ... ok
@@ -20,8 +19,13 @@ test_delivery_branches_defines_the_branch_and_its_name (test_documents.Initiativ
 test_every_file_naming_an_initiative_branch_links_its_definition (test_documents.InitiativeBranchHome.test_every_file_naming_an_initiative_branch_links_its_definition) ... ok
 test_no_other_file_heads_the_definition (test_documents.InitiativeBranchHome.test_no_other_file_heads_the_definition) ... ok
 test_the_initiative_template_declares_it (test_documents.InitiativeBranchHome.test_the_initiative_template_declares_it) ... ok
+test_a_report_of_the_operation_is_not_a_call (test_documents.EpicDeliveryCallers.test_a_report_of_the_operation_is_not_a_call) ... ok
+test_initiative_syncs_pass_the_pull_request_records (test_documents.EpicDeliveryCallers.test_initiative_syncs_pass_the_pull_request_records)
+Sync Initiative reads an initiative review among its pull requests, so every call supplies them. ... ok
+test_sync_epic_calls_pass_the_epic_bases (test_documents.EpicDeliveryCallers.test_sync_epic_calls_pass_the_epic_bases) ... ok
+test_sync_epic_takes_the_epic_bases (test_documents.EpicDeliveryCallers.test_sync_epic_takes_the_epic_bases) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.966s
+Ran 24 tests in 2.166s
 
 OK
