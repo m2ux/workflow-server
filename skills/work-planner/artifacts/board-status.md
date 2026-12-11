@@ -70,7 +70,7 @@ The supplied comma-separated held task and epic issue numbers for In Progress, a
 
 ### Initiative Record
 
-The supplied complete current initiative JSON at its local file path. eg `issue-936.json`
+The supplied initiative issue JSON at its local file path, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Epic Records
 
@@ -124,7 +124,7 @@ An issue closed as completed is Done. Every board item whose issue is closed any
 
 ### Item Status
 
-An open issue stands In Review only with every acceptance criterion it carries ticked; an unticked criterion keeps it out of In Review whatever its pull requests' state. An open initiative whose criteria are all ticked is In Review. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress. An open hot-fix stands where its [Board Status](hotfix.md#board-status) places it.
+An open issue stands In Review only with every acceptance criterion it carries ticked; an unticked criterion keeps it out of In Review whatever its pull requests' state. An open initiative whose criteria are all ticked is In Review, whatever the agent review evidence on its [initiative reviews](pull-request.md#initiative-review), which leave draft after it as [State](pull-request.md#state) states. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress. An open hot-fix stands where its [Board Status](hotfix.md#board-status) places it.
 
 An open epic with a criterion unticked is In Progress while it is [active](board-queue.md#epic-activity). An inactive one keeps Ready or Backlog; In Progress and In Review become Backlog, and one not yet on the board is added at Backlog.
 

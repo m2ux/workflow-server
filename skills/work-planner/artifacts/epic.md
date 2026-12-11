@@ -18,7 +18,7 @@ Apply the initiative's [whole-epic dependency rule](initiative-issue-body.md#wor
 
 #### 3. Confirm Prerequisite Delivery
 
-Confirm from [Prerequisite Records](#prerequisite-records) that each prerequisite epic is closed as completed and every one of its bases has merged. Missing records leave the prerequisite unconfirmed.
+Confirm from [Prerequisite Records](#prerequisite-records) that each prerequisite epic is [delivered](#delivered-epic) and every one of its bases has [merged](delivery-branches.md#merge-target). Missing records leave the prerequisite unconfirmed.
 
 #### 4. Provide Prerequisite Evidence
 
@@ -79,6 +79,10 @@ Each prerequisite has its issue identity and completion state, expected delivery
 
 The epic is identified by its repository and issue number. Its state contains task delivery findings, criterion verification and ticks, open questions, expected delivery bases and their merges, and the revisions supporting the evidence. Integration readiness and completion are separate results, each with its unresolved conditions. An epic may be ready to integrate while one or more bases await merging.
 
+### Delivered Epic
+
+An epic is delivered once its issue is closed as completed, for its initiative's row, for the epics naming it as a prerequisite and for the queue. Its closure as completed requires every one of its bases [merged](delivery-branches.md#merge-target). An open epic, or one closed as not planned, is undelivered, including when every initiative criterion is ticked.
+
 ### Delivery Findings
 
 | Line | What it names |
@@ -116,7 +120,7 @@ The supplied complete current epic issue JSON. eg `issue-943.json`
 
 ### Initiative Record
 
-The supplied current issue JSON of the epic's initiative, whose Overview declares its [initiative branches](delivery-branches.md#initiative-branches), which the epic's bases are read against. eg `issue-936.json`
+The supplied current issue JSON of the epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it, whose initiative branches the epic's bases are read against.
 
 ### Initiative Evidence
 

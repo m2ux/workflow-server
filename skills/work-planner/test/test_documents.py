@@ -750,22 +750,43 @@ INITIATIVE_BRANCH = re.compile(r'(?i)initiative branch')
 
 
 class InitiativeBranchHome(unittest.TestCase):
-    """Delivery Branches defines the initiative branch, its name and the merge target an epic base takes from it;
-    the initiative template declares it; and every other file naming an initiative branch links its definition."""
+    """Delivery Branches defines where the initiative branch lives and the merge target an epic base takes from
+    it; the initiative body alone defines its declaration's form and validity; each links the other; and every
+    other file naming an initiative branch links its definition."""
 
-    def test_delivery_branches_defines_the_branch_and_its_name(self):
+    def test_delivery_branches_defines_where_the_branch_lives(self):
         section = field(DELIVERY_BRANCHES, 'Initiative Branches')
-        self.assertIn('`i<initiative-number>/<long-lived branch>`', section)
         self.assertIn('initiative-issue-body.md#initiative-branch', section)
+        self.assertNotIn('`i<initiative-number>/<long-lived branch>`', section)
         self.assertIn('initiative branch', field(DELIVERY_BRANCHES, 'Merge Target'))
         self.assertIn('#merge-target', field(DELIVERY_BRANCHES, 'Epic Bases'))
         self.assertIn('initiative branches', field(DELIVERY_BRANCHES, 'Branches'))
 
-    def test_the_initiative_template_declares_it(self):
+    def test_the_initiative_body_declares_its_form(self):
         template = field(INITIATIVE_BODY, 'Template')
         overview = template.split('## Overview', 1)[1].split('## Problem', 1)[0]
         self.assertRegex(overview, r'(?m)^Branch: `i\{\{NN\}\}/\{\{LONG_LIVED\}\}`$')
-        self.assertIn('delivery-branches.md#initiative-branches', field(INITIATIVE_BODY, 'Initiative Branch'))
+        section = field(INITIATIVE_BODY, 'Initiative Branch')
+        self.assertIn('`i<initiative-number>/<long-lived branch>`', section)
+        self.assertIn('delivery-branches.md#initiative-branches', section)
+
+    def test_no_other_file_states_the_declaration_form(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == INITIATIVE_BODY:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertNotIn('i<initiative-number>/<long-lived branch>', path.read_text())
+
+    def test_adoption_is_a_protocol(self):
+        """Adopting an initiative branch changes branches and pull requests together, so a protocol owns it
+        and Prepare Delivery Bases retargets nothing."""
+        self.assertTrue((ROOT / 'protocols' / 'initiative-branch-adoption.md').is_file())
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertNotIn('adopt-initiative-branch', path.read_text())
+        self.assertNotIn('Retarget', field(DELIVERY_BRANCHES, 'Prepare Delivery Bases'))
 
     def test_no_other_file_heads_the_definition(self):
         for path in sorted(ROOT.rglob('*.md')):

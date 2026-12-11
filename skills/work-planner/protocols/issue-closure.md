@@ -28,17 +28,15 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Use the current delivery and criterion evidence and confirmed base-merge records.
   - Apply [Check Epic Readiness](../artifacts/epic.md#check-epic-readiness "ƒ") with the epic's supplied [initiative record](../artifacts/epic.md#initiative-record), against current delivery and verification evidence.
   - Reconcile the expected bases with the task delivery targets.
-  - Confirm from [Base Merges](../artifacts/epic.md#base-merges) that every base has merged into its [merge target](../artifacts/delivery-branches.md#merge-target). An unknown or incomplete base list, or missing merge evidence, leaves completion unconfirmed even when every task is delivered and every criterion is ticked.
+  - Confirm from [Base Merges](../artifacts/epic.md#base-merges) that every base has [merged](../artifacts/delivery-branches.md#merge-target). An unknown or incomplete base list, or missing merge evidence, leaves completion unconfirmed even when every task is delivered and every criterion is ticked.
   - Retain the completion result in [Delivery State](../artifacts/epic.md#delivery-state), identifying remaining blockers. Passing normal delivery checks supplies the evidence for [Close](#4-close); the tracker issue's current Development-link gate still governs the write.
 
 #### Initiative Completion
 
 - For an initiative:
   - Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for every linked epic.
-  - Use the current initiative JSON, all linked epic records, criterion verification evidence and captured Development links and pull requests.
-  - Evaluate [Initiative Record](../artifacts/initiative.md#initiative-record), [Epic Records](../artifacts/initiative.md#epic-records), [Verification Evidence](../artifacts/initiative.md#verification-evidence) and [Development Evidence](../artifacts/initiative.md#development-evidence) against [Delivery State](../artifacts/initiative.md#delivery-state).
-  - Identify each missing, open or cancelled epic, each unverified or unticked criterion, and each unmerged or unreadable Development-linked pull request. Incomplete link evidence leaves completion unconfirmed.
-  - Retain the completion result and its supporting issue identities, evidence revisions and blockers. Passing normal delivery checks supplies the caller's closure evidence; the tracker issue's current Development-link gate still governs the write.
+  - Apply [Check Initiative Completion](../artifacts/initiative.md#check-initiative-completion "ƒ") with the current initiative JSON as its [Initiative Record](../artifacts/initiative.md#initiative-record), every linked epic's record and the caller's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records) of the initiative.
+  - Retain its completion result. Passing normal delivery checks supplies the caller's closure evidence; the tracker issue's current Development-link gate still governs the write.
 
 #### Completion Result
 

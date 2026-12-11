@@ -26,6 +26,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Read each row’s own links from the epic body to determine whether its work is under way.
 
 - Fetch the project checkout’s remote epic bases, [initiative branches](delivery-branches.md#initiative-branches) and long-lived branches before reading producer outputs against them.
+- Initiative branches are read from the initiatives in [Board Items](#board-items "○") and [Off-Board Issues](#off-board-issues "○") alone; an initiative in neither declares none for the run.
 - Read each free row’s work-item file from the supplied engineering worktree.
 - Use `--date` to override the [record date](#record-date "○").
 - Omit `--lane` when the run names no lane. Offered units must meet [Admission](lane.md#admission).

@@ -38,7 +38,7 @@ The pull requests and issue links that establish current delivery.
 
 ### Initiative Record
 
-The supplied current issue JSON of the initiative whose epics the evidence covers, as [Initiative Record](epic.md#initiative-record) defines it.
+The supplied current issue JSON of the initiative whose epics the evidence covers, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Pull Request Records
 

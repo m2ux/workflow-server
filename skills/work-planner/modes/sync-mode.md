@@ -177,13 +177,16 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 #### Open the Initiative Review
 
-- When it reports an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) unmerged and names no open pull request:
-  - Apply [Populate Review Body](../artifacts/pull-request-body.md#populate-review-body "ƒ") with the epic review pull requests merged into that branch, as the initiative's pull request records hold them.
-  - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with that body to open its [initiative review](../artifacts/pull-request.md#initiative-review) as a draft, and report it to the user, whose merge completes the initiative.
+- For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) it reports unmerged:
+  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for its [initiative review](../artifacts/pull-request.md#initiative-review), with the open pull request the finding names when there is one, the initiative JSON, every linked epic record, the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), the project checkout, the confirmed auto-close setting and the provided delivery findings, requesting handoff.
+  - Retain the confirmed review evidence for [Initiative Review Handoff](#initiative-review-handoff), and report a blocker it returns to the user.
+  - The review's merge is a condition of the initiative's completion, as [Delivery State](../artifacts/initiative.md#delivery-state) states.
 
 #### Close Complete Initiative
 
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative, its current JSON as the [Initiative Record](../artifacts/initiative.md#initiative-record), when it reports closable.
+- Apply [Check Initiative Completion](../artifacts/initiative.md#check-initiative-completion "ƒ") with the initiative's current JSON as its [Initiative Record](../artifacts/initiative.md#initiative-record), every linked epic record fetched after closing and its [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), refreshed after any initiative review merge.
+- When its result is complete, Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative with the same [Initiative Record](../artifacts/initiative.md#initiative-record) and [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
+- Report each blocker it names otherwise.
 
 ### 12. Sync the Board
 
@@ -261,11 +264,19 @@ Retain the [Copied Board](../artifacts/board.md#copied-board) after the selected
 
 Retain [Confirmed Statuses](../artifacts/board-delivery.md#confirmed-statuses) after every changed item has been confirmed, retaining any unresolved discrepancy.
 
+#### Initiative Review Handoff
+
+- For each initiative review with confirmed review evidence whose initiative the board confirms In Review, or whose board is confirmed absent:
+  - Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for its fresh metadata.
+  - Run [Validate Agent Review](../artifacts/agent-review.md#validate-agent-review "ƒ") with that metadata and its [Published Reviews](../artifacts/pull-request.md#published-reviews). On a finding, report it and leave the review draft.
+  - For a draft with passing evidence, Run [Mark Review Ready](../artifacts/pull-request.md#mark-review-ready "ƒ") with its node id, as [State](../artifacts/pull-request.md#state) orders the two.
+  - Provide the ready review to the user, who reviews and merges it, as [Merge Permission](../artifacts/pull-request.md#merge-permission) states.
+
 ### 13. Explain Each Change Entering Review
 
-- For each epic newly confirmed In Review by [Sync the Board](#12-sync-the-board):
-  - Follow [Understand Mode](understand-mode.md "ƒ") with each epic review pull request, one run per base.
-  - Complete each overview before continuing; an initiative has no overview of its own. An issue already In Review when the sync began keeps the overview it has: the pull request it explains is the one already reviewed. A reviewer meets the overview on the pull request it explains. The run that integrates an epic base owns that epic's overview; this step writes one only where [Sync the Board](#12-sync-the-board) confirms an epic In Review that integration did not already explain.
+- For each epic newly confirmed In Review by [Sync the Board](#12-sync-the-board), and each initiative review [Initiative Review Handoff](#initiative-review-handoff) marked ready:
+  - Follow [Understand Mode](understand-mode.md "ƒ") with each epic review pull request, one run per base, and with each initiative review, one run per repository.
+  - Complete each overview before continuing. An issue already In Review when the sync began keeps the overview it has: the pull request it explains is the one already reviewed. A reviewer meets the overview on the pull request it explains. The run that integrates an epic base owns that epic's overview; this step writes one only where [Sync the Board](#12-sync-the-board) confirms an epic In Review that integration did not already explain.
 
 ### 14. Report
 
@@ -302,6 +313,6 @@ Retain [Confirmed Statuses](../artifacts/board-delivery.md#confirmed-statuses) a
 - **The board is current.**
   The theme board shows where the initiative and its epics stand, including what a reviewer can take up.
 - **A change entering review is explained.**
-  Each epic that enters review has an overview on the pull request a reviewer reads.
+  Each epic or initiative that enters review has an overview on the pull request a reviewer reads.
 - **The queue stays undecided.**
   A sync on its own leaves the choice of what to start next undecided.

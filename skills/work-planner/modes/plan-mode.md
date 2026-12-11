@@ -29,7 +29,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 ### 3. Draft Each Initiative Body
 
 - For a new initiative, Apply [Select Tracker Number](../artifacts/issue.md#select-tracker-number "ƒ") for its proposed prefix with the initiative prefix letter.
-- Apply [Draft Initiative Issue Body](../artifacts/initiative-issue-body.md#draft-initiative-issue-body "ƒ") for each initiative with the scoped proposal, where there is one, confirmed goal clauses, requirement sources, epic summaries and an output path in the record's folder. The epics' acceptance criteria carry the detail that makes the initiative's criteria true.
+- Apply [Draft Initiative Issue Body](../artifacts/initiative-issue-body.md#draft-initiative-issue-body "ƒ") for each initiative with the scoped proposal, where there is one, confirmed goal clauses, requirement sources, epic summaries, the user's confirmed branch decision and an output path in the record's folder. The epics' acceptance criteria carry the detail that makes the initiative's criteria true.
 
 ### 4. Populate the Epics
 
@@ -90,7 +90,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for the initiative and every epic its saved Work Breakdown names.
 - On unreadable or disagreeing saved context, provide the discrepancy and stop before validation or delivery preparation.
 - Apply [Validate Epic Body](../artifacts/epic-issue-body.md#validate-epic-body "ƒ") for each epic with that fresh saved initiative context.
-- Apply [Validate Initiative Body](../artifacts/initiative-issue-body.md#validate-initiative-body "ƒ") with every fresh saved epic.
+- Apply [Validate Initiative Body](../artifacts/initiative-issue-body.md#validate-initiative-body "ƒ") with every fresh saved epic and the [project checkout](../artifacts/initiative-issue-body.md#project-checkout) of each repository holding one of them.
 - Apply [Review Initiative Goal](../artifacts/goal-trace.md#review-initiative-goal "ƒ") with the fresh saved bodies and retained goal clauses and sources.
 - Apply [Check Dependencies and Numbering](../artifacts/dependency-graph.md#check-dependencies-and-numbering "ƒ") with the fresh saved bodies and the provided work-item files.
 - Resolve findings in the drafts and repeat Epic Publication and Saved Validation with the affected bodies, retaining every saved issue identity; unresolved findings block delivery preparation.
@@ -134,7 +134,8 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Split multi-condition criteria at the end of the list.
   - Update Coverage for the split criteria.
   - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") with current initiative and prerequisite evidence; stop on a failed or incomplete result.
-  - After prerequisites pass, Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
+  - After prerequisites pass, for each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) the epic's initiative declares, Follow [Initiative Branch Adoption](../protocols/initiative-branch-adoption.md "ƒ") with its [initiative record](../artifacts/delivery-branches.md#initiative-record), the project checkout of each repository holding one of its epics and the saved initiative, epic and task issues, retaining its provided branch result.
+  - Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with the confirmed prerequisites and any adopted branch result, the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
   - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to retarget each affected open task pull request to its epic base.
   - Repeat goal and ordering review on changed bodies before returning readiness.
 

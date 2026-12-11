@@ -147,9 +147,8 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Validate the body against [Kind Conditions](#kind-conditions "○").
 
 - The format reader takes the template fence from the body artifact and its table columns where present. A body with a Work Breakdown table requires coverage for every criterion.
-- For an epic, supply its parent with `--initiative`. For an initiative, supply every linked epic by repeating `--epic`; omit those options for other kinds.
-- For epic delivery checks, supply the pull request snapshot with `--prs` and repeat `--files` for each supplied changed-path record.
-- Supply `--project` for project-required-criteria validation, which reads the [Required Criteria](epic-issue-body.md#required-criteria) declaration, and for an initiative's [Initiative Branch](initiative-issue-body.md#initiative-branch) lines. For an initiative, repeat `--project` with a checkout of each repository holding one of its epics: a line applies only where its epics change that long-lived branch, so a name is a fault only when none of those repositories' [Branches](delivery-branches.md#branches) declares it, and the lines are reported unchecked, naming each such repository, while any has no readable checkout. Omit it when that validation is outside the request.
+- `--initiative`, `--epic`, `--prs`, `--files` and `--project` carry a kind's own evidence, supplied as that kind's validation states: an initiative's [Epic Records](initiative-issue-body.md#epic-records) and [Project Checkout](initiative-issue-body.md#project-checkout), and an epic's [Initiative Context](epic-issue-body.md#initiative-context), [Pull Request Records](epic-issue-body.md#pull-request-records) and [Project Checkout](epic-issue-body.md#project-checkout). Omit them for any other kind.
+- `--epic`, `--files` and `--project` repeat, once per value.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before a run with `--project`.
 - Omit optional flags whose corresponding evidence is not applicable; retain all evidence required by the selected kind. Omit `--fix` when no corrected body is requested.
 
@@ -354,7 +353,7 @@ The complete current issue-shaped JSON record: a saved tracker issue record, or 
 
 ### Initiative Record
 
-The complete parent initiative JSON used to resolve an epic's cross-epic references. eg `initiative.json`
+The parent initiative's issue JSON, as [Initiative Record](initiative.md#initiative-record) defines it, used to resolve an epic's cross-epic references.
 
 ### Epic Records
 
@@ -370,7 +369,7 @@ Each pull request number paired with its local changed-paths file as `NUMBER=FIL
 
 ### Project Checkout
 
-Any checkout of the repository whose project-required-criteria declaration the check reads.
+A checkout of a repository whose [tooling branch](delivery-branches.md#tooling-branch) declarations the check reads, one per `--project`, as the kind's validation selects them. eg `../workflow-server`
 
 ### Snapshot Metadata
 

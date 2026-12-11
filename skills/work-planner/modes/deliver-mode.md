@@ -66,7 +66,8 @@ The continuing coordinator for one authorized delivery scope.
 
 - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") for each authorized epic the queue places Ready or In Progress, with current initiative, epic, prerequisite and base-merge records.
 
-- Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with each confirmed result, the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
+- For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) a confirmed epic's initiative declares, Follow [Initiative Branch Adoption](../protocols/initiative-branch-adoption.md "ƒ") with its [initiative record](../artifacts/delivery-branches.md#initiative-record), the project checkout of each repository on the board and the fetched board issues, retaining its provided branch result.
+- Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with each confirmed result and any adopted branch result, the project checkout and the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record).
 - Apply [Read Delivery Branches](../artifacts/delivery-branches.md#read-delivery-branches "ƒ") in the project checkout for the project and each epic.
 
 - Run [Compute Available Work](../artifacts/delivery-plan.md#compute-available-work "ƒ") for the selected board and the authorization’s requested lane in the project checkout, using the selected record date and requesting a dispatch export.

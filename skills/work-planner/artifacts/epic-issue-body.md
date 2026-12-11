@@ -56,6 +56,7 @@ For each epic pull request reaching a branch the declaration names, Apply [Read 
 #### 3. Validate Kind Conditions
 
 - Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and initiative context, including each changed-path record.
+- Supply the parent initiative of the [initiative context](#initiative-context) with `--initiative`, its [pull request records](#pull-request-records) with `--prs`, each changed-path record by repeating `--files`, and its [project checkout](#project-checkout) with `--project` for the [Required Criteria](#required-criteria) declaration.
 
 #### 4. Read Delivery Reach
 
@@ -133,7 +134,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - A row whose id links its task [issue links](#issue-links "○") the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
 - An unmerged epic base keeps the epic open, even when every row is delivered and every criterion is ticked.
-- `--initiative` is required: without it a declared initiative branch would read as none. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares: its review pull request targets it, and the base has merged once that pull request lands there.
+- `--initiative` is required: without it a declared initiative branch would read as none. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares, and has merged as Merge Target counts a merge.
 - An epic base is reported `draft` only where it holds a commit its merge target lacks. The base is read at the `--revision` naming it and its merge target beside it on the same remote, so `origin/i07/e00/main` is compared with `origin/main`, or `origin/i07/main` where the initiative declares that branch; a base no `--revision` names is reported `unevaluable`.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before the run.
 - The long-lived branch names are the ones [Branches](delivery-branches.md#branches) declares; the `source` line names their path, commit and repository. Repeat `--revision` for every fetched epic base, such as `origin/i07/e00/main`, whose commits the draft check reads.
@@ -353,7 +354,7 @@ The supplied complete current epic issue JSON. eg `issue-943.json`
 
 ### Initiative Record
 
-The supplied complete current issue JSON of the epic's initiative, whose Overview declares its [initiative branches](delivery-branches.md#initiative-branches). eg `issue-936.json`
+The supplied current issue JSON of the epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Initiative Context
 

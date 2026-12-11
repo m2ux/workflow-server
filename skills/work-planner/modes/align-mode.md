@@ -26,7 +26,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 ### 3. Validate the Bodies
 
 - Apply [Validate Body](../artifacts/work-kind.md#validate-body "ƒ") for the issue's kind.
-- Supply the fetched context and output files.
+- Supply the fetched context and output files, and for an initiative the [project checkout](../artifacts/initiative-issue-body.md#project-checkout) of each repository holding one of its epics.
 
 #### Reference Visibility
 
@@ -145,18 +145,20 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 10. Branches
 
+- For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) the selected initiative declares, Follow [Initiative Branch Adoption](../protocols/initiative-branch-adoption.md "ƒ") with its [initiative record](../artifacts/delivery-branches.md#initiative-record), the project checkout of each selected repository and the initiative, epic and task issues this alignment fetched, retaining its provided branch result as prerequisite evidence.
+
 - For each open epic of the selected initiative:
   - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") with the current initiative and epic bodies and prerequisite issue and base-merge records.
-  - Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with only a confirmed result, the project checkout, epic identity, the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record) and changed long-lived branches.
+  - Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with only a confirmed result and any adopted branch result, the project checkout, epic identity, the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record) and changed long-lived branches.
   - Provide missing prerequisite evidence before creating a base.
 
 - After preparing the bases, align the selected initiative's pull requests:
   - Apply [Read Initiative Pull Requests](../artifacts/pull-request.md#read-initiative-pull-requests "ƒ") with the initiative, epic and task issues this alignment fetched.
   - For each open epic, Apply [Read Delivery Branches](../artifacts/delivery-branches.md#read-delivery-branches "ƒ") in the project checkout. Unevaluable branch names stop this step with a finding.
-  - Use the provided long-lived target; for example, `main`, `i07/main` and `i07/e00/main` identify the same target.
+  - Use the provided long-lived branch names: a task pull request's epic base is the one for the long-lived branch it changes, such as `i07/e00/main` for `main`, whether that base is cut from `main` or from `i07/main`.
   - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to point an open task pull request at its epic base.
   - When that pull request is not mergeable, Apply [Update Task Branch](../artifacts/delivery-branches.md#update-task-branch "ƒ") with the epic base, task branch and the unit checkout holding it. A conflict is reported and the pull request stays open.
-  - An open pull request whose head is an epic base targets its [merge target](../artifacts/delivery-branches.md#merge-target). For an initiative that adopts an initiative branch, Apply [Adopt Initiative Branch](../artifacts/delivery-branches.md#adopt-initiative-branch "ƒ") in the project checkout of that pull request's repository, one whose epics change that long-lived branch as [Initiative Branches](../artifacts/delivery-branches.md#initiative-branches) states, with its [initiative record](../artifacts/delivery-branches.md#initiative-record) once its body declares it.
+  - An open pull request whose head is an epic base targets its [merge target](../artifacts/delivery-branches.md#merge-target).
   - A merged pull request is left as merged.
   - A base that is none of these is put to the user.
 

@@ -87,7 +87,7 @@ The complete current issue JSON. For an epic it includes the complete issue-link
 
 ### Initiative Record
 
-The supplied current issue JSON of an epic's initiative, as [Initiative Record](epic-issue-body.md#initiative-record) defines it.
+The supplied current issue JSON of an epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Pull Request Records
 

@@ -2,6 +2,25 @@
 
 An initiative's epic delivery, criterion verification and completion state.
 
+## Operations
+
+### Check Initiative Completion
+
+The initiative's completion as [Delivery State](#delivery-state) states it, from current epic, criterion and pull request evidence.
+
+#### 1. Report Initiative Delivery
+
+Run [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ") with the [Initiative Record](#initiative-record), every linked epic's [Epic Records](#epic-records) and the initiative's [pull request records](initiative-issue-body.md#pull-request-records), omitting `--fix`.
+
+#### 2. Identify Completion Blockers
+
+- Take its closable result and [Delivery Findings](#delivery-findings) as the completion of every condition but the Development-linked pull requests, whose merges [Delivery Evidence](issue.md#delivery-evidence) gates at closure.
+- Retain each condition the result names unmet, and each epic it reports unchanged, as a blocker. Missing evidence leaves completion unconfirmed.
+
+#### 3. Provide Completion Result
+
+Provide the completion result with its supporting issue identities, evidence revisions and blockers, or [Failure](#failure) when the report cannot be read.
+
 ## Fields
 
 ### Identity
@@ -12,9 +31,9 @@ An initiative is identified by its repository and issue number. It groups and tr
 
 The state records every linked epic's completion, each initiative criterion's verification and tick, and the complete Development-linked pull request set and merge states. Each finding retains its source identity and evidence revision.
 
-An epic is delivered when its issue is closed as completed. An open or cancelled epic remains undelivered, including when all initiative criteria are ticked. An epic the run was not given is unchecked: its row's Done cell stands, the sync reports the row unchanged, and completion stays unconfirmed. Criterion readiness and premature ticks are [Delivery Findings](#delivery-findings); delivery alone does not verify a criterion.
+When an epic is delivered is [Delivered Epic](epic.md#delivered-epic). An epic the run was not given is unchecked: its row's Done cell stands, the sync reports the row unchanged, and completion stays unconfirmed. Criterion readiness and premature ticks are [Delivery Findings](#delivery-findings); delivery alone does not verify a criterion.
 
-Initiative completion requires every linked epic to be closed as completed, every criterion verified and ticked, every Development-linked pull request merged, and each [initiative branch](delivery-branches.md#initiative-branches) it declares merged into its long-lived branch by its [initiative review](pull-request.md#initiative-review) in every repository holding it. Incomplete evidence leaves completion unconfirmed. The result names each missing condition.
+Initiative completion requires every linked epic delivered, every criterion verified and ticked, every Development-linked pull request merged, and each [initiative branch](delivery-branches.md#initiative-branches) it declares merged into its long-lived branch by its [initiative review](pull-request.md#initiative-review) in every repository holding it. Incomplete evidence leaves completion unconfirmed. The result names each missing condition.
 
 ### Delivery Findings
 
@@ -26,22 +45,18 @@ Initiative completion requires every linked epic to be closed as completed, ever
 | Target | An open or merged pull request from a declared initiative branch into anything but its long-lived branch, naming where it goes and where it belongs, and its repository where that is not the initiative's own, as `o/other#991`. |
 | Unevaluable | Of an initiative declaring an [initiative branch](delivery-branches.md#initiative-branches), a repository other than the initiative's own holding one of its epics, none of whose pull requests the run was given carries the initiative's prefix, as [Fetch Initiative Pull Requests](pull-request.md#fetch-initiative-pull-requests "ƒ") fetches them, so its initiative branches are unread; the initiative is not closable. |
 | No epic | A pull request [No epic](epic.md#delivery-findings) defines. |
-| Retitle | A pull request whose title names an epic of the initiative by a task id, `[I07:E00:W01]`, with the `[I07:E00]` title it takes. |
+| Retitle | A pull request naming an epic of the initiative by a task id, with the title [Retitle](epic.md#delivery-findings) gives it. |
 
 Epic delivery must follow [Delivery State](#delivery-state). Each finding names the criterion and the supporting or missing epic evidence.
 
 ### Initiative Record
 
-The supplied current initiative JSON.
+The supplied complete current issue JSON of an initiative, whose Overview declares its [initiative branches](initiative-issue-body.md#initiative-branch). eg `issue-936.json`
 
 ### Epic Records
 
-Every linked epic's current JSON.
+Every linked epic's current JSON. eg `issue-943.json issue-937.json`
 
-### Verification Evidence
+### Failure
 
-The supplied criterion verification evidence and its delivery revisions.
-
-### Development Evidence
-
-The current complete Development-link and linked pull-request records, including merge states.
+The operation and error, or the missing evidence, that prevents a completion result.

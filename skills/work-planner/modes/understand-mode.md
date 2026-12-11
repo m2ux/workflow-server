@@ -11,7 +11,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Require the pull request number or URL.
 
 - Ask and stop when none is supplied. Do not infer it from the current branch.
-- For several supplied pull requests, complete one overview per pull request. An initiative has no overview of its own.
+- For several supplied pull requests, complete one overview per pull request.
 
 ### 2. Explain Each Change
 
@@ -26,6 +26,6 @@ Report the pull request, record folder, diagrams and References row of each over
 - **The change explained.**
   The engineer reviewing the pull request has its structure and its flows, read at the head commit under review.
 - **The pull request named.**
-  The account is of the pull request the request names, or of each base an epic in review delivers. An initiative has none of its own.
+  The account is of the pull request the request names, of each base an epic in review delivers, or of each initiative review an initiative in review carries.
 - **One account.**
   The same pull request yields one account, and a later run replaces it with the current change.

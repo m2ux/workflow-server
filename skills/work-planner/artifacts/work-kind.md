@@ -10,7 +10,7 @@ One issue body populated to its kind's template, providing the [Body](issue-body
 
 #### 1. Select Population Route
 
-- Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, any current body and the output path, for the [Item Work Kind](#item-work-kind).
+- Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, an initiative's branch decision, any current body and the output path, for the [Item Work Kind](#item-work-kind).
 - For an initiative, Apply [Populate Initiative Issue Body](initiative-issue-body.md#populate-initiative-issue-body "ƒ") with them.
 - For an epic, Apply [Populate Epic Issue Body](epic-issue-body.md#populate-epic-issue-body "ƒ") with them.
 - For a standalone issue, Apply [Populate Standalone Body](standalone-body.md#populate-standalone-body "ƒ") with them.
@@ -24,7 +24,7 @@ One issue body checked against its kind's template and conditions, providing [Fo
 
 #### 1. Select Validation Route
 
-- Use the [Operation Inputs](#operation-inputs): the issue record, its fetched related context and the output files, for the [Item Work Kind](#item-work-kind).
+- Use the [Operation Inputs](#operation-inputs): the issue record, its fetched related context, the project checkouts whose declarations the kind's checks read and the output files, for the [Item Work Kind](#item-work-kind).
 - For a proposal, Apply [Validate Proposal Body](proposal-body.md#validate-proposal-body "ƒ") with them.
 - For an initiative, Apply [Validate Initiative Body](initiative-issue-body.md#validate-initiative-body "ƒ") with them.
 - For an epic, Apply [Validate Epic Body](epic-issue-body.md#validate-epic-body "ƒ") with them.

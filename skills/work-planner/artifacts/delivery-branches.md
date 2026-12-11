@@ -29,7 +29,6 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 #### 5. Create Missing Epic Bases
 
 - Read each merge target from the [initiative record](#initiative-record).
-- For a merge target that is an initiative branch, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout, for its repository, with the [initiative record](#initiative-record) first.
 - For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
   - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
   - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with that merge target as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches).
@@ -132,30 +131,6 @@ Run [Read Checkout Revision](#read-checkout-revision "ƒ") in the selected revie
 #### 8. Provide Review Checkout
 
 Provide [Worktree Result](#worktree-result) with the selected detached worktree path and head, or [Failure](#failure) with the discrepancy before measuring.
-
-### Adopt Initiative Branch
-
-A declared initiative branch present in the adopting repository, the one whose remote the [project checkout](#project-checkout) it runs in fetches from, and every open epic review pull request of that repository into its long-lived branch targeting it, in each repository [Initiative Branches](#initiative-branches) places one. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
-
-#### 1. Require the Declaration
-
-Require the [initiative record](#initiative-record) to declare the branch, as [Initiative Branches](#initiative-branches) states.
-
-#### 2. Cut a Missing Initiative Branch
-
-- Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the initiative branch as [source branch](#source-branch). A branch it fetches is kept as it stands; a failure naming no such remote ref is the [Missing Destination](#missing-destination), and any other failure stops.
-- For a missing branch, Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the project checkout with its long-lived branch as source branch, such as `develop`.
-- After a successful fetch, Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that source and the initiative branch as [new branch](#new-branch), such as `i01/develop`.
-
-#### 3. Retarget Open Epic Reviews
-
-- Apply [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") for the initiative the [initiative record](#initiative-record) names.
-- For each open epic review pull request among them in the adopting repository, whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
-- An epic review already merged into the long-lived branch is not retargeted.
-
-#### 4. Provide Adopted Branch
-
-Provide [Branch Result](#branch-result) with the initiative branch and each retargeted pull request, or [Failure](#failure).
 
 ### Read Delivery Branches
 
@@ -371,6 +346,7 @@ git -C '[**&lt;checkout&gt;**](#checkout "○")' status --porcelain --branch
 The branch whose `config/` folder holds every declaration a project makes to this skill: `workspace`. Every run reading a declaration reads it at one revision, the tooling branch's remote head `origin/workspace`, in the repository its checkout locates, whatever branch it evaluates. Which worktree the checkout is, what its working files hold and what any other branch carries choose nothing.
 
 - Fetch `workspace` before the read, so its remote head is current.
+- `tooling.py` reads each declaration at that revision.
 - eg [Branches](#branches) and [Required Criteria](epic-issue-body.md#required-criteria).
 
 ### Branches
@@ -385,31 +361,30 @@ The project's long-lived branch names, declared in `config/branches` on its [too
 
 The epic's base-branch collection, one branch per changed long-lived branch.
 
-- Each long-lived branch an epic changes, other than the [planning-records branch](../rules.md#rules), which takes direct pushes, has a base branch, named for the initiative, the epic and that branch, and rooted in its [merge target](#merge-target). Its prerequisite epics are closed as completed with every delivery base merged.
+- Each long-lived branch an epic changes, other than the [planning-records branch](../rules.md#rules), which takes direct pushes, has a base branch, named for the initiative, the epic and that branch, and rooted in its [merge target](#merge-target). Its prerequisite epics are [delivered](epic.md#delivered-epic).
 - eg `i07/e00/main` for an epic base cut from `main`, or from `i07/main` where the initiative declares that branch.
 - The base's last segment is its long-lived branch, whose merge target it merges and is merged into.
 - Each base is worked in one worktree, named by the base under the worktree directory of the repository's main working tree.
 - eg `i07/e00/main` merges `main` and is checked out at `.worktrees/i07/e00/main`.
 - Every pull request delivering the epic's tasks targets that epic base.
-- A completed epic is delivered by merging each base into its merge target through its epic review pull request. The epic stays open until every base has merged, and counts as delivered, for prerequisites and for the queue, once it has. Another epic still incomplete holds no base back unless it is a prerequisite.
+- Each base merges into its merge target through its epic review pull request. When the epic counts as delivered is [Delivered Epic](epic.md#delivered-epic). Another epic still incomplete holds no base back unless it is a prerequisite.
 
 ### Initiative Branches
 
-An initiative's optional integration branch for one long-lived branch, through which its whole work reaches that branch in one merge.
+An initiative's optional integration branch for one long-lived branch, through which its whole work reaches that branch in one merge. Its declaration, name and validity are [Initiative Branch](initiative-issue-body.md#initiative-branch).
 
-- It lives in every repository the initiative changes: a `Branch:` line applies in each repository where the initiative's epics change that long-lived branch. Each such repository holds its own `iNN/<long-lived branch>`, adopted in its own project checkout, and its own initiative review pull request into that long-lived branch.
-- An initiative declares at most one for each long-lived branch it changes, named `i<initiative-number>/<long-lived branch>` and cut from that long-lived branch, in its body as [Initiative Branch](initiative-issue-body.md#initiative-branch) states. eg `i01/develop`
+- It lives in each repository where the initiative's epics change that long-lived branch. Each such repository holds its own, cut from that long-lived branch, and its own [initiative review](pull-request.md#initiative-review) into it.
 - An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
 - Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
-- Once every epic is delivered, one initiative review pull request merges the initiative branch into its long-lived branch, as [Initiative Review](pull-request.md#initiative-review) states, and [Delivery State](initiative.md#delivery-state) states when the initiative completes.
-- An initiative adopting a branch while under way follows [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") with its [initiative record](#initiative-record).
+- Once every epic is delivered, each repository's initiative review merges it into its long-lived branch, and [Delivery State](initiative.md#delivery-state) states when the initiative completes.
 - It has no worktree of its own: epic review pull requests and the initiative review pull request change it.
+- `initiative.py` implements it: `initiative.branches` reads the declarations, and `initiative.repositories` the repositories an initiative changes.
 
 ### Merge Target
 
-The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. eg `main`, or `i07/main`
+The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. `initiative.merge_target` implements it. eg `main`, or `i07/main`
 
-- A base merged into its long-lived branch has merged, whatever its merge target.
+- A base has merged once it has merged into its merge target, through its epic review pull request, or into its long-lived branch, whatever its merge target.
 
 ### Review Worktrees
 
@@ -455,7 +430,7 @@ The long-lived branches the unit changes.
 
 ### Prerequisite Evidence
 
-The caller’s confirmed evidence that the prerequisite epics are completed with every delivery base merged into its [merge target](#merge-target).
+The caller’s confirmed evidence that the prerequisite epics are [delivered](epic.md#delivered-epic), each of their bases having [merged](#merge-target), and, for a merge target that is an [initiative branch](#initiative-branches), the [Branch Result](#branch-result) naming that branch published in the repository.
 
 ### Source Branch
 
@@ -463,7 +438,7 @@ The source branch name without the `origin/` prefix.
 
 ### Initiative Record
 
-The supplied current issue JSON of the initiative, whose Overview declares its [initiative branches](#initiative-branches). eg `issue-936.json`
+The supplied current issue JSON of the epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Epic-Base Name
 
@@ -569,7 +544,7 @@ The successful result of merging the fetched source into the checked-out branch.
 
 ### Producer Outputs
 
-A task row naming another epic's row starts once that row is delivered and each output it delivered is available on its declared branch.
+A task row naming another epic's row starts once that row is delivered and each output it delivered is available on its declared branch. `board.Outputs` and `board.Board.integrated` implement it.
 
 - **The output.**
   Each merged pull request the producer row links carries its merge commit, on the long-lived branch its base names. Each commit the row links is an output on the [planning-records branch](../configuration.md#planning-records), which takes direct pushes and has no epic base.
