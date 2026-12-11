@@ -29,7 +29,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 #### 5. Create Missing Epic Bases
 
 - Read each merge target from the [initiative record](#initiative-record).
-- For a merge target that is an initiative branch, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout with the [initiative record](#initiative-record) first.
+- For a merge target that is an initiative branch, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout, for its repository, with the [initiative record](#initiative-record) first.
 - For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
   - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
   - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with that merge target as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches).
@@ -135,7 +135,7 @@ Provide [Worktree Result](#worktree-result) with the selected detached worktree 
 
 ### Adopt Initiative Branch
 
-A declared initiative branch present on the remote, and every open epic review pull request of its long-lived branch targeting it. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
+A declared initiative branch present in the adopting repository, the one whose remote the [project checkout](#project-checkout) it runs in fetches from, and every open epic review pull request of that repository into its long-lived branch targeting it. Each repository the initiative changes runs it in its own project checkout. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
 
 #### 1. Require the Declaration
 
@@ -150,7 +150,7 @@ Require the [initiative record](#initiative-record) to declare the branch, as [I
 #### 3. Retarget Open Epic Reviews
 
 - Apply [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") for the initiative the [initiative record](#initiative-record) names.
-- For each open epic review pull request among them whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
+- For each open epic review pull request among them in the adopting repository, whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base. A review in another repository is retargeted by that repository's own run.
 - An epic review already merged into the long-lived branch is not retargeted.
 
 #### 4. Provide Adopted Branch
