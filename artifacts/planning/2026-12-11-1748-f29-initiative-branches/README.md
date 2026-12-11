@@ -1,0 +1,21 @@
+# F29: Initiative Branches Optional Integration Branch for One-Merge Delivery — December 2026
+
+> Hot-fix record · Created 2026-12-11
+
+## Executive Summary
+
+An initiative may declare one initiative branch for each long-lived branch it changes, named `iNN/<long-lived>` and cut from that branch. Its epic bases root in the initiative branch, its epic review pull requests target it, and one initiative review pull request carries the whole initiative into its long-lived branch. An initiative declaring none integrates each epic into the long-lived branch directly.
+
+Every epic base merges straight into its long-lived branch, so an initiative of several epics ships in as many merges, and a dependent epic waits until its prerequisite reaches the long-lived branch. MarkSpec's Prosiform Studio Rebrand needs the whole rebrand to reach `develop` in one merge, and the term "initiative branch" is already read by Required Criteria without a definition.
+
+## Artifacts
+
+| Artifact | What it holds |
+| --- | --- |
+
+## Links
+
+| Resource | Link |
+| --- | --- |
+| Hot-fix issue | [F29 #1748](https://github.com/m2ux/workflow-server/issues/1748) |
+| Theme board | [Project 17 — Process: How Work Is Planned and Delivered](https://github.com/users/m2ux/projects/17) |
