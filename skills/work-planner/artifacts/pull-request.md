@@ -134,7 +134,7 @@ The current delivery pull requests for one initiative: each one whose title name
 
 #### 1. Fetch Initiative-Prefixed Pull Requests
 
-Run [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests "ƒ") for the selected initiative in each selected repository, every repository holding one of its epics among them.
+Run [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests "ƒ") for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
 
 #### 2. Fetch All Plan-Linked Pull Requests
 

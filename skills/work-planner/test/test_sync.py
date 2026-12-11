@@ -1865,6 +1865,14 @@ class InitiativeBranch(unittest.TestCase):
                       'requests titled [I01, so its initiative branches are unread', out)
         self.assertIn('closable: no (initiative branches unevaluable)', out)
 
+    def test_another_initiatives_prefix_does_not_read_a_repository(self):
+        """[I010] opens with [I01 but names initiative 10, so o/other's pull request is not I01's."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        near = pr(501, '[I010] Other work', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                  head='i10/e00/w01-other')
+        out = self.run_initiative([home_review, near], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
+
     def test_a_stray_linked_pull_request_does_not_read_a_repository(self):
         """o/other's only given pull request is one a row links, with no initiative prefix: its epic and
         initiative reviews were never fetched, so its initiative branches stay unread."""
