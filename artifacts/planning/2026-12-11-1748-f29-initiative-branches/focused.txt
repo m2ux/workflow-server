@@ -17,6 +17,16 @@ test_mixed_outputs_require_engineering_and_product_availability (test_deliver.Pr
 test_no_checkout_leaves_the_output_unverified (test_deliver.ProducerOutputs.test_no_checkout_leaves_the_output_unverified) ... ok
 test_stale_evidence_is_rejected (test_deliver.ProducerOutputs.test_stale_evidence_is_rejected) ... ok
 test_board_and_survey_agree_wherever_the_initiative_issue_lives (test_deliver.CrossRepositoryAgreement.test_board_and_survey_agree_wherever_the_initiative_issue_lives) ... ok
+test_a_board_without_in_review_falls_back_to_in_progress (test_deliver.DispatchStatus.test_a_board_without_in_review_falls_back_to_in_progress) ... ok
+test_a_complete_epic_goes_to_in_review (test_deliver.DispatchStatus.test_a_complete_epic_goes_to_in_review) ... ok
+test_a_held_row_and_its_epic_go_to_in_progress (test_deliver.DispatchStatus.test_a_held_row_and_its_epic_go_to_in_progress) ... ok
+test_a_task_is_not_set_in_review (test_deliver.DispatchStatus.test_a_task_is_not_set_in_review) ... ok
+test_an_epic_review_into_the_initiative_branch_of_an_off_board_initiative_hands_off (test_deliver.DispatchStatus.test_an_epic_review_into_the_initiative_branch_of_an_off_board_initiative_hands_off)
+The initiative, given with --others, declares i07/workspace, so the review into it is the epic's ... ok
+test_an_epic_whose_initiative_is_not_given_blocks_handoff (test_deliver.DispatchStatus.test_an_epic_whose_initiative_is_not_given_blocks_handoff) ... ok
+test_an_issue_off_the_board_is_refused (test_deliver.DispatchStatus.test_an_issue_off_the_board_is_refused) ... ok
+test_missing_review_prevents_dispatch_handoff (test_deliver.DispatchStatus.test_missing_review_prevents_dispatch_handoff) ... ok
+test_the_board_arguments_go_together (test_deliver.DispatchStatus.test_the_board_arguments_go_together) ... ok
 test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_sync.InitiativeBranch.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start)
 The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge ... ok
 test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable (test_sync.InitiativeBranch.test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable) ... ok
@@ -50,6 +60,7 @@ test_a_branch_line_in_another_form_is_left_to_decide (test_format.InitiativeBran
 test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
 test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
 test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
+test_only_an_initiative_takes_several_project_checkouts (test_format.InitiativeBranches.test_only_an_initiative_takes_several_project_checkouts) ... ok
 test_prose_opening_with_the_word_branch_is_no_declaration (test_format.InitiativeBranches.test_prose_opening_with_the_word_branch_is_no_declaration) ... ok
 test_adoption_is_a_protocol (test_documents.InitiativeBranchHome.test_adoption_is_a_protocol)
 Adopting an initiative branch changes branches and pull requests together, so a protocol owns it ... ok
@@ -88,11 +99,13 @@ test_cross_repository_task_waits_for_its_output_to_reach_its_long_lived_branch (
 test_delivered_outputs_retain_their_declared_branches (test_board.RowPrerequisites.test_delivered_outputs_retain_their_declared_branches) ... ok
 test_local_task_dependency_uses_the_task_merge (test_board.RowPrerequisites.test_local_task_dependency_uses_the_task_merge) ... ok
 test_missing_prerequisite_is_reported_and_blocks (test_board.RowPrerequisites.test_missing_prerequisite_is_reported_and_blocks) ... ok
-test_every_reader_agrees_on_the_merge_target (test_initiative.MergeTarget.test_every_reader_agrees_on_the_merge_target)
+test_a_task_branch_has_no_merge_target (test_initiative_branch.MergeTarget.test_a_task_branch_has_no_merge_target)
+A task branch, i07/e00/w01-work, is no epic base, so it is its own target, declared or not. ... ok
+test_every_reader_agrees_on_the_merge_target (test_initiative_branch.MergeTarget.test_every_reader_agrees_on_the_merge_target)
 The epic sync's target check, the handoff's integration match, the survey's base line, a consumer's ... ok
-test_the_merge_target_follows_the_declaration (test_initiative.MergeTarget.test_the_merge_target_follows_the_declaration) ... ok
+test_the_merge_target_follows_the_declaration (test_initiative_branch.MergeTarget.test_the_merge_target_follows_the_declaration) ... ok
 
 ----------------------------------------------------------------------
-Ran 77 tests in 3.744s
+Ran 88 tests in 4.292s
 
 OK

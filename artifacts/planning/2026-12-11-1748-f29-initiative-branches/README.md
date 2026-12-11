@@ -27,7 +27,7 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 | Folded work: #1750 taken into #1748 as AC6 and AC7, its design added to #1748's Proposal and cited as R3, and delivered on #1749 | Applied at the user's decision: the gaps are defects in #1749's own unmerged code |
 | #1750 closed as not planned with a comment naming #1748 AC6–AC7 and #1749, and its Project 17 item removed | Applied |
 | User decision: an initiative branch lives in every repository the initiative changes, each with its own initiative review; recorded in #1748's Proposal | Applied |
-| SOLID pass on #1749 (user decision): one merge target in `initiative.py`, tooling-branch reads in `tooling.py`, one home per initiative-branch rule, Initiative Branch Adoption and initiative review through protocols, Check Initiative Completion for Issue Closure | Applied |
+| SOLID pass on #1749 (user decision): one merge target in `initiative_branch.py` (renamed from `initiative.py` under the review's Kind-registration ruling), tooling-branch reads in `tooling.py`, one home per initiative-branch rule, Initiative Branch Adoption and initiative review through protocols, Check Initiative Completion for Issue Closure | Applied |
 | Folded work: AC7 on #1748 states the check exactly: a name no repository holding an epic declares is a fault given a checkout of each, and unchecked, naming the repository, without one | Applied |
 
 ## Links
