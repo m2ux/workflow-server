@@ -6,7 +6,7 @@ Populates one pull request body from its change, review scope and validation evi
 
 ### Validate Pull Request Body
 
-One body file checked against the [Template](#template), or against [Review Body](#review-body) for an epic review.
+One body file checked against the [Template](#template), or against [Review Body](#review-body) for an epic or initiative review.
 
 #### 1. Check Body Against Template
 

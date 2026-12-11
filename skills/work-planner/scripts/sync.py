@@ -78,8 +78,8 @@ refuses one not ready to verify.
 Tick a criterion only once it is confirmed to hold. A task is closable when every criterion is ticked
 and every row is delivered. An epic is closable when those hold and every epic base its pull requests
 target has merged into the branch it merges into: the initiative branch for its long-lived branch, or
-that long-lived branch while the initiative declares none. A base merged into its long-lived branch before
-the initiative declared a branch stays merged. A pull request whose head is an epic base
+that long-lived branch while the initiative declares none. A base merged into its long-lived branch stays
+merged, whenever it merged. A pull request whose head is an epic base
 merges that base and is not a task delivery. Each such base still unmerged is reported unmerged, naming
 an open pull request that merges it when one is open. A draft is named draft. While the epic is not yet
 complete, an epic base a merged task targets is reported draft when it holds a commit the branch it
@@ -415,8 +415,7 @@ def unmerged_epic_bases(prs: list[dict], initiative: str, epic: str, home: str) 
 
     A base is associated when a pull request naming this epic targets it or names it as head. It has merged when a
     pull request with that head and the branch it merges into, as integration_target names it, as its base has
-    merged, or one into its long-lived branch, which an epic merged before its initiative declared a branch
-    holds. An open pull request that would merge it is named on the report line."""
+    merged, or one into its long-lived branch: a base merged there stays merged. An open pull request that would merge it is named on the report line."""
     associated: set[tuple[str, str]] = set()
     merged: set[tuple[str, str]] = set()
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
@@ -506,7 +505,7 @@ def misrouted(prs: list[dict], initiative: str, epic: str) -> list[str]:
 
     A task pull request targets one of this epic's bases. An integration pull request, whose head is
     one of those bases, targets the branch integration_target names for the long-lived branch the base names;
-    one merged into that long-lived branch before the initiative declared a branch stays on its route."""
+    one merged into that long-lived branch stays on its route, and only an open one is reported."""
     named = [pr for pr in sorted(prs, key=lambda p: p['number'])
              if (title := PR_REF.match(pr.get('title') or '')) and title.groups() == (initiative, epic)]
     heads = {(pr.get('head') or {}).get('ref') or '' for pr in named}
