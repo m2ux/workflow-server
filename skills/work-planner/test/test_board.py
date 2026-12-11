@@ -123,6 +123,37 @@ class RowPrerequisites(unittest.TestCase):
         self.assertIn('consumer: I02:E00:W01 o/other#9 absent: o/other i02/e00/main has not merged into main since',
                       board.outputs.lines)
 
+    def test_a_consumer_outside_the_initiative_reads_the_output_once_the_initiative_review_merges(self):
+        """I02 declares i02/main: the producer's epic review carries its base there, and I02's initiative review
+        then carries i02/main into main, which is where a consumer of I01 reads it."""
+        upstream = issue(2, '[I02:E00] Producer: Work', repo='o/other', body=epic_body(
+            (f"[W01]({url('pull', 9, 'o/other')})", 'Produce', '')))
+        key = ('o/r', 3)
+        dependency = f"[I02:E00:W01]({url('issues', 2, 'o/other')})"
+        consumer = issue(3, '[I01:E01] Consumer: Work', body=epic_body(('W01', 'Consume', dependency)))
+        producer_initiative = issue(5, '[I02] Producer: Initiative', repo='o/other',
+                                    body='## Overview\n\nOne merge.\n\nBranch: `i02/main`\n\n'
+                                    + initiative_body((f"[E00]({url('issues', 2, 'o/other')})", '')))
+        issues = {('o/other', 2): upstream, key: consumer, ('o/other', 5): producer_initiative}
+        pulls = [pr(9, '[I02:E00] Produce', merged='2026-01-01T00:00:00Z', repo='o/other',
+                    base='i02/e00/main', head='i02/e00/w01-produce')]
+        board = Board(issues, [], 'o/r', pulls)
+        self.assertIs(board.met(dependency, key, {}, 'consumer'), Resolution.UNMET)
+        self.assertIn('consumer: I02:E00:W01 o/other#9 absent: o/other i02/e00/main has not merged into i02/main '
+                      'since', board.outputs.lines)
+        pulls.append(pr(12, '[I02:E00] Producer', merged='2026-01-02T00:00:00Z', repo='o/other',
+                        base='i02/main', head='i02/e00/main'))
+        board = Board(issues, [], 'o/r', pulls)
+        self.assertIs(board.met(dependency, key, {}, 'consumer'), Resolution.UNMET)
+        self.assertIn('consumer: I02:E00:W01 o/other#9 absent: o/other i02/main has not merged into main since',
+                      board.outputs.lines)
+        pulls.append(pr(13, '[I02] Producer', merged='2026-01-03T00:00:00Z', repo='o/other',
+                        base='main', head='i02/main'))
+        board = Board(issues, [], 'o/r', pulls)
+        self.assertIs(board.met(dependency, key, {}, 'consumer'), Resolution.MET)
+        self.assertIn('consumer: I02:E00:W01 o/other#9 available on o/other main by o/other#13 through i02/main',
+                      board.outputs.lines)
+
     def test_a_same_initiative_consumer_waits_on_the_declared_branch_by_name(self):
         upstream = issue(2, '[I02:E00] Producer: Work', repo='o/other', body=epic_body(
             (f"[W01]({url('pull', 9, 'o/other')})", 'Produce', '')))

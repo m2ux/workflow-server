@@ -50,7 +50,7 @@ holds it In Progress.
 The board's Status field offers Backlog, Ready, In Progress and Done, and In Review optionally;
 statuses.py holds the field, the option body files and the fallback for an option the board lacks.
 
-A dependency within an epic is delivered when its task row is, or its issue is closed as completed. A dependency on another epic's task is met when that row is delivered and each output it delivered is available on its declared branch, as Outputs verifies; the producer epic's other rows and its closure gate nothing. It gates the row naming it and leaves its siblings free. board.py reads no checkout, so an output in the consumer's own repository is unverified here, and a task naming its row stays in Backlog until its session holds it; a pull-request output another repository holds is available once it has reached its long-lived branch or, for a consumer of the producer's initiative, the initiative branch that initiative declares for it. An epic starts only after every prerequisite epic its initiative row names is completed. A task row is
+A dependency within an epic is delivered when its task row is, or its issue is closed as completed. A dependency on another epic's task is met when that row is delivered and each output it delivered is available on its declared branch, as Outputs verifies; the producer epic's other rows and its closure gate nothing. It gates the row naming it and leaves its siblings free. board.py reads no checkout, so an output in the consumer's own repository is unverified here, and a task naming its row stays in Backlog until its session holds it; a pull-request output another repository holds is available once it has reached its long-lived branch, directly or through the initiative branch its initiative declares and that branch's later initiative review, or, for a consumer of the producer's initiative, once it has reached that initiative branch. An epic starts only after every prerequisite epic its initiative row names is completed. A task row is
 delivered when a linked pull request has merged, or its id links a commit and no pull request. A row that links a task
 issue and no pull request is delivered when that issue is closed as completed. An open pull request
 does not deliver the task. A linked entry names the issue its link names, in whichever repository,
@@ -368,10 +368,12 @@ class Board:
 
     def integrated(self, output: Output, why: str, initiative: str = '') -> Resolution:
         """Whether a pull-request output another repository holds has reached the branch the consumer
-        integrates through: delivered to its long-lived branch, or carried by a later integration into
-        it or, for a consumer whose initiative, numbered initiative, is the producer's, into the initiative
-        branch that initiative declares for it. A direct commit needs a checkout of its repository to
-        verify its ancestry on the planning-records branch."""
+        integrates through: delivered to its long-lived branch, or carried there by a later integration of
+        the producer's base; or, where the producer's initiative declares an initiative branch for that
+        long-lived branch, carried into it by a later integration and then to the long-lived branch by an
+        initiative review merged after that; or, for a consumer whose initiative, numbered initiative, is the
+        producer's, carried into that initiative branch alone. A direct commit needs a checkout of its
+        repository to verify its ancestry on the planning-records branch."""
         named = f'{why}: {output.delivery}'
         if output.pull is None:
             self.outputs.lines.append(f'{named} unverified: {output.repo} {output.branch} '
@@ -384,20 +386,35 @@ class Board:
         if base == output.branch:
             self.outputs.lines.append(f'{named} available on {output.repo} {output.branch}')
             return Resolution.MET
-        own = initiative and base.startswith(f'i{initiative}/')
-        routes = [output.branch] + ([declared] if own and (declared := self.outputs.branches.get(
-            initiative, {}).get(output.branch)) else [])
-        merges = sorted(((p['number'], (p.get('base') or {}).get('ref')) for p in self.pulls.values()
-                         if repo_of(p['html_url']) == output.repo
-                         and (p.get('head') or {}).get('ref') == base
-                         and (p.get('base') or {}).get('ref') in routes
-                         and (p.get('merged_at') or '') >= output.pull['merged_at']))
-        if merges:
-            number, into = merges[0]
+        producer = re.match(r'i(\d\d)/', base)
+        declared = self.outputs.branches.get(producer[1] if producer else '', {}).get(output.branch)
+        own = bool(declared) and producer[1] == initiative
+
+        def merged(head: str, into: str, since: str) -> list[dict]:
+            return sorted((p for p in self.pulls.values()
+                           if repo_of(p['html_url']) == output.repo
+                           and (p.get('head') or {}).get('ref') == head
+                           and (p.get('base') or {}).get('ref') == into
+                           and (p.get('merged_at') or '') >= since), key=lambda p: p['merged_at'])
+
+        def available(pull: dict, into: str, through: str = '') -> Resolution:
             self.outputs.lines.append(f'{named} available on {output.repo} {into} by '
-                                      f'{label((output.repo, number), self.home)}')
+                                      f"{label((output.repo, pull['number']), self.home)}"
+                                      + (f' through {through}' if through else ''))
             return Resolution.MET
-        self.outputs.lines.append(f'{named} absent: {output.repo} {base} has not merged into {routes[-1]} since')
+
+        since = output.pull['merged_at']
+        if direct := merged(base, output.branch, since):
+            return available(direct[0], output.branch)
+        carried = merged(base, declared, since) if declared else []
+        if own and carried:
+            return available(carried[0], declared)
+        if carried and (review := merged(declared, output.branch, carried[0]['merged_at'])):
+            return available(review[0], output.branch, declared)
+        waiting = (f'{base} has not merged into {declared}' if own or (declared and not carried)
+                   else f'{declared} has not merged into {output.branch}' if declared
+                   else f'{base} has not merged into {output.branch}')
+        self.outputs.lines.append(f'{named} absent: {output.repo} {waiting} since')
         return Resolution.UNMET
 
     def outputs_available(self, key: Key, task: str, home: Key, producer: str, why: str) -> Resolution:
