@@ -74,7 +74,7 @@ criterion it carries as coverage and the record folder and branch its tag and ti
 a hold line; or an unrecorded line naming its merged delivering pull requests. Its base is its
 target, the branch the kind's target reads from its body. An issue naming no target, or an issue of
 --project's repository, as its origin remote names it, whose target the long-lived branches that
-repository's tooling branch declares, as sync.py reads them, do not include, is printed as an undeclared line naming why, whatever its state,
+repository's tooling branch declares, as tooling.read_branches reads them, do not include, is printed as an undeclared line naming why, whatever its state,
 and is offered as no unit and no merge. An issue of another repository has a target --project cannot
 check: it is printed as an unresolved line, offered once a run whose --project is a checkout of its
 repository finds its target declared, and does not fail the run.
@@ -378,15 +378,6 @@ def given_issues(args: argparse.Namespace) -> tuple[dict, dict]:
     return issues, status
 
 
-def declared_for(issues: dict, declared: dict[str, dict[str, str]], initiative: str) -> dict[str, str] | None:
-    """The initiative branches initiative declares, as initiative_branch.declarations reads them from issues, or
-    None when no initiative of that number is among issues, so its declaration is unread."""
-    if any(found and not found[1] and found[0] == initiative
-           for found in (tags(issue.get('title') or '') for issue in issues.values())):
-        return declared.get(initiative, {})
-    return None
-
-
 def survey(args: argparse.Namespace) -> int:
     offers = []
     if args.dispatch_plan:
@@ -475,7 +466,7 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            own = declared_for(issues, sources, initiative)
+            own = sources.get(initiative)
             if own is None:
                 board.unresolved.append(f'I{initiative}: its initiative is given neither on the board nor with '
                                         '--others, so its initiative branches are unread')
@@ -529,7 +520,7 @@ def place(args: argparse.Namespace) -> int:
         if status == 'In Review':
             epic = on_board[number][3]
             initiative = (tags(epic['title']) or ('',))[0]
-            own = declared_for(issues, declared, initiative) if is_epic(epic) else {}
+            own = declared.get(initiative) if is_epic(epic) else {}
             if own is None:
                 sys.exit(f'#{number}: its initiative I{initiative} is given neither on the board nor with --others, '
                          'so its merge target is unread; handoff blocked')

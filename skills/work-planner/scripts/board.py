@@ -67,7 +67,7 @@ Printed: the gh call for each issue to add, item to remove, Status to set and as
 remove, which statuses.py renders within the DELIVERY jurisdiction. Run the calls, fetch the issues
 and items again and re-run: the board is current when nothing is left to do.
 """
-from agent_review import epic_check, integration, load_records
+from agent_review import epic_check, load_records
 
 import argparse
 import json
@@ -79,7 +79,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 from format import AC, LINK, TICK, cell, done_mark, hrefs, id_cell, reservation, row_id, split_sections
-from initiative_branch import EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, merge_target
+from initiative_branch import (EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, epic_base_of, merge_target,
+                               ref_initiative)
 from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
 from sync import (PR_REF, PREFIX, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
                   links_issue, pull_requests, table)
@@ -150,13 +151,12 @@ def linked_issue(cell: str) -> Key | None:
     return issue_url(link[2]) if link else None
 
 
-def delivers(pr: dict, tag: str, epic: str, declared: dict[str, str]) -> bool:
-    """Whether an open pull request carries task work to epic Ixx:Eyy: its title names the epic,
-    and it is not the epic's integration pull request, whose merge target the initiative's declared
-    branches, declared, give."""
+def delivers(pr: dict, tag: str, epic: str) -> bool:
+    """Whether an open pull request carries task work to epic Ixx:Eyy: its title names the epic, and its
+    head is none of the epic's bases, whatever its base, as epic.md's In flight finding reads it."""
     ref = PR_REF.match(pr.get('title') or '')
     return (pr.get('state') == 'open' and bool(ref) and ref.groups() == (tag, epic)
-            and not integration(pr, tag, epic, declared))
+            and not epic_base_of((pr.get('head') or {}).get('ref') or '', tag, epic))
 
 
 class Resolution(Enum):
@@ -239,7 +239,7 @@ class Outputs:
         """The (revision, commit) an output on branch is read against. Planning records use the
         remote branch directly; product outputs use the consumer's base when it exists, then the
         initiative branch its initiative declares for branch."""
-        target = merge_target(f'{prefix}/{branch}', self.branches.get(prefix[1:3], {})) if prefix else branch
+        target = merge_target(f'{prefix}/{branch}', self.branches.get(ref_initiative(prefix), {})) if prefix else branch
         names = ([f'{REMOTE}/{prefix}/{branch}'] + ([f'{REMOTE}/{target}'] if target != branch else [])
                  if prefix and branch != RECORDS_BRANCH else [])
         for revision in names + [f'{REMOTE}/{branch}']:
@@ -302,8 +302,7 @@ class Board:
         if any(reservation(id_cell(header, r)) for r in tasks.values()):
             return True
         ref = PR_REF.match(self.issues[key].get('title') or '')
-        return bool(ref) and any(delivers(p, *ref.groups(), self.outputs.branches.get(ref[1], {}))
-                                 for p in self.pulls.values())
+        return bool(ref) and any(delivers(p, *ref.groups()) for p in self.pulls.values())
 
     def row_delivered(self, key: Key, task: str, why: str) -> Resolution:
         try:
@@ -373,10 +372,10 @@ class Board:
         if base == output.branch:
             self.outputs.lines.append(f'{named} available on {output.repo} {output.branch}')
             return Resolution.MET
-        producer = re.match(r'i(\d\d)/', base)
-        target = merge_target(base, self.outputs.branches.get(producer[1], {})) if producer else output.branch
+        producer = ref_initiative(base)
+        target = merge_target(base, self.outputs.branches.get(producer, {})) if producer else output.branch
         declared = target if target != output.branch else None
-        own = bool(declared) and producer[1] == initiative
+        own = bool(declared) and producer == initiative
 
         def merged(head: str, into: str, since: str) -> list[dict]:
             return sorted((p for p in self.pulls.values()
@@ -643,7 +642,7 @@ def main() -> int:
 
     def pr_open(epic_key: str, cite: Key) -> bool:
         """Whether an open pull request, draft or ready, delivering to the epic links the issue."""
-        return any(delivers(p, tag, epic_key, branches(initiative)) and links_issue(p, cite) for p in prs)
+        return any(delivers(p, tag, epic_key) and links_issue(p, cite) for p in prs)
 
     for r in epic_rows:
         ident = id_cell(header, r)

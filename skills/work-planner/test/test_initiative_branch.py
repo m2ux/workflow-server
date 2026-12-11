@@ -65,5 +65,14 @@ class MergeTarget(unittest.TestCase):
                                         'consumer'), board.Resolution.MET)
 
 
+    def test_a_pull_request_from_an_epic_base_is_never_task_work(self):
+        """An open review from i07/e00/main into main, before I07's declared i07/main is adopted, is off the
+        merge target, so it is no integration evidence; and it is no task delivery either, whatever its base."""
+        review = pr(980, '[I07:E00] Epic', base='main', head=BASE)
+        task = pr(950, '[I07:E00] Work', base=BASE, head='i07/e00/w01-work')
+        self.assertFalse(board.delivers(review, '07', '00'))
+        self.assertTrue(board.delivers(task, '07', '00'))
+        self.assertFalse(agent_review.integration(review, '07', '00', {'main': 'i07/main'}))
+
 if __name__ == '__main__':
     unittest.main()

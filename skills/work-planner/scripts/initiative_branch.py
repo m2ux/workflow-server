@@ -33,15 +33,27 @@ def branches(initiative: dict) -> dict[str, str]:
 
 
 def declarations(issues: dict) -> dict[str, dict[str, str]]:
-    """Each initiative's declared branches by long-lived branch, keyed by its number, such as 07, read from
-    the initiatives among issues, whichever repository holds each: a declared branch applies in every
-    repository the initiative changes. An initiative declaring none is left out."""
+    """Each initiative among issues, keyed by its number, such as 07, mapped to the branches it declares by
+    long-lived branch, empty where it declares none, whichever repository holds it: a declared branch
+    applies in every repository the initiative changes. An initiative missing from the result was not
+    given, so its declaration is unread."""
+    from board import is_initiative, tags  # board imports this module
     found = {}
     for issue in issues.values():
-        number = PREFIX.match(issue.get('title') or '')
-        if number and not number[2] and (declared := branches(issue)):
-            found.setdefault(number[1][1:], declared)
+        if is_initiative(issue):
+            found.setdefault(tags(issue['title'])[0], branches(issue))
     return found
+
+
+def ref_initiative(ref: str) -> str:
+    """The initiative number a branch or branch prefix under i<NN>/ names, such as 07, or '' for any other."""
+    named = re.match(r'i(\d\d)/', ref)
+    return named[1] if named else ''
+
+
+def epic_base_of(ref: str, initiative: str, epic: str) -> bool:
+    """Whether ref is an epic base of epic I<initiative>:E<epic>, i<initiative>/e<epic>/<long-lived>."""
+    return bool(EPIC_BASE.match(ref)) and ref.startswith(f'i{initiative}/e{epic}/')
 
 
 def merge_target(base: str, declared: dict[str, str]) -> str:
