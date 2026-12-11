@@ -81,7 +81,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - **In flight.**
     - Match them as in [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks).
   - **Draft.**
-    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for the epic base it names, with the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
+    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for the epic base it names, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
     - Leave the epic open while its delivery is incomplete.
   - **Unmerged.**
     - [Close](#10-close) opens its review pull request where none exists and carries it through Epic Integration to the user, who merges it.
@@ -156,7 +156,7 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 - Apply [Select Project Board](../artifacts/board.md#select-project-board "ƒ") for the initiative theme when the caller supplied no board identity. Report an absent board; integration still follows its own evidence gates.
 - When the preceding Sync Epic call reports an epic base unmerged and names no open pull request:
-  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for that base, with the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
+  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for that base, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
   - Leave the epic open. Epic Integration establishes readiness from the completed delivery evidence.
 
 - For each open epic pull request:

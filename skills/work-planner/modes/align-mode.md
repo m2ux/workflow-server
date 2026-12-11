@@ -181,7 +181,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 - For each epic base it reports with no open review pull request:
   - Apply [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close "ƒ") for the repository, where the session holds no confirmed setting.
-  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for that base, with the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and that setting, which opens its draft review pull request.
+  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for that base, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and that setting, which opens its draft review pull request.
 - Leave the epic open. A subsequent delivery or sync run establishes readiness from the completed delivery evidence.
 
 ### 13. Re-Run

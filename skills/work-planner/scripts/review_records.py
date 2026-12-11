@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 
 from initiative_branch import epic_base, merge_target
 from title_tags import tags
-from kinds import Review, Tips, interface, kind_of
+from kinds import Tips, general_review, interface, kind_of
 
 
 def load_records(path):
@@ -57,7 +57,7 @@ def review(pr, tips):
     kind = kind_of(pr)
     if kind:
         return interface(kind).review(tips)
-    return Review({'head': tips.head, 'base': tips.base})
+    return general_review(tips)
 
 
 def check(pr, records):

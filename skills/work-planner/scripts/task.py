@@ -4,7 +4,8 @@ An issue whose title opens with a plan tag naming a task, [I07:E00:W01], or one 
 its plan tag's depth, is a task: one pull request's worth of work on its epic. This module supplies the
 task kind to the script registry, kinds.py, and only the registry imports it.
 """
-from title_tags import plan_level, plan_tag
+from issue_records import label_names
+from title_tags import levels, plan_tag
 
 
 def tag(item: dict) -> str | None:
@@ -18,8 +19,10 @@ def unit() -> bool:
 
 
 def claims(issue: dict) -> bool:
-    """An issue whose plan tag names a task, or one labelled type:task."""
-    return plan_level(issue) == 2
+    """An issue whose plan tag names a task, or one labelled type:task whose plan tag names fewer levels,
+    since a task's type label selects it whatever the tag's depth."""
+    found = levels(issue.get('title') or '')
+    return found == 2 or (found is not None and found < 2 and 'type:task' in label_names(issue))
 
 
 def level() -> int | None:

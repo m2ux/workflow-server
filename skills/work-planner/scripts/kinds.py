@@ -34,7 +34,7 @@ class Tips(NamedTuple):
 
 # Each kind of work, by the name a report gives it, mapped to the module in this folder that supplies it,
 # in the order select asks each whether it claims an issue.
-KINDS = {'proposal': 'proposal', 'initiative': 'initiative', 'epic': 'epic', 'task': 'task', 'hot-fix': 'hotfix',
+KINDS = {'proposal': 'proposal', 'task': 'task', 'initiative': 'initiative', 'epic': 'epic', 'hot-fix': 'hotfix',
          'issue': 'standalone'}
 
 
@@ -145,6 +145,12 @@ class Kind(Protocol):
         record fields that hold a record current."""
 
 
+def general_review(tips: Tips) -> Review:
+    """The review rule of a pull request no delivery-unit kind's rule governs: a record is current while it
+    names the pull request's validated head and base SHAs."""
+    return Review({'head': tips.head, 'base': tips.base})
+
+
 class Defaults:
     """The answer to each Kind operation a module supplies nothing for: those of a delivery unit selected by
     its title's tag alone, outside any initiative, taking the standalone body with a theme."""
@@ -222,7 +228,7 @@ class Defaults:
         return []
 
     def delivery_fault(self, pull: dict, key: Key, issue: dict) -> str:
-        return f'#{key[1]} is no delivery unit'
+        return f'the {self.name} kind names no pull request that delivers #{key[1]}'
 
     def delivering_pulls(self, prs: list[dict], key: Key, issue: dict) -> list[dict]:
         return []
@@ -234,7 +240,7 @@ class Defaults:
         return []
 
     def review(self, tips: Tips) -> Review:
-        return Review({'head': tips.head})
+        return general_review(tips)
 
 
 class Interface:

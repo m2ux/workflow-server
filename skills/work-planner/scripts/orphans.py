@@ -31,7 +31,7 @@ import re
 import sys
 
 from issue_records import records
-from kinds import kind_of
+from kinds import interface, select
 from title_tags import tags
 
 PLANNING = re.compile(r'https://github\.com/[^)\s]*/(?:tree|blob)/[^)\s]*planning/[^)\s]*')
@@ -71,9 +71,10 @@ def main() -> int:
         for n in cited(i['body'] or '', repo):
             into.setdefault(n, []).append(i['number'])
 
-    standalone = sorted((i for i in issues if i['state'] == 'open' and not tags(i['title'])
-                         and kind_of(i) is None
-                         and 'type:proposal' not in labels(i) and not throwaway(i)),
+    # A standalone issue is of the kind that carries no type label.
+    standalone = sorted((i for i in issues if i['state'] == 'open'
+                         and ((kind := select(i)) is None or interface(kind).type_label() is None)
+                         and not throwaway(i)),
                         key=lambda i: i['number'])
     for heading, group, citers, which in (
             ('orphans', [i for i in standalone if i['number'] not in live], closed_citers, 'closed '),

@@ -6,7 +6,6 @@ gives its issue.
 """
 import re
 
-from issue_records import label_names
 from kinds import interface, kind_of
 
 PREFIX = re.compile(r'^\[I(\d\d)(?::E(\d\d))?(?::W(\d\d))?\]')
@@ -46,16 +45,6 @@ def levels(title: str) -> int | None:
     and [I07:E00] 1, or None for a title opening with no plan tag."""
     written = WRITTEN.match(title)
     return len(re.findall(r'[EW]\d\d', written[2])) if written else None
-
-
-def plan_level(issue: dict) -> int | None:
-    """The level the issue's plan tag selects, 0 to 2: the levels its tag names, or 2 for an issue labelled
-    type:task whose tag names fewer, since a task's type label selects it whatever the tag; None for an issue
-    whose title opens with no plan tag, or with one naming more than two levels."""
-    found = levels(issue.get('title') or '')
-    if found is None or found > 2:
-        return None
-    return 2 if 'type:task' in label_names(issue) else found
 
 
 def plan_tag(item: dict, level: int) -> str | None:

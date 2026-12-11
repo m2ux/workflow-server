@@ -177,6 +177,16 @@ class RegistrationCoverage(unittest.TestCase):
             with self.subTest(kind=kind):
                 self.assertIs(interface(kind).module, module)
 
+    def test_each_registered_module_states_whether_it_is_a_unit_and_a_unit_supplies_its_delivery_rules(self):
+        delivery = ('target', 'board_status', 'linking_pulls', 'delivery_fault', 'delivering_pulls', 'unit_state',
+                    'issue_fields', 'review')
+        for kind, module in KINDS.items():
+            with self.subTest(kind=kind):
+                supplied = vars(sys.modules[module]) if module in sys.modules else vars(interface(kind).module)
+                self.assertTrue(callable(supplied.get('unit')))
+                if supplied['unit']():
+                    self.assertEqual([name for name in delivery if not callable(supplied.get(name))], [])
+
     def test_no_general_script_branches_on_a_kind_name(self):
         kind_modules = set(KINDS.values()) | {'kinds'}
         found = [line for path in sorted(SCRIPTS.glob('*.py')) if path.stem not in kind_modules

@@ -3,12 +3,13 @@
 An issue whose title opens with a plan tag naming an initiative alone, [I07], is an initiative. Its Work
 Breakdown lists its epics, its acceptance criteria are local to it and carry no stale counts, and its
 Overview may declare initiative branches, which a format run checks against config/branches. This module
-supplies the initiative kind to the script registry, kinds.py, and only the registry imports it.
+supplies the initiative kind to the script registry, kinds.py; the registry imports it, and the proposal kind
+reads its criteria rule.
 """
 import re
 
 from body_text import AC, LINK, REFERENCE
-from title_tags import plan_level, plan_tag
+from title_tags import levels, plan_tag
 
 _ROW = re.compile(r'E\d\d')
 _DEPENDENCY = re.compile(r'E\d\d|I\d\d:E\d\d|#\d+')
@@ -27,8 +28,9 @@ def unit() -> bool:
 
 
 def claims(issue: dict) -> bool:
-    """An issue whose plan tag names an initiative alone, unless its type:task label makes it a task."""
-    return plan_level(issue) == 0
+    """An issue whose plan tag names an initiative alone, the task kind claiming it first when its type:task
+    label makes it a task."""
+    return levels(issue.get('title') or '') == 0
 
 
 def level() -> int | None:

@@ -22,8 +22,8 @@ one of its acceptance criteria holds its phrase, in any case.
 
 issue-943.json is the issue as `gh api repos/{owner}/{repo}/issues/943` returns it. Its kind is the
 one the script registry, kinds.py, selects, each kind's module holding its selection, title, label,
-body and table rules, which this script reaches through the kind's interface: [P00] proposal, [I07] initiative, [I07:E00] epic, [I07:E00:W01] task, or the
-tag of a delivery-unit kind the script registry, kinds.py, holds. A proposal also carries type:proposal; a
+body and table rules, which this script reaches through the kind's interface: [P00] proposal, [I07]
+initiative, [I07:E00] epic, [I07:E00:W01] task, or the tag of a delivery-unit kind the registry holds. A proposal also carries type:proposal; a
 delivery-unit kind's tag alone selects that kind, which also carries type:<kind>, a theme:* label and the
 labels its interface names. A type:task issue is a task whatever its prefix depth, so one whose
 prefix has no task id is checked as a task and reported as missing it. No prefix, no registered tag
@@ -136,6 +136,8 @@ OUTCOMES = re.compile(r'→ (AC\d+(?:, AC\d+)*)')
 COVERAGE = re.compile(r'AC\d+(?:, AC\d+)*')
 TASK_RANGE = re.compile(r'W(\d\d)[–-]W(\d\d)')
 EPIC_REF = re.compile(r'(?<![\w:])(?:I(\d\d):)?E(\d\d)(?::W\d\d)?(?![\w:])')
+
+
 def epic_issues(body: str) -> dict[str, int]:
     """Map each epic number in an initiative's Work Breakdown to the issue its row id links."""
     header, rows = work_table(body)
@@ -301,7 +303,8 @@ class Review:
         names = [h for h, _ in sections]
         own = sum(h in template.headings for h in names)
         planned = self.work.plan_body()
-        for other in (k for k in KINDS if planned and k != self.kind and interface(k).level() is not None):
+        levelled = sorted((k for k in KINDS if interface(k).level() is not None), key=lambda k: interface(k).level())
+        for other in (k for k in levelled if planned and k != self.kind):
             if sum(h in Template(other).headings for h in names) > own:
                 self.decide.append(f'body follows the {other} template, not the {self.kind} one')
                 return body

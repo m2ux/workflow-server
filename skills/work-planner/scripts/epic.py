@@ -8,7 +8,7 @@ kinds.py, and only the registry imports it.
 import re
 
 from lanes import read_lanes
-from title_tags import plan_level, plan_tag
+from title_tags import levels, plan_tag
 
 # The most criteria one task row delivers before it is a candidate for splitting.
 MAX_CRITERIA = 3
@@ -27,8 +27,9 @@ def unit() -> bool:
 
 
 def claims(issue: dict) -> bool:
-    """An issue whose plan tag names an epic, unless its type:task label makes it a task."""
-    return plan_level(issue) == 1
+    """An issue whose plan tag names an epic, the task kind claiming it first when its type:task label makes
+    it a task."""
+    return levels(issue.get('title') or '') == 1
 
 
 def level() -> int | None:

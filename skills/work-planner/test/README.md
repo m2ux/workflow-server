@@ -111,7 +111,7 @@ One row per script in `../scripts`, then one per document the tests read. The ta
 | [hotfix](../scripts/hotfix.py) | [test_hotfix](test_hotfix.py), [test_kinds](test_kinds.py) |
 | [initiative](../scripts/initiative.py) | [test_kinds](test_kinds.py) |
 | [initiative_branch](../scripts/initiative_branch.py) | [test_format](test_format.py), [test_initiative_branch](test_initiative_branch.py) |
-| [kinds](../scripts/kinds.py) | [test_agent_review](test_agent_review.py), [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_dispatch](test_dispatch.py), [test_format](test_format.py), [test_hotfix](test_hotfix.py), [test_kinds](test_kinds.py), [test_orphans](test_orphans.py), [test_progress](test_progress.py), [test_statuses](test_statuses.py), [test_sync](test_sync.py) |
+| [kinds](../scripts/kinds.py) | [test_agent_review](test_agent_review.py), [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_dispatch](test_dispatch.py), [test_format](test_format.py), [test_hotfix](test_hotfix.py), [test_kinds](test_kinds.py), [test_orphans](test_orphans.py), [test_progress](test_progress.py), [test_statuses](test_statuses.py), [test_sync](test_sync.py), [test_templates](test_templates.py) |
 | [lane](../scripts/lane.py) | [test_lane](test_lane.py) |
 | [lanes](../scripts/lanes.py) | [test_dispatch](test_dispatch.py), [test_lane](test_lane.py) |
 | [linked-pull-requests](../scripts/linked-pull-requests.py) | [test_link_capture](test_link_capture.py) |

@@ -8,7 +8,8 @@ from unittest.mock import patch
 from fixtures import SCRIPTS
 
 sys.path.insert(0, str(SCRIPTS))
-from templates import BODY_ARTIFACTS, Template, template_body  # noqa: E402
+from kinds import KINDS as BODY_ARTIFACTS  # noqa: E402
+from templates import Template, template_body  # noqa: E402
 
 
 class ArtifactTemplates(unittest.TestCase):

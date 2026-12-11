@@ -6,11 +6,9 @@ import re
 from pathlib import Path
 
 from body_text import cells, split_sections
-from kinds import KINDS, interface
+from kinds import interface
 
 ARTIFACTS = Path(__file__).resolve().parent.parent / 'artifacts'
-# Each kind of work mapped to the artifact whose template its body follows.
-BODY_ARTIFACTS = {kind: interface(kind).body_artifact() for kind in KINDS}
 
 
 def template_body(kind: str) -> str:
