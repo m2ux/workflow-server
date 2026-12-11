@@ -12,6 +12,11 @@ Every epic base merges straight into its long-lived branch, so an initiative of 
 
 | Artifact | What it holds |
 | --- | --- |
+| [F29 work item](f29.md) | Declared files, design and test plan |
+| [Validation](validation.md) | Tested revision and each test plan row's result |
+| [Focused Results](focused.txt) | The criterion tests' verbose output |
+| [Suite Results](suite.txt) | Complete Work Planner test result |
+| [Checker Output](check.txt) | Skill file checker result |
 
 ## Links
 

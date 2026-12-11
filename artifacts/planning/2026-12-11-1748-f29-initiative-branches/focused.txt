@@ -1,0 +1,25 @@
+test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it (test_deliver.Survey.test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it) ... ok
+test_a_consumer_without_a_base_reads_its_initiative_branch (test_deliver.ProducerOutputs.test_a_consumer_without_a_base_reads_its_initiative_branch) ... ok
+test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start (test_board_queue.Queue.test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start) ... ok
+test_an_epic_review_into_the_initiative_branch_delivers_the_epic (test_sync.InitiativeBranch.test_an_epic_review_into_the_initiative_branch_delivers_the_epic) ... ok
+test_an_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged (test_sync.InitiativeBranch.test_an_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged) ... ok
+test_an_initiative_declaring_no_branch_keeps_the_long_lived_target (test_sync.InitiativeBranch.test_an_initiative_declaring_no_branch_keeps_the_long_lived_target) ... ok
+test_an_initiative_review_into_another_branch_is_reported (test_sync.InitiativeBranch.test_an_initiative_review_into_another_branch_is_reported) ... ok
+test_an_initiative_synced_without_pull_requests_leaves_its_merge_unchecked (test_sync.InitiativeBranch.test_an_initiative_synced_without_pull_requests_leaves_its_merge_unchecked) ... ok
+test_an_open_epic_review_into_the_initiative_branch_is_named (test_sync.InitiativeBranch.test_an_open_epic_review_into_the_initiative_branch_is_named) ... ok
+test_another_initiative_is_refused (test_sync.InitiativeBranch.test_another_initiative_is_refused) ... ok
+test_the_initiative_review_into_the_long_lived_branch_closes_it (test_sync.InitiativeBranch.test_the_initiative_review_into_the_long_lived_branch_closes_it) ... ok
+test_the_initiative_waits_on_its_review_pull_request (test_sync.InitiativeBranch.test_the_initiative_waits_on_its_review_pull_request) ... ok
+test_an_epic_review_into_its_initiative_branch_needs_review (test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review) ... ok
+test_a_line_of_another_form_declares_nothing_and_is_left_to_decide (test_format.InitiativeBranches.test_a_line_of_another_form_declares_nothing_and_is_left_to_decide) ... ok
+test_each_branch_line_maps_its_long_lived_branch (test_format.InitiativeBranches.test_each_branch_line_maps_its_long_lived_branch) ... ok
+test_one_branch_per_long_lived_branch (test_format.InitiativeBranches.test_one_branch_per_long_lived_branch) ... ok
+test_delivery_branches_defines_the_branch_and_its_name (test_documents.InitiativeBranchHome.test_delivery_branches_defines_the_branch_and_its_name) ... ok
+test_every_file_naming_an_initiative_branch_links_its_definition (test_documents.InitiativeBranchHome.test_every_file_naming_an_initiative_branch_links_its_definition) ... ok
+test_no_other_file_heads_the_definition (test_documents.InitiativeBranchHome.test_no_other_file_heads_the_definition) ... ok
+test_the_initiative_template_declares_it (test_documents.InitiativeBranchHome.test_the_initiative_template_declares_it) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.901s
+
+OK
