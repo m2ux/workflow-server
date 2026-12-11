@@ -297,7 +297,7 @@ CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"ƒ"\)')
 # The field links naming the inputs an initiative branch is read from.
 INITIATIVE_FIELDS = ('#initiative-record', '#pull-request-records')
 # A call scoped to a hot-fix or a task issue reaches no initiative, so it names no initiative input.
-NO_INITIATIVE = re.compile(r'\bhot-fix\b|\btask issue\b')
+NO_INITIATIVE = re.compile(r'\bfor (?:the|a|an eligible) (?:hot-fix|task issue)\b')
 
 
 def callables():
@@ -780,7 +780,7 @@ class InitiativeBranchHome(unittest.TestCase):
             if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
                 continue
             lines, fenced, _ = checker.scan(path)
-            if not any(INITIATIVE_BRANCH.search(line) for index, line in enumerate(lines) if index not in fenced):
+            if not any(INITIATIVE_BRANCH.search(line) for index, line in enumerate(lines) if not fenced[index]):
                 continue
             linked = {(path.parent / target.partition('#')[0]).resolve()
                       for _, target in checker.targets(path, lines, fenced)}

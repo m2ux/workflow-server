@@ -96,14 +96,14 @@ The Test Plan section holds the table [Test Plan](test-plan.md) defines.
 
 ### Review Body
 
-The epic review document, containing Overview, Changes and References sections.
+The epic or [initiative review](pull-request.md#initiative-review) document, containing Overview, Changes and References sections.
 
-- Overview is one or two sentences stating what the epic delivers and why. A task merge leaves it as written; only Changes and References follow the merges.
+- Overview is one or two sentences stating what the epic or initiative delivers and why. A merge leaves it as written; only Changes and References follow the merges.
 - Changes holds one heading per area, with a bullet per functional change.
 - A Changes bullet states what the base does and carries no count of the corpus, such as how many specifications or files it holds. A count belongs in the unit's planning record, with the revision that produced it.
 - Each file a Changes bullet names in a code span stands at the base's head. A code name, such as `board.Outputs`, names no file.
 - References cites each task pull request merged into that base, or, for an [initiative review](pull-request.md#initiative-review), each epic review pull request merged into its initiative branch.
-- It carries no [Test Plan](test-plan.md), since it delivers no task of its own, and no statement about what the epic has yet to deliver. The epic's Work Breakdown is where delivery state is read.
+- It carries no [Test Plan](test-plan.md), since it delivers no task of its own, and no statement about what the epic or initiative has yet to deliver. Its issue's Work Breakdown is where delivery state is read.
 
 ### Change Evidence
 

@@ -143,13 +143,14 @@ Require the [initiative record](#initiative-record) to declare the branch, as [I
 
 #### 2. Cut a Missing Initiative Branch
 
-- Where the remote lacks the branch, Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with its long-lived branch as [source branch](#source-branch), such as `develop`.
+- Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the initiative branch as [source branch](#source-branch). A branch it fetches is kept as it stands; a failure naming no such remote ref is the [Missing Destination](#missing-destination), and any other failure stops.
+- For a missing branch, Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the project checkout with its long-lived branch as source branch, such as `develop`.
 - After a successful fetch, Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that source and the initiative branch as [new branch](#new-branch), such as `i01/develop`.
-- A branch the remote holds is kept as it stands.
 
 #### 3. Retarget Open Epic Reviews
 
-- For each open epic review pull request of the initiative whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
+- Apply [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") for the initiative the [initiative record](#initiative-record) names.
+- For each open epic review pull request among them whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
 - An epic review already merged into the long-lived branch is not retargeted.
 
 #### 4. Provide Adopted Branch

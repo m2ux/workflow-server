@@ -108,8 +108,8 @@ The continuing coordinator for one authorized delivery scope.
 
 - For each authorized `merge` line, Apply [Merge Task Pull Requests](../artifacts/pull-request.md#merge-task-pull-requests "ƒ") with the project checkout, its unit checkout and, for a task of an epic, the epic's [initiative record](../artifacts/pull-request.md#initiative-record).
 
-- Follow [Task Merge](../protocols/task-merge.md "ƒ") with each confirmed merge, its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record) and selected board identity.
-- For an authorized `unrecorded` line, Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the merged pull request and Follow [Task Merge](../protocols/task-merge.md "ƒ") with that result and its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+- Follow [Task Merge](../protocols/task-merge.md "ƒ") with each confirmed merge, its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record), where it has one, and selected board identity.
+- For an authorized `unrecorded` line, Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for the merged pull request and Follow [Task Merge](../protocols/task-merge.md "ƒ") with that result and its epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record), where it has one.
 - Return to advance after a recorded merge; its queue, dependencies and available units require fresh evidence.
 - Retain a merge or required-review blocker with its unit and continue with independent work.
 

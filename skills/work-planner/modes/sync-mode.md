@@ -183,7 +183,7 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 #### Close Complete Initiative
 
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative, its own JSON as the [initiative record](../artifacts/epic-issue-body.md#initiative-record), when it reports closable.
+- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative, its current JSON as the [Initiative Record](../artifacts/initiative.md#initiative-record), when it reports closable.
 
 ### 12. Sync the Board
 

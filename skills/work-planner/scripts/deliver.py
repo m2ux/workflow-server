@@ -30,9 +30,8 @@ each output it delivered is available on its declared branch in the repository -
 as board.Outputs reads it. Direct commits must reach the remote planning-records branch. Product
 outputs must reach this epic's base on their long-lived branch or, while this epic has no base there,
 the initiative branch its initiative, given on the board or with --others, declares for it, else that
-branch itself. The producer
-epic's other rows and its closure gate nothing. Tasks that name each other in Joins are one unit,
-and a unit is one session's work.
+branch itself. The producer epic's other rows and its closure gate nothing. Tasks that name each
+other in Joins are one unit, and a unit is one session's work.
 
 A unit's lane comes from the raw Lane cells of its epic task table, read by lane.read_lanes.
 --lane names one opaque decimal index and admits that lane and unlaned units. Without --lane,
@@ -43,9 +42,9 @@ lines and exit 1; holds, blocked work and delivery evidence remain visible for e
 Printed: a unit line for each admitted available unit, naming its lane or unlaned, the record folder
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
 the base's long-lived name when there are several, and the initiative branch a base is cut from where
-its initiative, given on the board or with --others, declares one for the base's long-lived branch in a
-Branch: line of its Overview, as format.initiative_branches reads it, and push engineering when its rows change the
-planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
+its initiative, given on the board or with --others, declares one for the base's long-lived branch
+in a Branch: line of its Overview, as format.initiative_branches reads it, and push engineering when
+its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
 naming why; a hold line for each reserved row; a blocked line for a free row whose dependencies are
@@ -465,7 +464,8 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            where = branch_lines(name['branch'], bases, pushed, alone, sources.get((key[0].lower(), initiative)))
+            where = branch_lines(name['branch'], bases, pushed, alone,
+                                 sources.get((key[0].lower(), initiative)))
             lane_name = lane_label(lane)
             report = (f'unit I{initiative}:E{epic}:{ids}: {lane_name}, coverage {coverage or "none"}, '
                       f'record {name["folder"]}, {where}')
