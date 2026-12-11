@@ -778,7 +778,7 @@ Delivery requires the user's authorization for the selected target and the harne
 The pull request that carries an initiative's whole work from one of its [initiative branches](delivery-branches.md#initiative-branches) into that branch's long-lived branch.
 
 - Titled with the initiative's prefix and name, `[I07] Name`, its head the initiative branch and its base the long-lived branch.
-- It exists once every epic of the initiative is [delivered](epic.md#delivered-epic), and links the initiative's issue, as [Issue Links](#issue-links) states. Its draft and ready states are [State](#state).
+- It opens on the [Unmerged](initiative.md#delivery-findings) finding, and links the initiative's issue, as [Issue Links](#issue-links) states. Its draft and ready states are [State](#state).
 - Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
 - Each repository holding the initiative branch, as [Initiative Branches](delivery-branches.md#initiative-branches) states, has its own.
 - It is the user's to review and merge, as [Merge Permission](#merge-permission) states. Its merge is one condition of the initiative's completion, which [Delivery State](initiative.md#delivery-state) states.

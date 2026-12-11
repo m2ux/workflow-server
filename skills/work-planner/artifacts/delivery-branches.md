@@ -29,16 +29,32 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 #### 5. Create Missing Epic Bases
 
 - Read each merge target from the [initiative record](#initiative-record).
-- For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
-  - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
-  - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with that merge target as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches).
-  - After a successful fetch:
-    - Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that remote source and the missing epic base name, such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
-    - Retain [Branch Result](#branch-result) with the created branch, or [Failure](#failure).
+- For each base of a [Changed Branches](#changed-branches) long-lived branch that the [List Existing Epic Bases](#2-list-existing-epic-bases) listing lacks, with confirmed [Prerequisite Evidence](#prerequisite-evidence):
+  - Apply [Publish Missing Branch](#publish-missing-branch "ƒ") in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
+  - Retain the [Branch Result](#branch-result) or [Failure](#failure) it provides.
 
 #### 6. Provide Prepare Delivery Bases
 
 Provide [Epic-Base Names](#epic-base-names) after preparation, or [Failure](#failure) when preparation cannot complete.
+
+### Publish Missing Branch
+
+One epic base or [initiative branch](#initiative-branches) present on origin, published from its source branch where origin lacks it.
+
+#### 1. Find Destination Branch
+
+Run [Find Remote Branch](#find-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
+
+#### 2. Publish Missing Destination
+
+- Keep a destination the listing names as it stands.
+- For a [Missing Destination](#missing-destination):
+  - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the project checkout with the [source branch](#source-branch); stop on failure.
+  - After a successful fetch, Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that source and the new branch, and the supplied [Prerequisite Evidence](#prerequisite-evidence) for an epic base.
+
+#### 3. Provide Published Branch
+
+Provide [Branch Result](#branch-result) with the kept or published branch, or [Failure](#failure).
 
 ### Update Epic Base
 
@@ -166,6 +182,16 @@ git ls-remote --heads origin 'refs/heads/[**&lt;epic-branch-prefix&gt;**](#epic-
 
 - A base is `<epic-branch-prefix>/<name>` whose `<name>` is a [long-lived branch](#branches), named as [Epic Bases](#epic-bases) states.
 - The prefix has the form `i<initiative-number>/e<epic-number>`. **Example:** `i07/e00`; a corresponding base is `i07/e00/main`.
+
+### Find Remote Branch
+
+Print one branch's name when origin holds it, and nothing when it does not, and provide [Remote Branch](#remote-branch "●") to the requester, or [Failure](#failure "●") if the operation fails.
+
+<big><pre>
+git ls-remote --heads origin 'refs/heads/[**&lt;branch&gt;**](#remote-branch "○")' | cut -f2 | sed 's|refs/heads/||'
+</pre></big>
+
+- Run in the [Project Checkout](#project-checkout "○").
 
 ### List Long-Lived Branches
 
@@ -376,13 +402,13 @@ An initiative's optional integration branch for one long-lived branch, through w
 - It lives in each repository where the initiative's epics change that long-lived branch. Each such repository holds its own, cut from that long-lived branch, and its own [initiative review](pull-request.md#initiative-review) into it.
 - An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
 - Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
-- Once every epic is delivered, each repository's initiative review merges it into its long-lived branch, and [Delivery State](initiative.md#delivery-state) states when the initiative completes.
+- Each repository's initiative review merges it into its long-lived branch; when that review opens is the [Unmerged](initiative.md#delivery-findings) finding, and when the initiative completes is [Delivery State](initiative.md#delivery-state).
 - It has no worktree of its own: epic review pull requests and the initiative review pull request change it.
-- `initiative.py` implements it: `initiative.branches` reads the declarations, and `initiative.repositories` the repositories an initiative changes.
+- `initiative_branch.repositories` gives the repositories an initiative changes.
 
 ### Merge Target
 
-The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. `initiative.merge_target` implements it. eg `main`, or `i07/main`
+The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. `initiative_branch.merge_target` implements it. eg `main`, or `i07/main`
 
 - A base has merged once it has merged into its merge target, through its epic review pull request, or into its long-lived branch, whatever its merge target.
 
@@ -534,13 +560,21 @@ The operation and error, discrepancy or missing evidence that prevents a verifie
 
 ### Missing Destination
 
-The supplied evidence that the destination branch does not exist.
+A destination branch origin lacks: a listing of origin's heads, run in the [project checkout](#project-checkout), names no branch of its name. A failed listing evidences nothing, and a destination the listing names exists.
+
+### Remote Branch
+
+The full name of one branch looked up on origin, and the listing's output: that name when origin holds it, empty when it does not. eg `i07/main`
 
 ### Successful Merge
 
 The successful result of merging the fetched source into the checked-out branch.
 
 ## Guidance
+
+### Initiative Branch Choice
+
+The recommended branch decision for an initiative's body. A long-lived branch whose epics' work must reach it together, in one merge, takes an [initiative branch](#initiative-branches); one where each epic's work stands on its own as it merges takes none.
 
 ### Producer Outputs
 

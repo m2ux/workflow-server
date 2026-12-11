@@ -181,7 +181,7 @@ The optional `Branch:` lines of the Overview, one for each [initiative branch](d
 - A name is valid when the [Branches](delivery-branches.md#branches) of a repository holding one of the initiative's epics declares its long-lived branch, and a fault when none of them does.
 - The names are unchecked, naming each repository, while a repository holding one of its epics has no readable checkout, and wholly unchecked when no checkout is given.
 - An initiative integrating each epic into its long-lived branch carries no `Branch:` line: the template's line is deleted.
-- The declaration is read from these lines alone. `initiative.py` implements it: `initiative.branches` reads the lines, and `initiative.faults` their faults.
+- The declaration is read from these lines alone. `initiative_branch.py` implements it: `initiative_branch.branches` reads one initiative's lines, `initiative_branch.declarations` every initiative's, and `initiative_branch.faults` their faults, which `format.py` reports for an initiative.
 
 ### Titles
 

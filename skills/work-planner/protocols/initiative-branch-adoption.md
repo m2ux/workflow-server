@@ -11,17 +11,17 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Require the supplied [initiative record](../artifacts/delivery-branches.md#initiative-record) to declare the branch in an [Initiative Branch](../artifacts/initiative-issue-body.md#initiative-branch) line.
 - Take the [Selected Repositories](../artifacts/delivery-evidence.md#selected-repositories) holding it, as [Initiative Branches](../artifacts/delivery-branches.md#initiative-branches) places it, each with its project checkout.
 
-### 2. Cut a Missing Initiative Branch
+### 2. Prepare Each Initiative Branch
 
-- For each selected repository, in its [project checkout](../artifacts/delivery-branches.md#project-checkout):
-  - Run [Fetch Remote Branch](../artifacts/delivery-branches.md#fetch-remote-branch "ƒ") in the project checkout with the initiative branch as [source branch](../artifacts/delivery-branches.md#source-branch). A branch it fetches is kept as it stands; a failure naming no such remote ref is the [Missing Destination](../artifacts/delivery-branches.md#missing-destination), and any other failure stops.
-  - For a missing branch, Run [Fetch Remote Branch](../artifacts/delivery-branches.md#fetch-remote-branch "ƒ") in the project checkout with its long-lived branch as source branch, such as `develop`.
-  - After a successful fetch, Run [Publish Delivery Branch](../artifacts/delivery-branches.md#publish-delivery-branch "ƒ") in the project checkout with that source and the initiative branch as [new branch](../artifacts/delivery-branches.md#new-branch), such as `i01/develop`.
+- For each selected repository, Apply [Publish Missing Branch](../artifacts/delivery-branches.md#publish-missing-branch "ƒ") in the project checkout with the initiative branch as [new branch](../artifacts/delivery-branches.md#new-branch), such as `i01/develop`, and its long-lived branch as [source branch](../artifacts/delivery-branches.md#source-branch), such as `develop`.
+- Retain each provided [Branch Result](../artifacts/delivery-branches.md#branch-result); stop on a [Failure](../artifacts/delivery-branches.md#failure).
 
 ### 3. Retarget Open Epic Reviews
 
 - Apply [Read Initiative Pull Requests](../artifacts/pull-request.md#read-initiative-pull-requests "ƒ") for the initiative the initiative record names, in the selected repositories, with the supplied [Issue Records](../artifacts/pull-request.md#issue-records).
-- For each open epic review pull request among them whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](../artifacts/pull-request.md#retarget-pull-request "ƒ") in its repository with the initiative branch as its [base](../artifacts/pull-request.md#base-branch).
+- For each open epic review pull request among them whose head is an epic base of that long-lived branch and whose base is the long-lived branch:
+  - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with its [Identity](../artifacts/pull-request.md#identity) and the initiative branch as its [base](../artifacts/pull-request.md#base-branch).
+  - Retain the saved [Pull Request Record](../artifacts/pull-request.md#pull-request-record) it provides; stop on the [Failure](../artifacts/pull-request.md#failure) it provides when the record read back names another base.
 - An epic review already merged into the long-lived branch is not retargeted.
 
 ### 4. Provide Adopted Branch

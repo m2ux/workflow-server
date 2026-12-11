@@ -10,7 +10,7 @@ One issue body populated to its kind's template, providing the [Body](issue-body
 
 #### 1. Select Population Route
 
-- Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, an initiative's branch decision, any current body and the output path, for the [Item Work Kind](#item-work-kind).
+- Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, any current body and the output path, for the [Item Work Kind](#item-work-kind).
 - For an initiative, Apply [Populate Initiative Issue Body](initiative-issue-body.md#populate-initiative-issue-body "ƒ") with them.
 - For an epic, Apply [Populate Epic Issue Body](epic-issue-body.md#populate-epic-issue-body "ƒ") with them.
 - For a standalone issue, Apply [Populate Standalone Body](standalone-body.md#populate-standalone-body "ƒ") with them.

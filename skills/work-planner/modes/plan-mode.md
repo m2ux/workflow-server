@@ -29,7 +29,8 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 ### 3. Draft Each Initiative Body
 
 - For a new initiative, Apply [Select Tracker Number](../artifacts/issue.md#select-tracker-number "ƒ") for its proposed prefix with the initiative prefix letter.
-- Apply [Draft Initiative Issue Body](../artifacts/initiative-issue-body.md#draft-initiative-issue-body "ƒ") for each initiative with the scoped proposal, where there is one, confirmed goal clauses, requirement sources, epic summaries, the user's confirmed branch decision and an output path in the record's folder. The epics' acceptance criteria carry the detail that makes the initiative's criteria true.
+- Ask once per initiative which long-lived branches it integrates through an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) as an [Interview](../guidelines.md#modes), recommending the choice [Initiative Branch Choice](../artifacts/delivery-branches.md#initiative-branch-choice) gives from its epic summaries. Reuse the decision an existing initiative's [Initiative Branch](../artifacts/initiative-issue-body.md#initiative-branch) lines record.
+- Apply [Draft Initiative Issue Body](../artifacts/initiative-issue-body.md#draft-initiative-issue-body "ƒ") for each initiative with the scoped proposal, where there is one, confirmed goal clauses, requirement sources, epic summaries, the confirmed branch decision and an output path in the record's folder. The epics' acceptance criteria carry the detail that makes the initiative's criteria true.
 
 ### 4. Populate the Epics
 

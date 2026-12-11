@@ -382,7 +382,7 @@ The confirmed task-to-pull-request matches supplied by the caller. eg `W01=950,W
 
 ### Project Checkout
 
-The supplied project checkout.
+The one supplied project checkout, of the epic's repository.
 
 ### Epic Bases
 
