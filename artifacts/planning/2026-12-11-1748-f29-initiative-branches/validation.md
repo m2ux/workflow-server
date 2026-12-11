@@ -1,10 +1,10 @@
 # F29 Validation
 
-Tested revision: `206c81e6ceb531b490e5b2f1926bf89c1f306504` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
+Tested revision: `fa69fb3f98c85362c0f89b4b49dc20c8e058b784` on `f29-initiative-branches`, cut from `workspace` at `58e8c1e125f8cd2b1ea988d7ccf9095a955151c0`. Every check runs under the workspace sandbox with no network.
 
 ## T1
 
-Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1250 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
+Full suite, `python3 -m unittest discover -s test` in `skills/work-planner`: 1254 tests, OK, 1 skipped (the optional live Development-link test). The base revision ran 1219 tests, OK, 1 skipped; no existing assertion changed other than the off-route reading, which names the initiative branch among the routes. An epic sync requires `--initiative` and an initiative sync `--prs`, so each existing sync call supplies them through `fixtures.parent` (an initiative declaring no branch) and `fixtures.no_pulls` (no pull requests); the command-contract tests supply them to Sync Epic, Tick Epic Criteria and Sync Initiative the same way. [Suite results](suite.txt). `skills/scripts/check_skill_files.py skills/work-planner`: 65 files checked, 0 findings. [Checker output](check.txt).
 
 Result: ✓.
 
@@ -22,7 +22,7 @@ Result: ✓.
 
 ## T4
 
-`test_sync.InitiativeBranch`: an epic review into `i01/main` delivers the epic and draws no target line; an open one into `main` is reported `target: … it targets i01/main` and leaves the base unmerged; an epic merged into `main` has merged whatever its merge target; an initiative declaring no branch keeps `main` as the target. The initiative stays open (`unmerged i01/main`) until its review pull request from `i01/main` into `main` merges, is not reported epicless, and one into another branch is reported target. A sync missing `--initiative` or `--prs` is refused. `test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review`: the handoff check accepts an epic review into its initiative branch and no other initiative's. [Focused results](focused.txt).
+`test_sync.InitiativeBranch`: an epic review into `i01/main` delivers the epic and draws no target line; an open one into `main` is reported `target: … it targets i01/main` and leaves the base unmerged; an epic merged into `main` has merged whatever its merge target; an initiative declaring no branch keeps `main` as the target. The initiative stays open (`unmerged i01/main`) until its review pull request from `i01/main` into `main` merges, in every repository holding the branch (`test_every_repository_holding_the_initiative_branch_needs_its_review_merged`: `unmerged: o/other:i01/main` until `o/other`'s review merges), is not reported epicless, and one into another branch is reported target. A sync missing `--initiative` or `--prs` is refused. `test_agent_review.AgentReview.test_an_epic_review_into_its_initiative_branch_needs_review`: the handoff check accepts an epic review into its initiative branch and no other initiative's. [Focused results](focused.txt).
 
 Result: ✓.
 
@@ -34,12 +34,12 @@ Result: ✓.
 
 ## T6
 
-`test_board.RowPrerequisites.test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch`: a producer in `o/other` whose epic review merged `i02/e00/main` into `i02/main` lets a consumer row of initiative I02 start once I02 declares `Branch: i02/main`, naming the integration; with no declaration the row waits on `main`. The test fails against `e963df8`. [Focused results](focused.txt).
+`test_board.RowPrerequisites.test_a_cross_repository_output_reaches_a_consumer_of_its_initiative_through_the_declared_branch`: a producer in `o/other` whose epic review merged `i02/e00/main` into `i02/main` lets a consumer row of initiative I02 start once I02 declares `Branch: i02/main`, naming the integration; with no declaration the row waits on `main`. The test fails against `e963df8`. `test_deliver.CrossRepositoryAgreement` shows `board.py` and `deliver.py --project` (a checkout of `o/r`) give one answer, the output available on `o/other i02/main`, whether the initiative issue lives in `o/r` or `o/other`; it fails against `206c81e`. `test_board.RowPrerequisites` also shows a consumer of another initiative reads its own declared branch alone, and a waiting consumer's reading names the route it waits on, `i02/main`. [Focused results](focused.txt).
 
 Result: ✓.
 
 ## T7
 
-`test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project`: `format.py --project` on a checkout whose `config/branches` declares `main` and `workspace` reports `Branch: i07/mian` as naming no declared long-lived branch, leaves `i07/main` alone, and reports nothing without `--project`. The test fails against `e963df8`. [Focused results](focused.txt).
+`test_format.InitiativeBranches.test_a_branch_for_an_undeclared_long_lived_branch_is_left_to_decide_with_the_project`: `format.py --project` on a checkout whose `config/branches` declares `main` and `workspace` reports `Branch: i07/mian` as naming no declared long-lived branch, leaves `i07/main` alone, and reports nothing without `--project`; a checkout whose origin is a repository the initiative does not change leaves the lines unchecked. The test fails against `e963df8`. [Focused results](focused.txt).
 
 Result: ✓.
