@@ -780,5 +780,5 @@ The pull request that carries an initiative's whole work from one of its [initia
 - Titled with the initiative's prefix and name, `[I07] Name`, its head the initiative branch and its base the long-lived branch.
 - Opened as a draft once every epic of the initiative is delivered, with [Open Epic Pull Request](#open-epic-pull-request "ƒ"), and linked to the initiative's issue.
 - Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
-- The initiative branch lives in the initiative's repository.
+- Each repository holding the initiative branch, as [Initiative Branches](delivery-branches.md#initiative-branches) states, has its own.
 - It is the user's to review and merge, as an epic review is. Its merge is one condition of the initiative's completion, which [Delivery State](initiative.md#delivery-state) states.

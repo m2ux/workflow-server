@@ -1836,6 +1836,19 @@ class InitiativeBranch(unittest.TestCase):
         self.assertIn('closable: yes', out)
         self.assertNotIn('no epic:', out)
 
+    def test_every_repository_holding_the_initiative_branch_needs_its_review_merged(self):
+        """An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch
+        whose own review must merge before the initiative closes, beside the one in the initiative's o/r."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='i01/main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertIn('unmerged: o/other:i01/main', out)
+        self.assertNotIn('unmerged: i01/main', out)
+        other_review = pr(991, '[I01] First', merged='2026-09-04T00:00:00Z', repo='o/other', base='main',
+                          head='i01/main')
+        self.assertIn('closable: yes', self.run_initiative([epic_review, home_review, other_review]))
+
     def test_an_initiative_review_into_another_branch_is_reported(self):
         out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='workspace',
                                       head='i01/main')])

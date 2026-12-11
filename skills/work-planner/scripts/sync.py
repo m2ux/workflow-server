@@ -59,8 +59,8 @@ completed, and Done carries a tick then. A row whose epic issue is not given is 
 cell stands as it is, the run reports it unchanged, and the initiative is not closable. A criterion is
 verified by the automated test it names, or confirmed by the user where it names none. The initiative
 is closable once every criterion is ticked, every epic row is delivered, and each initiative branch it
-declares has merged into its long-lived branch: its initiative review pull request, whose head is the
-initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
+declares has merged into its long-lived branch in every repository holding it: each initiative review pull
+request, whose head is the initiative branch, merged into that branch. Once the rest holds, each initiative branch still unmerged is
 reported unmerged, naming an open pull request that merges it. An initiative sync needs --prs, and an
 epic sync --initiative, since without either a declared initiative branch would read as none. An open
 or merged pull request from an initiative branch into any other branch is reported target.
@@ -361,23 +361,35 @@ def integration_target(long_lived: str) -> str:
     return INITIATIVE_BRANCHES.get(long_lived, long_lived)
 
 
-def initiative_reviews(prs: list[dict], home: str) -> tuple[list[str], list[str]]:
-    """Each declared initiative branch not yet merged into its long-lived branch, naming an open pull
-    request that merges it; and each open or merged pull request from an initiative branch into any
-    other branch, naming where it goes and where it belongs.
+def initiative_reviews(prs: list[dict], home: str, initiative: str) -> tuple[list[str], list[str]]:
+    """Each declared initiative branch, in each repository holding it, not yet merged into its long-lived
+    branch, naming an open pull request that merges it; and each open or merged pull request from an
+    initiative branch into any other branch, naming where it goes and where it belongs.
 
-    The initiative review pull request merges an initiative branch, iNN/<long-lived>, into that long-lived
-    branch in the initiative's repository, home, and only its merge delivers the initiative's work there."""
+    An initiative branch lives in every repository the initiative changes: each repository an epic review
+    or initiative review pull request of that branch belongs to, or the initiative's own repository, home,
+    while there is none. Each has its own initiative review pull request, merging iNN/<long-lived> into
+    that long-lived branch, and only its merge delivers the initiative's work there. A repository other
+    than home is named before the branch, as o/other:i07/main."""
     merged: set[tuple[str, str]] = set()
     opened: dict[tuple[str, str], tuple[int, bool]] = {}
+    held: set[tuple[str, str]] = set()
     lines = []
     lived = {branch: name for name, branch in INITIATIVE_BRANCHES.items()}
     for pr in sorted(prs, key=lambda p: p['number']):
         head = (pr.get('head') or {}).get('ref') or ''
         base = (pr.get('base') or {}).get('ref') or ''
-        if head not in lived or pr_repo(pr).lower() not in ('', home.lower()):
+        repo = pr_repo(pr)
+        repo = '' if repo.lower() in ('', home.lower()) else repo
+        live = pr.get('merged_at') or pr.get('state') == 'open'
+        reviewed = re.fullmatch(rf'i{initiative}/e\d\d/([^/]+)', head)
+        if reviewed and live and f'i{initiative}/{reviewed[1]}' in lived:
+            held.add((repo, f'i{initiative}/{reviewed[1]}'))
+        if head not in lived:
             continue
-        key = ('', head)
+        key = (repo, head)
+        if live:
+            held.add(key)
         if base != lived[head]:
             if pr.get('merged_at') or pr.get('state') == 'open':
                 lines.append(f"#{pr['number']} merges {head} into {base or 'no base'}; it targets {lived[head]}")
@@ -386,7 +398,8 @@ def initiative_reviews(prs: list[dict], home: str) -> tuple[list[str], list[str]
             merged.add(key)
         elif pr.get('state') == 'open':
             opened.setdefault(key, (pr['number'], bool(pr.get('draft'))))
-    return pending_refs({('', branch) for branch in lived}, merged, opened, home), lines
+    held |= {('', branch) for branch in lived if not any(ref == branch for _, ref in held)}
+    return pending_refs(held, merged, opened, home), lines
 
 
 def pr_repo(pr: dict) -> str:
@@ -1181,7 +1194,7 @@ def main() -> int:
         report['target'].extend(misrouted(prs, initiative, epic))
     if kind == 'initiative' and INITIATIVE_BRANCHES:
         home = issue['repository_url'].split('/repos/', 1)[1]
-        unmerged, misrouted_reviews = initiative_reviews(prs, home)
+        unmerged, misrouted_reviews = initiative_reviews(prs, home, initiative)
         report['target'].extend(misrouted_reviews)
         if not open_criteria and not open_rows and not unchecked and unmerged:
             report['unmerged'].extend(unmerged)
