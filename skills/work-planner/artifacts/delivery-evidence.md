@@ -17,7 +17,7 @@ The pull requests and issue links that establish current delivery.
 
 #### 2. Inspect Epic Delivery
 
-- Apply [Inspect Epic Delivery](epic.md#inspect-epic-delivery "ƒ") with the epic JSON, its [initiative record](epic.md#initiative-record), pull request records and complete issue-link snapshot.
+- Apply [Inspect Epic Delivery](epic.md#inspect-epic-delivery "ƒ") with the epic JSON, the [initiative record](#initiative-record), pull request records and complete issue-link snapshot.
 - Route the provided [Delivery Findings](epic.md#delivery-findings) to matching, verification or user decisions.
 
 #### 3. Repair Missing Delivery Prefix
@@ -26,7 +26,7 @@ The pull requests and issue links that establish current delivery.
 - For a title with no prefix or only a matching initiative or task prefix, preserve its purpose and set the row’s owning epic prefix without another confirmation.
 - A correct title requires no repair; a title naming another epic remains a conflict requiring reconciliation.
 - Apply [Publish Pull Request](pull-request.md#publish-pull-request "ƒ") with the confirmed epic prefix and purpose.
-- Apply [Read Delivery Evidence](#read-delivery-evidence "ƒ") again after saving the title, retaining the selected scope and snapshot destinations; provide its refreshed evidence and findings.
+- Apply [Read Delivery Evidence](#read-delivery-evidence "ƒ") again after saving the title, retaining the selected scope, [initiative record](#initiative-record) and snapshot destinations; provide its refreshed evidence and findings.
 
 #### 4. Provide Complete Evidence
 
@@ -35,6 +35,10 @@ The pull requests and issue links that establish current delivery.
 - Evidence is complete when every pull request the plan links has a record, whatever its title. Incomplete evidence is a blocker, not a partial result.
 
 ## Fields
+
+### Initiative Record
+
+The supplied current issue JSON of the initiative whose epics the evidence covers, as [Initiative Record](epic.md#initiative-record) defines it.
 
 ### Pull Request Records
 

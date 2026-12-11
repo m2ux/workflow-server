@@ -1773,6 +1773,22 @@ class InitiativeBranch(unittest.TestCase):
         self.assertNotIn('target:', out)
         self.assertIn('closable: yes', out)
 
+    def test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start(self):
+        """The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge
+        into main, is closable; closed as completed on that report, it lets the epic depending on it start."""
+        import test_board_queue as queued
+        review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', base='i01/main', head='i01/e00/main')
+        self.assertIn('closable: yes', self.run_epic([self.TASK, review]))
+        current = queued.initiative(1, 'First: Initiative', (f"[E00]({url('issues', 2)})", ''),
+                                    (f"[E01]({url('issues', 3)})", f"[E00]({url('issues', 2)})"))
+        current['body'] = '## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n' + current['body']
+        prerequisite = queued.epic(2, '01:E00', (f"[W01]({url('pull', 950)})", 'Work', ''))
+        prerequisite['state'], prerequisite['state_reason'] = 'closed', 'completed'
+        dependent = queued.epic(3, '01:E01', ('W01', 'Work', ''))
+        out = queued.queue(queued.staged((current, 'In Progress'), (prerequisite, 'Done'), (dependent, 'Backlog')),
+                           [self.TASK, review])
+        self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
+
     def test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
         out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='main', head='i01/e00/main')])
         self.assertIn('target: #980 merges i01/e00/main into main; it targets i01/main', out)

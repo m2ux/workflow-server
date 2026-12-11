@@ -293,28 +293,68 @@ SYNC_EPIC_CALL = re.compile(
     r'\b[Rr]un\s+\[Sync Epic\]\(')
 
 
-# Each call taking an input an initiative branch is read from, and the field link its caller names it by.
-INITIATIVE_INPUTS = {
-    ('epic-issue-body.md', 'sync-epic'): '#initiative-record',
-    ('epic-issue-body.md', 'tick-epic-criteria'): '#initiative-record',
-    ('epic.md', 'match-pull-requests'): '#initiative-record',
-    ('epic.md', 'inspect-epic-delivery'): '#initiative-record',
-    ('epic.md', 'check-epic-readiness'): '#initiative-record',
-    ('initiative-issue-body.md', 'sync-initiative'): '#pull-request-records',
-    ('initiative-issue-body.md', 'tick-initiative-criteria'): '#pull-request-records',
-    ('delivery-branches.md', 'update-epic-base'): '#initiative-record',
-    ('delivery-branches.md', 'prepare-delivery-bases'): '#initiative-record',
-    ('pull-request.md', 'merge-task-pull-requests'): '#initiative-record',
-    ('epic-integration.md', ''): '#initiative-record',
-    ('review-pull-request.md', ''): '#initiative-record',
-}
-CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"\u0192"\)')
+CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"ƒ"\)')
+# The field links naming the inputs an initiative branch is read from.
+INITIATIVE_FIELDS = ('#initiative-record', '#pull-request-records')
+# A call scoped to a hot-fix or a task issue reaches no initiative, so it names no initiative input.
+NO_INITIATIVE = re.compile(r'\bhot-fix\b|\btask issue\b')
+
+
+def callables():
+    """Each operation, command and field of an artifact by (file, anchor), and each protocol by (file, ''),
+    with its path and its numbered body lines."""
+    found = {}
+    for path in sorted(ROOT.rglob('*.md')):
+        rel = path.relative_to(ROOT)
+        if 'test' in rel.parts:
+            continue
+        lines, _, headings = checker.scan(path)
+        if rel.parts[0] == 'protocols':
+            found[(path.name, '')] = (path, list(enumerate(lines)))
+        elif rel.parts[0] == 'artifacts':
+            for start, level, title in headings:
+                if level == 3:
+                    end = checker.heading_end(headings, start, 3, len(lines))
+                    found[(path.name, checker.anchor_of(title))] = (path, [(i, lines[i]) for i in range(start + 1, end)])
+    return found
+
+
+def calls(path, line):
+    """The (file, anchor) each call link on a line reaches."""
+    for target in CALL_LINK.findall(line):
+        file, _, anchor = target.partition('#')
+        yield Path(file).name if file else path.name, anchor
+
+
+def initiative_inputs():
+    """The inputs each callable needs, derived from the documents: a command block running sync.py for an epic
+    needs the initiative record and one for an initiative its pull request records; an operation reading its own
+    Initiative Record field needs that record; and a callable calling one that needs an input needs it too."""
+    found = callables()
+    needs = {}
+    for key, (path, body) in found.items():
+        text = '\n'.join(line for _, line in body)
+        if "sync.py '[**&lt;epic-json-file&gt;**]" in text or (key[1] != 'initiative-record'
+                                                              and '](#initiative-record)' in text):
+            needs.setdefault(key, set()).add('#initiative-record')
+        if "sync.py '[**&lt;initiative-json-file&gt;**]" in text:
+            needs.setdefault(key, set()).add('#pull-request-records')
+    changed = True
+    while changed:
+        changed = False
+        for key, (path, body) in found.items():
+            for _, line in body:
+                for target in calls(path, line):
+                    if target != key and target in needs and not needs[target] <= needs.get(key, set()):
+                        needs.setdefault(key, set()).update(needs[target])
+                        changed = True
+    return needs
 
 
 class InitiativeInputs(unittest.TestCase):
     """An epic sync reads its bases against the initiative's declared branches, and an initiative sync its
     initiative review among its pull requests, so every command block running sync.py for either passes the
-    input, and every call to an operation or protocol reaching one names it."""
+    input, and every call reaching one, directly or through any operation or protocol, names it."""
 
     def documents(self):
         return [path for path in sorted(ROOT.rglob('*.md')) if 'test' not in path.relative_to(ROOT).parts]
@@ -337,18 +377,24 @@ class InitiativeInputs(unittest.TestCase):
                         self.assertIn('--prs', block)
         self.assertGreaterEqual(found, 5)
 
+    def test_the_inputs_reach_through_every_intermediate(self):
+        needs = initiative_inputs()
+        for key in (('acceptance-criteria.md', 'tick-verified-criteria'), ('task-merge.md', ''),
+                    ('delivery-branches.md', 'update-epic-base'), ('pull-request.md', 'merge-task-pull-requests')):
+            with self.subTest(callable=key):
+                self.assertIn(key, needs)
+
     def test_every_call_names_the_input(self):
+        needs = initiative_inputs()
         for path in self.documents():
             lines, fenced, _ = checker.scan(path)
             for index, line in enumerate(lines):
-                if fenced[index]:
+                if fenced[index] or NO_INITIATIVE.search(line):
                     continue
-                for target in CALL_LINK.findall(line):
-                    file, _, anchor = target.partition('#')
-                    required = INITIATIVE_INPUTS.get((Path(file).name if file else path.name, anchor))
-                    if required:
-                        with self.subTest(call=f'{path.relative_to(ROOT)}:{index + 1}'):
-                            self.assertIn(required, line)
+                for target in calls(path, line):
+                    if target in needs:
+                        with self.subTest(call=f'{path.relative_to(ROOT)}:{index + 1}', target=target):
+                            self.assertTrue(any(field in line for field in needs[target]), line)
 
 
 class EpicDeliveryCallers(unittest.TestCase):

@@ -18,19 +18,19 @@ Provide the [Body Findings](#body-findings).
 
 ### Populate Review Body
 
-The current change carried by one epic base.
+The current change carried by one epic base, or by one initiative branch for an [initiative review](pull-request.md#initiative-review).
 
 #### 1. Populate Base Review
 
-- Populate the [Template](#template) from the actual task merges in [Change Evidence](#change-evidence), incorporating [Current Body](#current-body) when present and writing to [Output Body](#output-body).
+- Populate the [Template](#template) from the actual merges in [Change Evidence](#change-evidence): the task merges into an epic base, or the epic review merges into an initiative branch. Incorporate [Current Body](#current-body) when present and write to [Output Body](#output-body).
 - All populated fields must meet [Fields](#fields).
 
 #### 2. Account for Task Merge
 
-- For a later task merge:
+- For a later task merge, or epic review merge into an initiative branch:
   - Restate each standing Changes bullet the merged change makes false, so the bullet states the base as it now is.
   - Add its functional change under the corresponding area.
-  - Cite the merged task pull request as the next reference.
+  - Cite the merged pull request as the next reference.
 
 #### 3. Provide Updated Body
 
@@ -48,7 +48,7 @@ Exit 1 means the body has a finding.
 [**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/pull_request_body.py '[**&lt;body-file&gt;**](#body-file "○")'
 </pre></big>
 
-- An epic review body adds `--review`, which holds it to [Review Body](#review-body).
+- An epic or initiative review body adds `--review`, which holds it to [Review Body](#review-body).
 
 ## Fields
 
@@ -107,7 +107,7 @@ The epic review document, containing Overview, Changes and References sections.
 
 ### Change Evidence
 
-The supplied current change summary and delivery scope, with validation evidence, and task-merge evidence for an epic review body.
+The supplied current change summary and delivery scope, with validation evidence, task-merge evidence for an epic review body, and the epic review merges into the initiative branch for an initiative review body.
 
 ### Current Body
 

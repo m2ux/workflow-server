@@ -781,4 +781,4 @@ The pull request that carries an initiative's whole work from one of its [initia
 - Opened as a draft once every epic of the initiative is delivered, with [Open Epic Pull Request](#open-epic-pull-request "ƒ"), and linked to the initiative's issue.
 - Its body is the [Review Body](pull-request-body.md#review-body), its References citing each epic review pull request merged into the initiative branch.
 - The initiative branch lives in the initiative's repository.
-- It is the user's to review and merge, as an epic review is. [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ"), given the initiative's [pull request records](initiative-issue-body.md#pull-request-records), holds the initiative open until it merges.
+- It is the user's to review and merge, as an epic review is. Its merge is one condition of the initiative's completion, which [Delivery State](initiative.md#delivery-state) states.

@@ -29,7 +29,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 ### 2. Fetch
 
 - Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for each issue, including each task issue under an epic being synced, titled as [Titles](../artifacts/task-body.md#titles) states.
-- Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") for the selected repositories and initiative against current issue records.
+- Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") for the selected repositories and the selected initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), against current issue records.
 - Use its provided pull request records, complete issue-link snapshot and findings in the following steps.
 - Apply [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close "ƒ") for the repository holding the issues, which gates every link, merge and closure this run makes.
 - Capture each issue's Development links.
@@ -59,7 +59,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Run [Sync Task Issue](../artifacts/task-body.md#sync-task-issue "ƒ") for the selected task and delivering pull request with the verified criterion ids.
 - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body before closure.
 - Once the pull request has merged, Apply [Comment on Issue](../artifacts/issue.md#comment-on-issue "ƒ") to record it: `Delivered by #950.`
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") when it reports closable.
+- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the task issue when it reports closable.
 
 ### 6. Sync Each Epic
 
@@ -135,14 +135,14 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - Retain the provided verified criterion ids and evidence for [Tick](#8-tick).
 
 - For an unresolved epic criterion requiring further work:
-  - Apply [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task "ƒ") for the delivered row and unmet criterion ids, using the project checkout and fetched epic bases.
+  - Apply [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task "ƒ") for the delivered row and unmet criterion ids, using the project checkout, fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - For each criterion it returns as already holding, Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
-  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the provided verified ids, the current epic JSON, pull request records, complete issue-link snapshot and output body path, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
+  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the provided verified ids, the current epic JSON, its [initiative record](../artifacts/acceptance-criteria.md#initiative-record), pull request records, complete issue-link snapshot and output body path, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
   - Resume with its recorded disposition; a criterion that cannot be confirmed stays unticked.
 
 ### 8. Tick
 
-Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the confirmed criteria.
+Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the confirmed criteria and each epic's [initiative record](../artifacts/acceptance-criteria.md#initiative-record).
 
 ### 9. Patch
 
@@ -168,7 +168,7 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 - For provided criteria ready to verify:
   - Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
-  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with provided verified ids, the initiative JSON, every linked epic record and output body file.
+  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with provided verified ids, the initiative JSON, every linked epic record, its [pull request records](../artifacts/acceptance-criteria.md#pull-request-records) and output body file.
   - Report the remaining findings as pending.
 
 #### Save Verified Initiative
@@ -177,11 +177,13 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 #### Open the Initiative Review
 
-- When it reports an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) unmerged and names no open pull request, Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to open its [initiative review](../artifacts/pull-request.md#initiative-review) as a draft, and report it to the user, whose merge closes the initiative.
+- When it reports an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) unmerged and names no open pull request:
+  - Apply [Populate Review Body](../artifacts/pull-request-body.md#populate-review-body "ƒ") with the epic review pull requests merged into that branch, as the initiative's pull request records hold them.
+  - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with that body to open its [initiative review](../artifacts/pull-request.md#initiative-review) as a draft, and report it to the user, whose merge completes the initiative.
 
 #### Close Complete Initiative
 
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative when it reports closable.
+- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative, its own JSON as the [initiative record](../artifacts/epic-issue-body.md#initiative-record), when it reports closable.
 
 ### 12. Sync the Board
 

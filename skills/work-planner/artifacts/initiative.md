@@ -6,7 +6,7 @@ An initiative's epic delivery, criterion verification and completion state.
 
 ### Identity
 
-An initiative is identified by its repository and issue number. It groups and tracks its epics, with no branch or delivery pull request of its own.
+An initiative is identified by its repository and issue number. It groups and tracks its epics. Its only branches are the [initiative branches](delivery-branches.md#initiative-branches) it declares, and its only pull requests their [initiative reviews](pull-request.md#initiative-review).
 
 ### Delivery State
 
@@ -18,10 +18,14 @@ Initiative completion requires every linked epic to be closed as completed, ever
 
 ### Delivery Findings
 
-| Finding | Condition in the Supplied Initiative and Epic Records |
+| Finding | Condition in the Supplied Initiative, Epic and Pull Request Records |
 | --- | --- |
 | Ready to verify | The initiative criterion is unticked and every epic whose Coverage cites it is delivered. |
 | Ticked early | The initiative criterion is ticked and an epic whose Coverage cites it is undelivered. |
+| Unmerged | Once every epic is delivered and every criterion ticked, a declared [initiative branch](delivery-branches.md#initiative-branches) its [initiative review](pull-request.md#initiative-review) has not merged into its long-lived branch, naming an open pull request that merges it. A draft pull request is named draft. |
+| Target | An open or merged pull request from a declared initiative branch into anything but its long-lived branch, naming where it goes and where it belongs. |
+| No epic | A pull request [No epic](epic.md#delivery-findings) defines. |
+| Retitle | A pull request whose title names an epic of the initiative by a task id, `[I07:E00:W01]`, with the `[I07:E00]` title it takes. |
 
 Epic delivery must follow [Delivery State](#delivery-state). Each finding names the criterion and the supporting or missing epic evidence.
 

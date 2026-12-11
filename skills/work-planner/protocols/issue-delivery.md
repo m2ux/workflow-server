@@ -43,7 +43,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 #### Remaining Criteria
 
 - When verified criterion ids remain unticked in that body:
-  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") for the provided verified criterion ids.
+  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") for the provided verified criterion ids and the epic's [initiative record](../artifacts/acceptance-criteria.md#initiative-record).
   - Retain the body provided by that Tick Verified Criteria call.
 
 #### Body Publication

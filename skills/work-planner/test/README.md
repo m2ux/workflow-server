@@ -52,7 +52,7 @@ These modules exercise the programs in `../scripts`, which the coverage table ma
 | [test_orphans](test_orphans.py) | [orphans](../scripts/orphans.py) keeps a proposal out of the hoist candidates and out of the initiative list, a declared throwaway out of both candidate groups, and an issue of each registered kind of work out of both, reaching the kind through the script registry |
 | [test_priority](test_priority.py) | [priority](../scripts/priority.py): the rank a priority label gives, the label a number names, and the execution-order key, as Work Priority states them |
 | [test_progress](test_progress.py) | [progress](../scripts/progress.py): one test per rule its docstring states |
-| [test_pull_request_body](test_pull_request_body.py) | [pull_request_body](../scripts/pull_request_body.py): a pull request body checked against the Template, or against Review Body for an epic review, each finding naming its section, as Validate Pull Request Body states it |
+| [test_pull_request_body](test_pull_request_body.py) | [pull_request_body](../scripts/pull_request_body.py): a pull request body checked against the Template, or against Review Body for an epic or initiative review, each finding naming its section, as Validate Pull Request Body states it |
 | [test_renumber](test_renumber.py) | [renumber](../scripts/renumber.py) rewrites an initiative's epic numbers, or one epic's task numbers, across issue bodies |
 | [test_revision_check](test_revision_check.py) | An instrument runs at the commit a branch or tag resolves to, and the run leaves no checkout |
 | [test_review_scope](test_review_scope.py) | An agent review record's scope notes waive no finding: every finding meets its disposition rules |

@@ -1,12 +1,12 @@
 """Validate Pull Request Body, as artifacts/pull-request-body.md states it: one pull request body file
-checked against the Template, or against Review Body for an epic review.
+checked against the Template, or against Review Body for an epic or initiative review.
 
 Usage: pull_request_body.py body.md [--review]
 
 The body holds the template's sections, each once and in template order, every section the template
 does not mark optional among them, and no other: no text before the first section and no section the
-template does not carry. A task body's Test Plan is readable as testplan.py reads it. An epic review
-holds Overview, Changes and References, each required. No section holds a line of a field only a
+template does not carry. A task body's Test Plan is readable as testplan.py reads it. An epic or
+initiative review holds Overview, Changes and References, each required. No section holds a line of a field only a
 registered kind's issue carries, as that kind's interface reads it. Each finding prints on its own
 line, naming its section; any finding exits 1.
 """

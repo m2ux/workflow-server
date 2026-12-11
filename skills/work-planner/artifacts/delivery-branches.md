@@ -29,7 +29,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 #### 5. Create Missing Epic Bases
 
 - Read each merge target from the [initiative record](#initiative-record).
-- For a merge target that is an initiative branch the remote lacks, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout first.
+- For a merge target that is an initiative branch, Apply [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") in the project checkout with the [initiative record](#initiative-record) first.
 - For each missing base in the project checkout, use its [merge target](#merge-target), epic base name and confirmed prerequisites:
   - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
   - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with that merge target as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches).
@@ -135,21 +135,22 @@ Provide [Worktree Result](#worktree-result) with the selected detached worktree 
 
 ### Adopt Initiative Branch
 
-An initiative branch cut once its initiative declares it, and the epic review pull requests already open retargeted to it.
+A declared initiative branch present on the remote, and every open epic review pull request of its long-lived branch targeting it. Each run leaves the same state, so it is repeated after a partial run or whenever an epic review opens into the long-lived branch.
 
 #### 1. Require the Declaration
 
-Require the [initiative record](#initiative-record) to declare the branch, as [Initiative Branches](#initiative-branches) states, and the branch to be missing from the remote.
+Require the [initiative record](#initiative-record) to declare the branch, as [Initiative Branches](#initiative-branches) states.
 
-#### 2. Cut the Initiative Branch
+#### 2. Cut a Missing Initiative Branch
 
-- Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with its long-lived branch as [source branch](#source-branch), such as `develop`.
+- Where the remote lacks the branch, Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with its long-lived branch as [source branch](#source-branch), such as `develop`.
 - After a successful fetch, Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that source and the initiative branch as [new branch](#new-branch), such as `i01/develop`.
+- A branch the remote holds is kept as it stands.
 
 #### 3. Retarget Open Epic Reviews
 
-- For each open epic review pull request of the initiative whose head is an epic base of that long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
-- An epic base already merged into the long-lived branch is not cut again.
+- For each open epic review pull request of the initiative whose head is an epic base of that long-lived branch and whose base is the long-lived branch, Run [Retarget Pull Request](pull-request.md#retarget-pull-request "ƒ") with the initiative branch as its base.
+- An epic review already merged into the long-lived branch is not retargeted.
 
 #### 4. Provide Adopted Branch
 
@@ -399,8 +400,8 @@ An initiative's optional integration branch for one long-lived branch, through w
 - An initiative declares at most one for each long-lived branch it changes, named `i<initiative-number>/<long-lived branch>` and cut from that long-lived branch, in its body as [Initiative Branch](initiative-issue-body.md#initiative-branch) states. eg `i01/develop`
 - An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
 - Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
-- Once every epic is delivered, one initiative review pull request merges the initiative branch into its long-lived branch, as [Initiative Review](pull-request.md#initiative-review) states. The initiative closes once each has merged.
-- An initiative adopting a branch while under way follows [Adopt Initiative Branch](#adopt-initiative-branch "ƒ").
+- Once every epic is delivered, one initiative review pull request merges the initiative branch into its long-lived branch, as [Initiative Review](pull-request.md#initiative-review) states, and [Delivery State](initiative.md#delivery-state) states when the initiative completes.
+- An initiative adopting a branch while under way follows [Adopt Initiative Branch](#adopt-initiative-branch "ƒ") with its [initiative record](#initiative-record).
 - It has no worktree of its own: epic review pull requests and the initiative review pull request change it.
 
 ### Merge Target
@@ -572,7 +573,7 @@ A task row naming another epic's row starts once that row is delivered and each 
 - **The output.**
   Each merged pull request the producer row links carries its merge commit, on the long-lived branch its base names. Each commit the row links is an output on the [planning-records branch](../configuration.md#planning-records), which takes direct pushes and has no epic base.
 - **Available.**
-  A linked commit is an ancestor of the remote planning-records branch. A product output is an ancestor of the consumer epic's base on its branch, as the remote holds it at the evaluated commit, or, while the consumer has no base there, of its initiative branch for that long-lived branch where the remote holds one, else of the long-lived branch itself. A pull-request output another repository holds is available once it has reached its long-lived branch: delivered there, or carried by an integration pull request merged after it.
+  A linked commit is an ancestor of the remote planning-records branch. A product output is an ancestor of the consumer epic's base on its branch, as the remote holds it at the evaluated commit, or, while the consumer has no base there, of the initiative branch its [initiative record](#initiative-record) declares for that long-lived branch, else of the long-lived branch itself. A pull-request output another repository holds is available once it has reached its long-lived branch: delivered there, or carried by an integration pull request merged after it.
 - **Not available.**
   A merge into the producer's own base alone, a merge into a ref that is neither an epic base, an [initiative branch](#initiative-branches) nor a long-lived branch, such as a task branch, an output recording no merge commit, a commit the checkout does not hold, a planning commit absent from the remote planning-records branch, and a consumer product base moved to a commit without the output each leave the row waiting.
 - **Not gates.**

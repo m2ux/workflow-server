@@ -93,7 +93,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Omit `--fix` when only a delivery report is requested.
 
 - `--prs` is required: without it an initiative review would read as unmerged.
-- An initiative declaring an [initiative branch](#initiative-branch) stays open until its [initiative review](pull-request.md#initiative-review) pull request has merged that branch into its long-lived branch. Once every epic is delivered and every criterion ticked, each branch still unmerged is reported `unmerged`, naming an open pull request that merges it; a pull request from it into any other branch is reported `target`.
+- It reports the [Delivery Findings](initiative.md#delivery-findings), and closable as [Delivery State](initiative.md#delivery-state) states.
 
 - It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
 
@@ -177,7 +177,7 @@ The optional `Branch:` lines of the Overview, one for each [initiative branch](d
 
 - Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes, and no two name one long-lived branch.
 - An initiative integrating each epic into its long-lived branch carries no `Branch:` line: delete the template's line.
-- The scripts read the declaration from these lines alone. Adding one to an initiative already under way follows [Adopt Initiative Branch](delivery-branches.md#adopt-initiative-branch "ƒ").
+- The scripts read the declaration from these lines alone. Adding one to an initiative already under way follows [Adopt Initiative Branch](delivery-branches.md#adopt-initiative-branch "ƒ") with its [initiative record](delivery-branches.md#initiative-record).
 
 ### Titles
 
