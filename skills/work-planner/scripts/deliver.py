@@ -43,7 +43,7 @@ Printed: a unit line for each admitted available unit, naming its lane or unlane
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
 the base's long-lived name when there are several, and the initiative branch a base is cut from where
 its initiative, given on the board or with --others, declares one for the base's long-lived branch
-in a Branch: line of its Overview, as format.initiative_branches reads it, and push engineering when
+in a Branch: line of its Overview, as board.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry; an undeclared line for a row whose linked work item is unread or declares
 no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
@@ -111,7 +111,7 @@ from kinds import interface, kind_of
 from priority import execution_key
 import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
-from format import (AC, cell, hrefs, id_cell, initiative_branches, join_sections, reservation,
+from format import (AC, cell, hrefs, id_cell, join_sections, reservation,
                     row, row_id, split_sections, title_name)
 from sync import (PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, long_lived_names,
                   origin_repository, pull_requests, table)
@@ -388,14 +388,12 @@ def survey(args: argparse.Namespace) -> int:
         print(f'source: {declared.source}')
     given = [ref.strip() for ref in (args.bases or '').split(',') if ref.strip()]
     epics: dict[str, dict[str, tuple[str, int]]] = {}
-    sources: dict[tuple[str, str], dict[str, str]] = {}
     for key, issue in issues.items():
         parsed = tags(issue.get('title') or '')
         if parsed and parsed[1] and not parsed[2]:
             epics.setdefault(parsed[0], {})[f'E{parsed[1]}'] = key
-        elif parsed and not parsed[1]:
-            sources[(key[0].lower(), parsed[0])] = initiative_branches(issue)
-    board = Board(issues, [], home, prs, Outputs(args.project, declarations(issues, repository)))
+    sources = declarations(issues)
+    board = Board(issues, [], home, prs, Outputs(args.project, sources))
 
     when = args.date or day.today().isoformat()
     available = held = waiting = unreadable = undeclared = invalid = 0
@@ -462,8 +460,7 @@ def survey(args: argparse.Namespace) -> int:
             name = names(tag, detail[first]['description'], detail[first]['issue'] or key[1], when)
             coverage = ', '.join(dict.fromkeys(c for task in unit
                                                for c in CRITERION.findall(detail[task]['coverage'])))
-            where = branch_lines(name['branch'], bases, pushed, alone,
-                                 sources.get((key[0].lower(), initiative)))
+            where = branch_lines(name['branch'], bases, pushed, alone, sources.get(initiative))
             lane_name = lane_label(lane)
             report = (f'unit I{initiative}:E{epic}:{ids}: {lane_name}, coverage {coverage or "none"}, '
                       f'record {name["folder"]}, {where}')

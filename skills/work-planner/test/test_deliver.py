@@ -782,6 +782,39 @@ class DispatchStatus(unittest.TestCase):
         self.assertIn('--board is required with --progress or --review', done.stderr)
 
 
+class CrossRepositoryAgreement(unittest.TestCase):
+    """A declared initiative branch applies in every repository the initiative changes, so board.py and
+    deliver.py read one answer for a cross-repository output, whichever repository holds the initiative issue:
+    the producer in o/other merged its base into i02/main, and the consumer in o/r depends on its row."""
+
+    def test_board_and_survey_agree_wherever_the_initiative_issue_lives(self):
+        producer = issue(2, '[I02:E00] Producer: Work', repo='o/other',
+                         body=epic_body((f"[W01]({url('pull', 9, 'o/other')})", 'Produce', '', '')))
+        dependency = f"[E00:W01]({url('issues', 2, 'o/other')})"
+        consumer = issue(3, '[I02:E01] Consumer: Work', body=epic_body(('W01', 'Consume', dependency, '')))
+        pulls = [pr(9, '[I02:E00] Produce', merged='2026-01-01T00:00:00Z', repo='o/other',
+                    base='i02/e00/main', head='i02/e00/w01-produce'),
+                 pr(12, '[I02:E00] Producer', merged='2026-01-02T00:00:00Z', repo='o/other',
+                    base='i02/main', head='i02/e00/main')]
+        pulls[0]['merge_commit_sha'] = 'a' * 40
+        for home in ('o/r', 'o/other'):
+            with self.subTest(initiative=home), tempfile.TemporaryDirectory() as tmp:
+                rows = initiative_body((f"[E00]({url('issues', 2, 'o/other')})", ''),
+                                       (f"[E01]({url('issues', 3)})", ''))
+                parent = issue(1, '[I02] Shared: Initiative', repo=home,
+                               body=f'## Overview\n\nOne merge.\n\nBranch: `i02/main`\n\n{rows}')
+                issues = {('o/other', 2): producer, ('o/r', 3): consumer, (home, 1): parent}
+                answer = board.Board(issues, [], 'o/r', pulls).met(dependency, ('o/r', 3), {
+                    'E00': ('o/other', 2), 'E01': ('o/r', 3)}, 'consumer')
+                self.assertIs(answer, board.Resolution.MET)
+                project = declared(Path(tmp), 'main')
+                git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+                output = survey(staged((dict(consumer), 'In Progress'), (dict(producer), 'In Progress'),
+                                       (dict(parent), 'In Progress')), pulls, *project)
+                self.assertIn('unit I02:E01:W01', output)
+                self.assertIn('available on o/other i02/main by', output)
+
+
 class ProducerOutputs(unittest.TestCase):
     """A row naming another epic's row starts once that row is delivered and each output it
     delivered is available on its declared branch, whatever the producer's other rows and its

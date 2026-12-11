@@ -276,14 +276,15 @@ class Outputs:
         return Resolution.MET if held else Resolution.UNMET
 
 
-def declarations(issues: dict[Key, dict], repository: str = '') -> dict[str, dict[str, str]]:
+def declarations(issues: dict[Key, dict]) -> dict[str, dict[str, str]]:
     """Each initiative's declared initiative branches by long-lived branch, keyed by its number, such as 07,
-    as format.initiative_branches reads them from the initiatives among issues; only those of repository when
-    it is named. An initiative declaring none is left out."""
+    as format.initiative_branches reads them from the initiatives among issues, whichever repository holds
+    each: a declared branch applies in every repository the initiative changes, as Initiative Branches in
+    artifacts/delivery-branches.md states. An initiative declaring none is left out."""
     found = {}
     for key, issue in issues.items():
         parsed = tags(issue.get('title') or '')
-        if not parsed or parsed[1] or (repository and key[0].lower() != repository.lower()):
+        if not parsed or parsed[1]:
             continue
         if branches := initiative_branches(issue):
             found.setdefault(parsed[0], branches)
@@ -396,7 +397,7 @@ class Board:
             self.outputs.lines.append(f'{named} available on {output.repo} {into} by '
                                       f'{label((output.repo, number), self.home)}')
             return Resolution.MET
-        self.outputs.lines.append(f'{named} absent: {output.repo} {base} has not merged into {output.branch} since')
+        self.outputs.lines.append(f'{named} absent: {output.repo} {base} has not merged into {routes[-1]} since')
         return Resolution.UNMET
 
     def outputs_available(self, key: Key, task: str, home: Key, producer: str, why: str) -> Resolution:
