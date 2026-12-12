@@ -97,7 +97,7 @@ inside the folder. Release requires the work item and valid file inventory, both
 record's README. Both write the body to --fix and refuse a row linking a pull request or commit.
 The planning URL comes from --records or an existing planning link in the epic.
 """
-from agent_review import epic_check, load_records
+from agent_review import epic_check, linked_record, load_records
 
 import argparse
 import json
@@ -106,6 +106,7 @@ import sys
 from collections import Counter
 from datetime import date as day
 from pathlib import Path
+from stat import S_ISREG
 
 from board import Board, Outputs, epic_state, in_flight, linked_issue, units
 from title_tags import tags
@@ -117,7 +118,7 @@ from priority import execution_key
 import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
 from format import AC, hrefs, join_sections, reservation, row, row_id, title_name
-from body_text import cell, id_cell, split_sections
+from body_text import cell, cells, id_cell, prose, split_sections
 from sync import PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, pull_requests, table
 from tooling import long_lived_names, origin_repository, undeclared
 
@@ -570,6 +571,28 @@ def whole_units(header: list[str], data: list[list[str]], wanted: list[str]) -> 
     return found
 
 
+def artifact_links(text: str) -> str:
+    """The Artifact cells from the planning README's Artifacts table."""
+    _, sections = split_sections(re.sub(r'<!--.*?-->', '', text, flags=re.S))
+    artifacts = prose(next((lines for heading, lines in sections if heading == 'Artifacts'), []))
+    for index, line in enumerate(artifacts[:-1]):
+        header = cells(line)
+        if not line.startswith('|') or header[0] != 'Artifact':
+            continue
+        separator = artifacts[index + 1]
+        columns = cells(separator)
+        if (not separator.startswith('|') or len(header) != len(columns)
+                or not all(re.fullmatch(r':?-+:?', column) for column in columns)):
+            continue
+        rows = []
+        for row in artifacts[index + 2:]:
+            if not row.startswith('|'):
+                break
+            rows.append(cells(row)[0])
+        return '\n'.join(rows)
+    return ''
+
+
 def record_file(checkout: str, folder: str, task: str) -> str:
     """Why the record the folder URL names, in the checkout, cannot be linked for the task, or ''."""
     found = FOLDER.search(folder)
@@ -577,15 +600,23 @@ def record_file(checkout: str, folder: str, task: str) -> str:
         return f'{folder} names no path in the records checkout'
     record = Path(checkout) / found[1]
     item = record / f'{task.lower()}.md'
-    if not item.is_file():
-        return f'the record {found[1]} holds no {item.name}'
     readme = record / 'README.md'
-    text = readme.read_text() if readme.is_file() else ''
-    for name in (item.name, inventory_path(item).name):
-        if not re.search(rf'\]\((?:\./)?{re.escape(name)}\)', text):
-            return f'the README of {found[1]} does not link {name}'
     _, problems = read_inventory(item)
-    return '\n'.join(problems)
+    if problems:
+        return '\n'.join(problems)
+    try:
+        if not S_ISREG(readme.stat().st_mode):
+            return f'the README of {found[1]} is unreadable (expected a regular Markdown file)'
+        text = readme.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        text = ''
+    except (OSError, UnicodeError) as error:
+        return f'the README of {found[1]} is unreadable ({error})'
+    rows = artifact_links(text)
+    for name in (item.name, inventory_path(item).name):
+        if not (linked_record(rows, name) or linked_record(rows, f'./{name}')):
+            return f'the README of {found[1]} does not link {name}'
+    return ''
 
 
 def edit(args: argparse.Namespace) -> int:

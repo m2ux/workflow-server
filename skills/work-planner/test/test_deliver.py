@@ -93,8 +93,8 @@ def planned(root: Path, *inventories: tuple[str, ...]) -> tuple[list[str], dict[
 THREE_BASES = ('--bases', 'i07/e00/main,i07/e00/workflows,i07/e00/workspace')
 
 
-def edit(body_issue: dict, *args: str, records: dict[str, dict[str, str]] | None = None,
-         status: str | None = 'Ready') -> tuple[str, str, int]:
+def edit(body_issue: dict, *args: str, records: dict[str, dict[str, str | bytes]] | None = None,
+         status: str | None = 'Ready', initial_output: str = '') -> tuple[str, str, int]:
     """Run an edit; records gives each planning folder's files, written to an engineering checkout
     passed as --engineering. A reservation reads the board items, where the epic stands at status,
     or is absent when status is None."""
@@ -102,6 +102,8 @@ def edit(body_issue: dict, *args: str, records: dict[str, dict[str, str]] | None
         root = Path(tmp)
         path, fixed = root / 'issue.json', root / 'fixed.md'
         path.write_text(json.dumps(body_issue))
+        if initial_output:
+            fixed.write_text(initial_output)
         extra = []
         if '--reserve' in args:
             items_path = root / 'items.json'
@@ -112,7 +114,8 @@ def edit(body_issue: dict, *args: str, records: dict[str, dict[str, str]] | None
             for folder, files in records.items():
                 (checkout / 'artifacts' / 'planning' / folder).mkdir(parents=True)
                 for name, text in files.items():
-                    (checkout / 'artifacts' / 'planning' / folder / name).write_text(text)
+                    (checkout / 'artifacts' / 'planning' / folder / name).write_bytes(
+                        text if isinstance(text, bytes) else text.encode('utf-8'))
             extra += ['--engineering', str(checkout)]
         done = run('deliver.py', '--epic', str(path), '--fix', str(fixed), '--date', TODAY, *args, *extra)
         return done.stdout + done.stderr, fixed.read_text() if fixed.exists() else '', done.returncode
@@ -687,12 +690,13 @@ class Reserve(unittest.TestCase):
         report, body, code = edit(epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', '')),
                                   '--release', 'W01', records={folder: files})
         self.assertEqual(code, 1)
-        self.assertIn(f'the record artifacts/planning/{folder} holds no w01.md', report)
+        self.assertIn(f'artifacts/planning/{folder}/w01.md is missing', report)
         self.assertEqual(body, '')
 
     def test_release_refuses_a_record_whose_readme_names_another_file(self):
         folder = f'{TODAY}-943-i07-e00-w01-queue-plan'
-        files = {'w01.md': 'plan', 'README.md': '| [Work item](work-item.md) | Plan |'}
+        files = record('W01')
+        files['README.md'] = files['README.md'].replace('(w01.md)', '(work-item.md)')
         report, _, code = edit(epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', '')),
                                '--release', 'W01', records={folder: files})
         self.assertEqual(code, 1)
@@ -702,7 +706,7 @@ class Reserve(unittest.TestCase):
         folder = f'{TODAY}-943-i07-e00-w01-queue-plan'
         held = epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', ''))
         missing_link = record('W01')
-        missing_link['README.md'] = '| [W01 work item](w01.md) | Plan |'
+        missing_link['README.md'] = missing_link['README.md'].rsplit('\n', maxsplit=1)[0]
         missing_file = record('W01')
         del missing_file['w01.files.json']
         invalid_file = record('W01')
@@ -715,6 +719,40 @@ class Reserve(unittest.TestCase):
                 self.assertEqual(code, 1)
                 self.assertIn(finding, report)
                 self.assertEqual(body, '')
+
+    def test_release_requires_the_inventory_link_in_an_artifact_cell(self):
+        folder = f'{TODAY}-943-i07-e00-w01-queue-plan'
+        held = epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', ''))
+        files = record('W01')
+        table, row = files['README.md'].rsplit('\n', maxsplit=1)
+        link = '[W01 file inventory](w01.files.json)'
+        for apparent in (f'{table}\n\n## Other\n{row}', f'{table}\n<!-- {row} -->',
+                         f'{table}\n```md\n{row}\n```', f'{table}\n| `{link}` | Example |',
+                         f'{table}\n| Example | {link} |', f'{table}\n\n{row}'):
+            with self.subTest(apparent=apparent):
+                files['README.md'] = apparent
+                report, body, code = edit(held, '--release', 'W01', records={folder: files})
+                self.assertEqual(code, 1)
+                self.assertIn('does not link w01.files.json', report)
+                self.assertEqual(body, '')
+
+        for apparent in (f'```md\n{table}\n{row}\n```',
+                         table.replace('| --- | --- |', '| --- |') + f'\n{row}'):
+            with self.subTest(apparent=apparent):
+                files['README.md'] = apparent
+                report, body, code = edit(held, '--release', 'W01', records={folder: files})
+                self.assertEqual(code, 1)
+                self.assertIn('does not link w01.md', report)
+                self.assertEqual(body, '')
+
+    def test_release_refuses_an_unreadable_readme(self):
+        folder = f'{TODAY}-943-i07-e00-w01-queue-plan'
+        held = epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', ''))
+        files = {**record('W01'), 'README.md': b'\xff'}
+        report, body, code = edit(held, '--release', 'W01', records={folder: files})
+        self.assertEqual(code, 1)
+        self.assertIn(f'the README of artifacts/planning/{folder} is unreadable', report)
+        self.assertEqual(body, '')
 
 
 class JoinedReservation(unittest.TestCase):
@@ -758,6 +796,16 @@ class JoinedReservation(unittest.TestCase):
         self.assertEqual(code, 0, report)
         self.assertIn(f'| [W01]({held}w01.md) |', body)
         self.assertIn(f'| [W02]({held}w02.md) |', body)
+
+    def test_one_invalid_joined_inventory_preserves_the_output(self):
+        held = f'{RECORDS}/{self.FOLDER}/'
+        files = record('W01', 'W02')
+        files['w02.files.json'] = '[]'
+        report, body, code = edit(self.pair(f'[W01]({held})', f'[W02]({held})'), '--release', 'W01,W02',
+                                  records={self.FOLDER: files}, initial_output='existing body\n')
+        self.assertEqual(code, 1)
+        self.assertIn('w02.files.json declares no file', report)
+        self.assertEqual(body, 'existing body\n')
 
     def test_releasing_one_row_of_a_joined_pair_is_refused(self):
         held = f'{RECORDS}/{self.FOLDER}/'

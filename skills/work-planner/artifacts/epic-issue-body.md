@@ -171,7 +171,7 @@ Command values follow [workspace](#workspace), [epic json file](#epic-record), [
 `cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --epic '[<epic-json-file>](#epic-record)' --release [<task-ids>](#task-selection) --engineering '[<engineering-worktree>](#engineering-worktree)' --fix '[<output-body-file>](#output-body)'`
 
 - The file is the task id in lowercase within that folder, as [Task ids](#task-delivery) defines.
-- Require the work item and its valid [File Inventory](work-item.md#file-inventory), registered in the planning folder's README.
+- Require the work item and its valid [File Inventory](work-item.md#file-inventory), both registered in the planning folder's [Artifacts table](planning-record.md#artifacts).
 - A call naming some rows of a joined unit and not the others is refused.
 
 - `<task-ids>` is a comma-separated list of task ids.

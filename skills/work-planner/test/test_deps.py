@@ -9,6 +9,7 @@ import unittest
 from contextlib import redirect_stdout
 from copy import deepcopy
 from pathlib import Path
+from unittest.mock import patch
 
 from fixtures import SCRIPTS, WORK_ITEM, epic_body, initiative_body, lane_table, write_inventory
 
@@ -718,10 +719,43 @@ class FileInventory(unittest.TestCase):
         self.inventory = folder / 'w01.files.json'
 
     def test_exact_paths_keep_first_occurrence_order(self):
-        write_inventory(self.item, ('main:a,1.py', 'workspace:a.py.', 'main:a,1.py', 'workspace:a.py'))
+        write_inventory(self.item, ('main:a,1.py', 'workspace:a.py.', 'main:a,1.py', 'workspace:a?.py'))
         entries, problems = read_inventory(self.item)
         self.assertEqual(problems, [])
-        self.assertEqual(entries, ('main:a,1.py', 'workspace:a.py.', 'workspace:a.py'))
+        self.assertEqual(entries, ('main:a,1.py', 'workspace:a.py.', 'workspace:a?.py'))
+
+    def test_unreadable_work_item_with_a_valid_inventory_is_a_finding(self):
+        write_inventory(self.item, ('workspace:missing.py',))
+        self.item.write_bytes(b'\xff')
+        entries, problems = read_inventory(self.item)
+        self.assertEqual(entries, ())
+        self.assertIn(f'work item {self.item} is unreadable', problems[0])
+
+    def test_path_stat_distinguishes_unreadable_and_prospective_paths(self):
+        write_inventory(self.item, ('workspace:parent/path.py',))
+        original_stat = Path.stat
+
+        for error in (PermissionError('permission denied'), NotADirectoryError('parent is a file')):
+            with self.subTest(error=error):
+                def stat(path):
+                    if path == Path('parent/path.py'):
+                        raise error
+                    return original_stat(path)
+
+                with patch.object(Path, 'stat', stat):
+                    entries, problems = read_inventory(self.item)
+                if isinstance(error, PermissionError):
+                    self.assertEqual(entries, ())
+                    self.assertIn('cannot check the declared paths', problems[0])
+                else:
+                    self.assertEqual(entries, ('workspace:parent/path.py',))
+                    self.assertEqual(problems, [])
+
+    def test_inventory_must_resolve_to_a_regular_file(self):
+        self.inventory.mkdir()
+        entries, problems = read_inventory(self.item)
+        self.assertEqual(entries, ())
+        self.assertIn('expected a regular JSON file', problems[0])
 
     def test_missing_or_unreadable_inventory_is_a_finding(self):
         for contents, finding in ((None, 'is missing'), (b'\xff', 'is unreadable')):
@@ -746,7 +780,7 @@ class FileInventory(unittest.TestCase):
 
     def test_malformed_entries_all_name_the_invalid_file_and_inventory(self):
         invalid = ('src/b.ts', '3:1', 'main:src/c.ts (the emitter)',
-                   'main:', 'main:/src/a.ts', 'main:src/../a.ts')
+                   'main:', 'main:/src/a.ts', 'main:src/../a.ts', 'workspace:surrogate\ud800.py')
         write_inventory(self.item, ('main:src/a.ts', *invalid))
         entries, problems = read_inventory(self.item)
         self.assertEqual(entries, ())
