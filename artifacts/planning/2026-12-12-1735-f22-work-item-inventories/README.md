@@ -12,6 +12,9 @@ Work items lead with the task. Each has an adjacent inventory of exact branch-qu
 | --- | --- |
 | [F22 work item](f22.md) | The task scope and implementation plan |
 | [F22 inventory](f22.files.json) | The exact files the task changes on its target branch |
+| [Inventory comparison](inventory-comparison.md) | Equivalence with the original inventories and the W07 specimen |
+| [Validation](validation.md) | Tests and review at the published head |
+| [Agent review](agent-review.json) | Review evidence for pull request 1755 |
 
 ## Links
 

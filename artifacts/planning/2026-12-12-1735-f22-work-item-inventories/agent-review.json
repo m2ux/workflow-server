@@ -1,0 +1,22 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1755",
+    "head": "88f9f5a1e03eb72660edd4e759c62e12e22010a3",
+    "base": "21fc706b163db6429103ae296c94b9a61cd34723",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/agent-review.json",
+    "reviewer": "Codex delivery coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "Reviewed the full target-to-head change across the work-item template, the adjacent inventory reader, dependency and delivery callers, release, documented publication and their fixtures. Compared the active workflow-server and prosiform-skills records to the prior reader and verified the linked W07 specimen locally.",
+    "criteria": "AC1 and AC2 are covered by the template, narrative comparison and registrations. AC3 and AC4 are covered by focused tests and parity checks over the published records. AC5 exercises the reader’s error paths. AC6 is covered by the full suite, scoped skill-file check and reference audit.",
+    "validation": "Work Planner ran 1,282 tests with one skip. The shared skill suite passed 314 tests. Scoped skill check: 66 files, zero findings. Global output matched baseline. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md",
+    "findings": [
+      {
+        "description": "The first authoring pass left old registration expectations in the plan fixtures and lacked a test-catalogue entry for the shared reader. The reviewed head updates both fixtures and the catalogue.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md#skill-checks"
+      }
+    ]
+  }
+]
