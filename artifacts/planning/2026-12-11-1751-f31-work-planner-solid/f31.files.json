@@ -61,6 +61,7 @@
   "workspace:skills/work-planner/scripts/tooling.py",
   "workspace:skills/work-planner/test/README.md",
   "workspace:skills/work-planner/test/test_agent_review.py",
+  "workspace:skills/work-planner/test/test_board.py",
   "workspace:skills/work-planner/test/test_board_queue.py",
   "workspace:skills/work-planner/test/test_command_contracts.py",
   "workspace:skills/work-planner/test/test_deliver.py",

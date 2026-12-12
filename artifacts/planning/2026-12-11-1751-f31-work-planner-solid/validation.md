@@ -54,3 +54,11 @@ Result: ✓.
 ## Agent Review
 
 Independent read-only review of the complete diff, then of each fix round, to a clean check at `a92e405`: four nonblocking findings and their nits, each fixed. [Agent review record](agent-review.json).
+
+## Review and fixes
+
+**Pass 1.** F31 had 15 Markdown conflicts with the F00 changes already on `workspace`. The branch incorporates `21fc706b163db6429103ae296c94b9a61cd34723` and preserves both the operation ownership rules and the inline command format. The command checks exercise the reconciled syntax.
+
+**Pass 2.** A blank first Open Questions section masked questions in a later section. The board readiness fixture reproduced the regression before the fix. The shared predicate examines every matching section. The hot-fix validator also reproduced the original rejection after the fix, and the acceptance-criteria reader still uses its first section.
+
+**Pass 3.** At `1a068f377599eb3846bcb45f1febb51c4ca5485e`, the full Work Planner suite ran 1,309 tests with one opt-in live test skipped. All 314 shared skill tests passed. The scoped checker reported zero findings across 68 files. Repository-wide checking reported the same 16 Workflow Canon findings as the base. GitNexus confirmed the four direct Open Questions call sites in board, hot-fix and sync. The review covered the full diff and found no open issue against the current target.

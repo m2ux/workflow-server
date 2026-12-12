@@ -48,5 +48,31 @@
         "evidence": "https://github.com/m2ux/workflow-server/commit/a92e4052cd292f211f598d009df52b76f3920735"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1753",
+    "head": "1a068f377599eb3846bcb45f1febb51c4ca5485e",
+    "base": "21fc706b163db6429103ae296c94b9a61cd34723",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/agent-review.json",
+    "reviewer": "Codex review coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "Three passes over the F31 PR diff, 15 target-branch conflicts, the inline command specifications and structural tests, and the changed readiness, closure, Development link and body validation paths.",
+    "criteria": "AC1–AC6 rechecked through the kind registry, shared rules, ownership, integrated command checks and the full Work Planner suite. A red-green board fixture and an independent hot-fix fixture confirmed the repeated heading fix.",
+    "validation": "Work Planner 1,309 tests, one skip. Shared skill suite 314 tests. Scoped check 68 files, zero findings; global baseline findings unchanged. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#review-and-fixes",
+    "findings": [
+      {
+        "description": "F31's operation changes conflicted with the inline command specifications on the target branch. Resolved the conflicts and updated structural checks to read inline command spans.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#review-and-fixes"
+      },
+      {
+        "description": "An empty first Open Questions section masked unresolved questions in a later section. The shared guard and board test now cover every matching section.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#review-and-fixes"
+      }
+    ]
   }
 ]
