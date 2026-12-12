@@ -1,0 +1,15 @@
+[
+  "workspace:skills/guidelines.md",
+  "workspace:skills/work-planner/artifacts/dependency-graph.md",
+  "workspace:skills/work-planner/artifacts/delivery-branches.md",
+  "workspace:skills/work-planner/artifacts/delivery-brief.md",
+  "workspace:skills/work-planner/artifacts/delivery-plan.md",
+  "workspace:skills/work-planner/artifacts/work-item.md",
+  "workspace:skills/work-planner/modes/sync-mode.md",
+  "workspace:skills/work-planner/protocols/unit-dispatch.md",
+  "workspace:skills/work-planner/scripts/deps.py",
+  "workspace:skills/work-planner/scripts/deliver.py",
+  "workspace:skills/work-planner/test/fixtures.py",
+  "workspace:skills/work-planner/test/test_deps.py",
+  "workspace:skills/work-planner/test/test_deliver.py"
+]
