@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import SCRIPTS, epic_body, issue, item, pr, run, url
+from fixtures import parent, SCRIPTS, epic_body, issue, item, pr, run, url
 
 TRACKER = r'''import json, re, sys
 relation = json.load(open(sys.argv[0] + '.json'))
@@ -129,7 +129,7 @@ class PullRequestEnd(unittest.TestCase):
                 self.assertEqual(captured.returncode, 0, captured.stderr)
                 (root / 'epic.json').write_text(json.dumps(epic))
                 (root / 'task.json').write_text(json.dumps(task))
-                done = run('sync.py', str(root / 'epic.json'), '--prs', str(root / 'prs.json'),
+                done = run('sync.py', str(root / 'epic.json'), *parent(root / 'epic.json'), '--prs', str(root / 'prs.json'),
                            '--links', str(links), '--tasks', str(root / 'task.json'), '--link', 'W01=950',
                            '--fix', str(root / 'fixed.md'))
                 self.assertEqual(done.returncode, 0, done.stderr)
@@ -242,7 +242,7 @@ class LinkedPullRequests(unittest.TestCase):
                 if not fetched:
                     (root / 'prs.json').write_text(json.dumps(self.TITLED) + '\n')
                 (root / 'links.json').write_text(json.dumps(snapshot))
-                sync = run('sync.py', str(root / 'epic.json'), '--prs', str(root / 'prs.json'),
+                sync = run('sync.py', str(root / 'epic.json'), *parent(root / 'epic.json'), '--prs', str(root / 'prs.json'),
                            '--links', str(root / 'links.json'), '--tasks', str(root / 'task.json'))
                 self.assertEqual(sync.returncode, 0, sync.stderr)
                 closable = next(line for line in sync.stdout.splitlines() if 'closable:' in line)

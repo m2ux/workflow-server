@@ -84,7 +84,8 @@ Apply [Fetch All Issues](../artifacts/issue.md#fetch-all-issues "ƒ") for every 
 
 ###### New Initiative Destination
 
-- Apply [Populate Initiative Issue Body](../artifacts/initiative-issue-body.md#populate-initiative-issue-body "ƒ") from the orphan's scoped problem and confirmed goal.
+- Ask which long-lived branches the new initiative integrates through an [initiative branch](../artifacts/delivery-branches.md#initiative-branches) as an [Interview](../guidelines.md#modes), recommending the choice [Initiative Branch Choice](../artifacts/delivery-branches.md#initiative-branch-choice) gives from the orphan's scoped problem.
+- Apply [Populate Initiative Issue Body](../artifacts/initiative-issue-body.md#populate-initiative-issue-body "ƒ") from the orphan's scoped problem, confirmed goal and the confirmed branch decision.
 - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the populated initiative body.
 
 ###### Hot-Fix Destination

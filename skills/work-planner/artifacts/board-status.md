@@ -34,7 +34,7 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Compute Dispatch Status
 
-Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. Assignee changes must follow [Assignees](board.md#assignees).
+Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. An epic whose [initiative branches](delivery-branches.md#initiative-branches) are unread, as `initiative_branch.declared_for` reads them, blocks the handoff naming its initiative; supply its initiative with `--others`. Assignee changes must follow [Assignees](board.md#assignees).
 
 <big><pre>
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
@@ -49,6 +49,8 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")'
 </pre></big>
+
+- Include each supplied [Resolved Issues](#resolved-issues "○") file with `--others`, the epics' initiatives off the board among them.
 
 ## Fields
 
@@ -70,7 +72,7 @@ The supplied comma-separated held task and epic issue numbers for In Progress, a
 
 ### Initiative Record
 
-The supplied complete current initiative JSON at its local file path. eg `issue-936.json`
+The supplied initiative issue JSON at its local file path, as [Initiative Record](initiative.md#initiative-record) defines it.
 
 ### Epic Records
 
@@ -124,7 +126,7 @@ An issue closed as completed is Done. Every board item whose issue is closed any
 
 ### Item Status
 
-An open initiative whose criteria are all ticked is In Review. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress.
+An open issue stands In Review only with every acceptance criterion it carries ticked; an unticked criterion keeps it out of In Review whatever its pull requests' state. An open initiative whose criteria are all ticked is In Review, whatever the agent review evidence on its [initiative reviews](pull-request.md#initiative-review), which leave draft after it as [State](pull-request.md#state) states. An open epic whose criteria are all ticked is In Review only with current published [agent review evidence](agent-review.md#review-record); missing, stale or unresolved review evidence keeps it In Progress. An open hot-fix stands where its [Board Status](hotfix.md#board-status) places it.
 
 An open epic with a criterion unticked is In Progress while it is [active](board-queue.md#epic-activity). An inactive one keeps Ready or Backlog; In Progress and In Review become Backlog, and one not yet on the board is added at Backlog.
 

@@ -2,6 +2,7 @@
 scripts read, and a runner for the scripts on them."""
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -67,6 +68,25 @@ def initiative_body(*rows: tuple[str, str]) -> str:
     return '\n'.join(lines + ['', '## Acceptance Criteria', '', '- [ ] **AC1.** Holds.', ''])
 
 
+def parent(issue_path) -> list[str]:
+    """The --initiative argument a sync of the epic in issue_path takes: its initiative, declaring no
+    initiative branch, written beside the epic's file; none for an issue that is no epic."""
+    record = json.loads(Path(issue_path).read_text())
+    epic = re.match(r'\[I(\d\d):E\d\d\]', record.get('title') or '')
+    if not epic:
+        return []
+    path = Path(issue_path).with_name(f'initiative-{epic[1]}.json')
+    path.write_text(json.dumps(issue(1, f'[I{epic[1]}] Parent: Initiative', body=initiative_body())))
+    return ['--initiative', str(path)]
+
+
+def no_pulls(issue_path) -> list[str]:
+    """The --prs argument of a sync of the initiative in issue_path given no pull requests."""
+    path = Path(issue_path).with_name('no-prs.json')
+    path.write_text('')
+    return ['--prs', str(path)]
+
+
 def pr(number: int, title: str, merged: str | None = None, state: str | None = None, draft: bool = False,
        body: str = '', repo: str = REPO, base: str | None = None, head: str | None = None) -> dict:
     record = {'number': number, 'title': title, 'body': body, 'html_url': url('pull', number, repo),
@@ -77,6 +97,22 @@ def pr(number: int, title: str, merged: str | None = None, state: str | None = N
     if head:
         record['head'] = {'ref': head}
     return record
+
+
+REVIEW_URL = 'https://github.com/o/r/blob/engineering/review.json'
+
+
+def reviewed(pull: dict, head: str = 'a' * 40) -> dict:
+    """The published agent review record current for a hot-fix's pull request, which takes the head and
+    target SHAs and the record link the review rule checks."""
+    pull.setdefault('head', {})['sha'] = head
+    pull['base']['sha'] = 'b' * 40
+    pull['body'] = (pull.get('body') or '') + f'\n## References\n\n[Agent review]({REVIEW_URL})\n'
+    return {'pull_request': pull['html_url'], 'head': head, 'base_ref': pull['base']['ref'], 'url': REVIEW_URL,
+            'reviewer': 'delivery agent', 'reviewed_at': '2026-12-09T10:00:00Z',
+            'scope': 'Complete target...head diff, definitions and callers.',
+            'criteria': 'Every criterion verified against the head.',
+            'validation': 'Planner suite passed.', 'findings': []}
 
 
 def links(number: int, *issues: int, repo: str = REPO, issue_repo: str | None = None) -> dict:
@@ -140,18 +176,26 @@ def commit_branches(checkout: Path, *names: str, message: str = 'state branches'
     return git(checkout, 'rev-parse', 'HEAD')
 
 
+def tooling(checkout: Path, commit: str) -> None:
+    """Point the tooling branch's remote head, origin/workspace, at commit."""
+    git(checkout, 'update-ref', 'refs/remotes/origin/workspace', commit)
+
+
 def repository(checkout: Path, *names: str) -> str:
-    """A repository on main whose one commit states the long-lived branches in config/branches."""
+    """A repository on main whose one commit states the long-lived branches in config/branches,
+    with the tooling branch's remote head at that commit."""
     checkout.mkdir(parents=True, exist_ok=True)
     git(checkout, 'init')
-    return commit_branches(checkout, *names)
+    commit = commit_branches(checkout, *names)
+    tooling(checkout, commit)
+    return commit
 
 
 def declared(root: Path, *names: str) -> list[str]:
-    """The --project and --revision arguments of a repository whose HEAD states names."""
+    """The --project argument of a repository whose tooling branch states names."""
     checkout = root / 'checkout'
     repository(checkout, *names)
-    return ['--project', str(checkout), '--revision', 'HEAD']
+    return ['--project', str(checkout)]
 
 
 def lane_table(*rows: tuple[str, str, str]) -> str:

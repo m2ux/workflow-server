@@ -26,7 +26,7 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 ### 3. Validate the Bodies
 
 - Apply [Validate Body](../artifacts/work-kind.md#validate-body "ƒ") for the issue's kind.
-- Supply the fetched context and output files.
+- Supply the fetched context and output files, and for an initiative the [project checkout](../artifacts/initiative-issue-body.md#project-checkout) of each repository holding one of its epics.
 
 #### Reference Visibility
 
@@ -113,30 +113,30 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 - For a pull request explicitly selected for alignment, Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for it, then Apply [Check Test Plan](../artifacts/test-plan.md#check-test-plan "ƒ") with its saved record and report each [Plan Finding](../artifacts/test-plan.md#plan-finding). When no initiative or epic is selected, continue at [Re-Run](#13-re-run).
 
-- For initiative or epic scope, Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") with the fetched initiative, epic and task issue JSON.
+- For initiative or epic scope, Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") with the fetched initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), and the epic and task issue JSON.
 - Continue with its provided records.
 - For each task pull request in those records, Apply [Check Test Plan](../artifacts/test-plan.md#check-test-plan "ƒ") with its own record, saved from the collection as one [Pull Request Record](../artifacts/test-plan.md#pull-request-record), and report each [Plan Finding](../artifacts/test-plan.md#plan-finding). An epic review carries no Test Plan, as [Review Body](../artifacts/pull-request-body.md#review-body) states.
 - An unreadable plan stays a finding until its pull request's Test Plan is written as [Plan Table](../artifacts/test-plan.md#plan-table) defines, from the checks the work ran.
 
-- For each epic being aligned, Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the current epic in the project checkout with the fetched epic bases, retaining the confirmed task-to-pull-request matches:
+- For each epic being aligned, Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for the current epic in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record), retaining the confirmed task-to-pull-request matches:
   - **Unmet.**
     - Each task the preceding Sync Epic call reports unmet is a gap.
-    - Apply [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task "ƒ") for the delivered row and unmet criterion ids, using the project checkout and fetched epic bases.
-    - For each criterion it returns as already holding, Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ"), Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the verified ids, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
+    - Apply [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task "ƒ") for the delivered row and unmet criterion ids, using the project checkout, fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+    - For each criterion it returns as already holding, Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ"), Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the verified ids and the epic's [initiative record](../artifacts/acceptance-criteria.md#initiative-record), and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
   - **Repair.**
     - Repair Done cells as [Tables](../artifacts/issue-body.md#tables) states.
     - When the preceding Sync Epic call reports a row done, or a tick cleared, Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") from the output body file, without asking.
   - **Unlinked.**
     - For a criterion ticked while its row links no pull request and no commit, Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for its discussion.
     - Link the one delivery that discussion names, taking a path as the commit that holds it. Several candidates, or none, go to the user before linking.
-    - Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the corrected evidence, the same epic bases and the same output body file.
+    - Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the corrected evidence, the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the same output body file.
 
 - For an initiative being aligned:
-  - Apply [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative "ƒ") with the current initiative JSON, every linked epic's current JSON and an output body file.
+  - Apply [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative "ƒ") with the current initiative JSON, every linked epic's current JSON, the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records) and an output body file.
   - Present the provided [Delivery Findings](../artifacts/initiative.md#delivery-findings) to the user.
   - When the user chooses to verify ready criteria now:
     - Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
-    - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with only provided verified ids, the current initiative JSON, all linked epic records and output body file.
+    - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with only provided verified ids, the current initiative JSON, all linked epic records, its [pull request records](../artifacts/acceptance-criteria.md#pull-request-records) and output body file.
     - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
     - Report failed verification or deferred findings as pending; no criterion is ticked for them.
   - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with a Done change in the output body, without asking.
@@ -145,18 +145,20 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 10. Branches
 
+- For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) the selected initiative declares, Follow [Initiative Branch Adoption](../protocols/initiative-branch-adoption.md "ƒ") with its [initiative record](../artifacts/delivery-branches.md#initiative-record), the project checkout of each selected repository and the initiative, epic and task issues this alignment fetched, retaining its provided branch result as prerequisite evidence.
+
 - For each open epic of the selected initiative:
   - Apply [Check Epic Prerequisites](../artifacts/epic.md#check-epic-prerequisites "ƒ") with the current initiative and epic bodies and prerequisite issue and base-merge records.
-  - Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with only a confirmed result, the project checkout, epic identity and changed long-lived branches.
+  - Apply [Prepare Delivery Bases](../artifacts/delivery-branches.md#prepare-delivery-bases "ƒ") with only a confirmed result and any adopted branch result, the project checkout, epic identity, the epic's [initiative record](../artifacts/delivery-branches.md#initiative-record) and changed long-lived branches.
   - Provide missing prerequisite evidence before creating a base.
 
 - After preparing the bases, align the selected initiative's pull requests:
   - Apply [Read Initiative Pull Requests](../artifacts/pull-request.md#read-initiative-pull-requests "ƒ") with the initiative, epic and task issues this alignment fetched.
-  - For each open epic, Apply [Read Delivery Branches](../artifacts/delivery-branches.md#read-delivery-branches "ƒ") in the project checkout, at the revision [Branches](../artifacts/delivery-branches.md#branches) names for a read of one epic. Unevaluable branch names stop this step with a finding.
-  - Use the provided long-lived target; for example, `main` and `i07/e00/main` identify the same target.
+  - For each open epic, Apply [Read Delivery Branches](../artifacts/delivery-branches.md#read-delivery-branches "ƒ") in the project checkout. Unevaluable branch names stop this step with a finding.
+  - Use the provided long-lived branch names: a task pull request's epic base is the one for the long-lived branch it changes, such as `i07/e00/main` for `main`, whether that base is cut from `main` or from `i07/main`.
   - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") to point an open task pull request at its epic base.
   - When that pull request is not mergeable, Apply [Update Task Branch](../artifacts/delivery-branches.md#update-task-branch "ƒ") with the epic base, task branch and the unit checkout holding it. A conflict is reported and the pull request stays open.
-  - An open pull request whose head is an epic base targets its corresponding long-lived branch.
+  - An open pull request whose head is an epic base targets its [merge target](../artifacts/delivery-branches.md#merge-target).
   - A merged pull request is left as merged.
   - A base that is none of these is put to the user.
 
@@ -167,11 +169,11 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - Confirm it with the user; an unanswered placement stays pending.
   - Apply [Revise Epic Rows](../artifacts/epic-issue-body.md#revise-epic-rows "ƒ") with the confirmed row.
   - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
-  - Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases. An unanswered placement stays pending.
+  - Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). An unanswered placement stays pending.
 
 ### 12. Review Pull Requests
 
-- Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for each open epic, with the project checkout and its fetched epic bases.
+- Apply [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") for each open epic, with the project checkout and its fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 
 - Open a reported base as a draft review pull request.
 - Leave the epic open. A subsequent delivery or sync run establishes readiness from the completed delivery evidence.

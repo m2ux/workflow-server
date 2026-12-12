@@ -10,11 +10,13 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fixtures import SCRIPTS, declared, git, hotfix, initiative_body, issue, item, links, pr, run, url, work_item
+from fixtures import (SCRIPTS, commit_branches, declared, git, hotfix, initiative_body, issue, item, links, pr, run,
+                      tooling, url, work_item)
 from test_agent_review import reviewed_pr
 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
+import title_tags  # noqa: E402
 import deliver  # noqa: E402
 import kinds  # noqa: E402
 import priority  # noqa: E402
@@ -138,6 +140,18 @@ class Survey(unittest.TestCase):
         self.assertIn('branch i07/e00/w01-queue-plan, base i07/e00/main, '
                       'worktree .worktrees/i07/e00/w01-queue-plan', output)
         self.assertNotIn('workspace', output)
+
+    def test_a_base_of_an_initiative_declaring_a_branch_is_cut_from_it(self):
+        rows = initiative_body((f"[E00]({url('issues', 943)})", ''))
+        for declaration, source in (('Branch: `i07/main`', ' from i07/main'), ('', '')):
+            with self.subTest(declaration=declaration), tempfile.TemporaryDirectory() as tmp:
+                parent = issue(936, '[I07] Queue Plan: Initiative',
+                               body=f'## Overview\n\nOne merge.\n\n{declaration}\n\n{rows}')
+                output = survey(staged((epic(943, ('W01', 'Queue plan', '', '')), 'In Progress'),
+                                       (parent, 'In Progress')),
+                                None, *declared(Path(tmp), 'main'), '--bases', 'i07/e00/main')
+                self.assertIn(f'branch i07/e00/w01-queue-plan, base i07/e00/main{source}, '
+                              'worktree .worktrees/i07/e00/w01-queue-plan', output)
 
     def test_a_unit_takes_a_branch_and_worktree_per_epic_base(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -323,6 +337,26 @@ class Survey(unittest.TestCase):
         self.assertIn('unit I07:E00:W01', output)
         self.assertIn('blocked I07:E00:W02: depends on W01', output)
         self.assertIn('available: 1, held: 0, blocked: 1', output)
+
+    def test_an_initiative_not_given_declares_none_without_branch_evidence(self):
+        """No pull request of I07 uses an initiative branch, so its absent initiative declares none: the unit is
+        offered as on a board whose initiatives declare no branch."""
+        pulls = [pr(950, '[I07:E00] Queue plan', base='i07/e00/main', head='i07/e00/w01-queue-plan')]
+        output = survey(staged((epic(943, ('W01', 'Queue plan', '', '')), 'In Progress')), pulls)
+        self.assertIn('unit I07:E00:W01', output)
+        self.assertNotIn('unresolvable', output.replace('unresolvable: 0', ''))
+
+    def test_a_unit_whose_initiative_uses_a_branch_it_is_not_given_is_withheld(self):
+        """A pull request of I07 targets i07/main, so I07 uses an initiative branch its record would name: with
+        that record given neither way, the unit is withheld and the run exits nonzero."""
+        for pull in (pr(980, '[I07:E00] Queue Plan', base='i07/main', head='i07/e00/main'),
+                     pr(990, '[I07] Queue Plan', base='main', head='i07/main')):
+            with self.subTest(pull=pull['number']):
+                output = survey(staged((epic(943, ('W01', 'Queue plan', '', '')), 'In Progress')), [pull], code=1)
+                self.assertIn('unresolvable I07:E00:W01: its initiative I07 is given neither on the board nor with '
+                              '--others while its pull requests use an initiative branch, so its initiative branches '
+                              'are unread', output)
+                self.assertNotIn('unit I07:E00:W01', output)
 
     def test_an_entry_that_cannot_resolve_is_told_from_a_blocked_row(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -703,20 +737,51 @@ class DispatchStatus(unittest.TestCase):
 
     def place(self, entries: list[dict], *args: str,
               statuses: tuple[str, ...] = ('Backlog', 'Ready', 'In Progress', 'In Review', 'Done'),
-              review=True):
+              review=True, declaring: str | None = None, base: str = 'workspace'):
+        """A dispatch's Status calls, the epics' initiative given with --others declaring the branch declaring
+        names, or no initiative given when declaring is None, as on a board whose initiatives declare none."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             items_path, fields_path = root / 'items.json', root / 'fields.json'
             items_path.write_text(json.dumps(entries))
             fields_path.write_text(json.dumps(self.fields(*statuses)))
             pull, record = reviewed_pr()
+            pull['base']['ref'] = base
             prs_path, records_path = root / 'prs.json', root / 'reviews.json'
             prs_path.write_text(json.dumps(pull))
             records_path.write_text(json.dumps([record] if review else []))
+            others = []
+            if declaring is not None:
+                parent = root / 'initiative.json'
+                lines = f'Branch: `{declaring}`\n\n' if declaring else ''
+                parent.write_text(json.dumps(issue(900, '[I07] Queue Plan: Initiative',
+                                                   body=f'## Overview\n\nGoal.\n\n{lines}')))
+                others = ['--others', str(parent)]
             return run('deliver.py', '--items', str(items_path), '--board', 'users/o/projectsV2/9',
                        '--fields', str(fields_path), '--out', str(root / 'out'),
                        '--assignee', 'me', '--prs', str(prs_path),
-                       '--agent-reviews', str(records_path), *args)
+                       '--agent-reviews', str(records_path), *others, *args)
+
+    def test_an_epic_review_into_the_initiative_branch_of_an_off_board_initiative_hands_off(self):
+        """The initiative, given with --others, declares i07/workspace, so the review into it is the epic's
+        integration and the epic goes In Review."""
+        done = self.place(self.board((epic(943), 'In Progress')), '--review', '943',
+                          declaring='i07/workspace', base='i07/workspace')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('In Review', done.stdout)
+
+    def test_an_epic_whose_initiative_uses_a_branch_it_is_not_given_blocks_handoff(self):
+        """The review into i07/workspace shows I07 uses an initiative branch, and its record is given neither
+        way, so its merge target is unread."""
+        done = self.place(self.board((epic(943), 'In Progress')), '--review', '943', base='i07/workspace')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('#943: its initiative I07 is given neither on the board nor with --others while its pull '
+                      'requests use an initiative branch, so its merge target is unread; handoff blocked', done.stderr)
+
+    def test_an_epic_whose_initiative_is_not_given_hands_off_without_branch_evidence(self):
+        done = self.place(self.board((epic(943), 'In Progress')), '--review', '943')
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn('In Review', done.stdout)
 
     def board(self, *entries: tuple[dict, str]) -> list[dict]:
         rows = []
@@ -769,10 +834,43 @@ class DispatchStatus(unittest.TestCase):
         self.assertIn('--board is required with --progress or --review', done.stderr)
 
 
+class CrossRepositoryAgreement(unittest.TestCase):
+    """A declared initiative branch applies in every repository the initiative changes, so board.py and
+    deliver.py read one answer for a cross-repository output, whichever repository holds the initiative issue:
+    the producer in o/other merged its base into i02/main, and the consumer in o/r depends on its row."""
+
+    def test_board_and_survey_agree_wherever_the_initiative_issue_lives(self):
+        producer = issue(2, '[I02:E00] Producer: Work', repo='o/other',
+                         body=epic_body((f"[W01]({url('pull', 9, 'o/other')})", 'Produce', '', '')))
+        dependency = f"[E00:W01]({url('issues', 2, 'o/other')})"
+        consumer = issue(3, '[I02:E01] Consumer: Work', body=epic_body(('W01', 'Consume', dependency, '')))
+        pulls = [pr(9, '[I02:E00] Produce', merged='2026-01-01T00:00:00Z', repo='o/other',
+                    base='i02/e00/main', head='i02/e00/w01-produce'),
+                 pr(12, '[I02:E00] Producer', merged='2026-01-02T00:00:00Z', repo='o/other',
+                    base='i02/main', head='i02/e00/main')]
+        pulls[0]['merge_commit_sha'] = 'a' * 40
+        for home in ('o/r', 'o/other'):
+            with self.subTest(initiative=home), tempfile.TemporaryDirectory() as tmp:
+                rows = initiative_body((f"[E00]({url('issues', 2, 'o/other')})", ''),
+                                       (f"[E01]({url('issues', 3)})", ''))
+                parent = issue(1, '[I02] Shared: Initiative', repo=home,
+                               body=f'## Overview\n\nOne merge.\n\nBranch: `i02/main`\n\n{rows}')
+                issues = {('o/other', 2): producer, ('o/r', 3): consumer, (home, 1): parent}
+                answer = board.Board(issues, [], 'o/r', pulls).met(dependency, ('o/r', 3), {
+                    'E00': ('o/other', 2), 'E01': ('o/r', 3)}, 'consumer')
+                self.assertIs(answer, board.Resolution.MET)
+                project = declared(Path(tmp), 'main')
+                git(Path(project[1]), 'remote', 'add', 'origin', 'https://github.com/o/r.git')
+                output = survey(staged((dict(consumer), 'In Progress'), (dict(producer), 'In Progress'),
+                                       (dict(parent), 'In Progress')), pulls, *project)
+                self.assertIn('unit I02:E01:W01', output)
+                self.assertIn('available on o/other i02/main by', output)
+
+
 class ProducerOutputs(unittest.TestCase):
     """A row naming another epic's row starts once that row is delivered and each output it
-    delivered is available at the consumer's base commit, whatever the producer's other rows and
-    its closure.
+    delivered is available on its declared branch, whatever the producer's other rows and its
+    closure.
 
     The checkout holds the producer's merge commit on its own base, origin/i07/e00/main, and the
     consumer's base, origin/i07/e01/main, starts without it."""
@@ -800,16 +898,24 @@ class ProducerOutputs(unittest.TestCase):
         git(self.checkout, 'update-ref', '-d', f'refs/remotes/origin/{branch}')
 
     def survey(self, merge: str | None = 'produced', *args: str, base: str = 'i07/e00/main',
-               link: str | None = None) -> str:
-        producer = epic(943, (f"[W01]({link or url('pull', 9)})", 'Produce', '', ''),
+               links: tuple[str, ...] = (), declaring: str = '') -> str:
+        """The survey, with the epics' initiative on the board declaring the initiative branch declaring
+        names, or no initiative given when it names none."""
+        ident = ', '.join(f'[W01]({link})' for link in links or (url('pull', 9),))
+        producer = epic(943, (ident, 'Produce', '', ''),
                         ('W02', 'Unrelated', '', ''))
         consumer = epic(944, ('W01', 'Independent work', '', ''),
                         ('W02', 'Consume', f"[E00:W01]({url('issues', 943)})", ''), which='07:E01')
         delivery = pr(9, '[I07:E00] Produce', merged='2026-01-01T00:00:00Z', base=base)
         if merge:
             delivery['merge_commit_sha'] = self.produced if merge == 'produced' else merge
-        return survey(staged((producer, 'In Progress'), (consumer, 'Ready')), [delivery],
-                      *(args or self.names))
+        entries = [(producer, 'In Progress'), (consumer, 'Ready')]
+        if declaring:
+            rows = initiative_body((f"[E00]({url('issues', 943)})", ''), (f"[E01]({url('issues', 944)})", ''))
+            entries.append((issue(936, '[I07] Queue Plan: Initiative',
+                                  body=f'## Overview\n\nOne merge.\n\nBranch: `{declaring}`\n\n{rows}'),
+                            'In Progress'))
+        return survey(staged(*entries), [delivery], *(args or self.names))
 
     def test_an_output_merged_only_into_the_producer_base_is_rejected(self):
         output = self.survey()
@@ -839,6 +945,21 @@ class ProducerOutputs(unittest.TestCase):
         self.assertIn('unit I07:E01:W02', output)
         self.assertIn('available at origin/main', output)
 
+    def test_a_consumer_without_a_base_reads_its_initiative_branch(self):
+        self.drop('i07/e01/main')
+        self.point('i07/main', self.produced)
+        output = self.survey(declaring='i07/main')
+        self.assertIn('unit I07:E01:W02', output)
+        self.assertIn(f'available at origin/i07/main {self.produced[:12]}', output)
+
+    def test_an_undeclared_initiative_branch_on_the_remote_is_not_read(self):
+        self.drop('i07/e01/main')
+        self.point('i07/main', self.start)
+        self.point('main', self.produced)
+        output = self.survey()
+        self.assertIn('unit I07:E01:W02', output)
+        self.assertIn(f'available at origin/main {self.produced[:12]}', output)
+
     def test_a_merge_into_a_task_branch_names_no_long_lived_branch(self):
         for base in ('i07/e00/w01-produce', 'i07/e01/w02-consume'):
             with self.subTest(base=base):
@@ -846,17 +967,59 @@ class ProducerOutputs(unittest.TestCase):
                 output = self.survey(base=base)
                 self.assertIn('blocked I07:E01:W02', output)
                 self.assertIn(f'output #944 W02: E00:W01 #9 {self.produced[:12]} unverified: it merged into '
-                              f'{base}, which is neither an epic base nor a long-lived branch', output)
+                              f'{base}, which is neither an epic base, an initiative branch nor a long-lived branch', output)
 
-    def test_a_linked_commit_is_read_against_each_consumer_base(self):
-        link = url('commit', self.produced)
-        output = self.survey(link=link)
-        self.assertIn('blocked I07:E01:W02', output)
-        self.assertIn(f'{self.produced[:12]} absent at origin/i07/e01/main {self.start[:12]}', output)
-        self.point('i07/e01/workspace', self.produced)
-        output = self.survey(link=link)
+    def test_a_pushed_engineering_output_is_available_without_product_ancestry(self):
+        self.point('engineering', self.produced)
+        output = self.survey(links=(url('commit', self.produced),))
         self.assertIn('unit I07:E01:W02', output)
-        self.assertIn(f'{self.produced[:12]} available at origin/i07/e01/workspace {self.produced[:12]}', output)
+        self.assertIn(f'{self.produced[:12]} available at origin/engineering {self.produced[:12]}', output)
+        self.assertEqual(git(self.checkout, 'rev-parse', 'origin/i07/e01/main'), self.start)
+
+    def test_an_engineering_epic_ref_does_not_shadow_published_evidence(self):
+        self.point('engineering', self.produced)
+        self.point('i07/e01/engineering', self.start)
+        output = self.survey(links=(url('commit', self.produced),))
+        self.assertIn('unit I07:E01:W02', output)
+        self.assertIn('available at origin/engineering', output)
+
+    def test_engineering_without_a_remote_ref_stays_unavailable(self):
+        git(self.checkout, 'branch', 'engineering', self.produced)
+        self.point('i07/e01/engineering', self.produced)
+        self.point('i07/e01/main', self.produced)
+        output = self.survey(links=(url('commit', self.produced),))
+        self.assertIn('blocked I07:E01:W02', output)
+        self.assertIn('unverified: origin/engineering resolves to no commit', output)
+
+    def test_a_local_engineering_commit_absent_from_the_remote_stays_unavailable(self):
+        git(self.checkout, 'branch', 'engineering', self.produced)
+        self.point('engineering', self.start)
+        self.point('i07/e01/engineering', self.produced)
+        self.point('i07/e01/main', self.produced)
+        output = self.survey(links=(url('commit', self.produced),))
+        self.assertIn('blocked I07:E01:W02', output)
+        self.assertIn(f'{self.produced[:12]} absent at origin/engineering {self.start[:12]}', output)
+
+    def test_a_missing_engineering_commit_stays_unavailable(self):
+        self.point('engineering', self.produced)
+        output = self.survey(links=(url('commit', '0123456789abcdef0123456789abcdef01234567'),))
+        self.assertIn('blocked I07:E01:W02', output)
+        self.assertIn('unverified: 0123456789ab is not in the checkout', output)
+
+    def test_mixed_outputs_require_engineering_and_product_availability(self):
+        links = (url('commit', self.produced), url('pull', 9))
+        self.point('engineering', self.produced)
+        output = self.survey(links=links)
+        self.assertIn('blocked I07:E01:W02', output)
+        self.assertIn('available at origin/engineering', output)
+        self.assertIn(f'#9 {self.produced[:12]} absent at origin/i07/e01/main', output)
+        self.point('i07/e01/main', self.produced)
+        self.assertIn('unit I07:E01:W02', self.survey(links=links))
+        self.point('engineering', self.start)
+        output = self.survey(links=links)
+        self.assertIn('blocked I07:E01:W02', output)
+        self.assertIn('absent at origin/engineering', output)
+        self.assertIn(f'#9 {self.produced[:12]} available at origin/i07/e01/main', output)
 
     def test_missing_evidence_is_rejected(self):
         output = self.survey(None)
@@ -917,6 +1080,24 @@ class HotFixUnits(unittest.TestCase):
         self.assertIn('base workspace', out)
         self.assertIn('undeclared: 1', out)
 
+    def test_a_target_is_checked_against_the_tooling_branch_alone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkout = Path(tmp) / 'checkout'
+            checkout.mkdir()
+            git(checkout, 'init')
+            git(checkout, 'commit', '--allow-empty', '-m', 'product')
+            git(checkout, 'remote', 'add', 'origin', 'git@github.com:o/r.git')
+            git(checkout, 'checkout', '-q', '--orphan', 'workspace')
+            stated = commit_branches(checkout, 'main', 'workspace')
+            tooling(checkout, stated)
+            git(checkout, 'checkout', '-q', 'main')
+            out = survey(staged((hotfix(4, target='main'), 'Ready'), (hotfix(5, target='feature/x'), 'Ready')),
+                         None, '--project', str(checkout), code=1)
+        self.assertIn(f'source: config/branches at {stated} in ', out)
+        self.assertIn('  unit F04 #4:', out)
+        self.assertIn('  undeclared F05 #5: its target feature/x is no long-lived branch config/branches declares',
+                      out)
+
     def test_a_passed_pull_request_into_an_undeclared_target_is_no_merge_candidate(self):
         with tempfile.TemporaryDirectory() as tmp:
             names = declared(Path(tmp), 'main', 'workspace')
@@ -924,7 +1105,7 @@ class HotFixUnits(unittest.TestCase):
             pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='feature/x'),
                      pr(952, '[F05] Reject Bad Keys', body=PLAN, base='workspace')]
             out = survey(staged((hotfix(4, target='feature/x'), 'In Progress'),
-                                (hotfix(5, target='workspace'), 'In Progress')),
+                                (hotfix(5, target='workspace'), 'In Review')),
                          pulls, *names, held=(links(951, 4), links(952, 5)), code=1)
         self.assertNotIn('merge #951', out)
         self.assertIn('  undeclared F04 #4: its target feature/x is no long-lived branch config/branches declares', out)
@@ -966,11 +1147,18 @@ class HotFixUnits(unittest.TestCase):
                  pr(953, '[F09] Reject Bad Keys', body=PLAN, base='workspace'),
                  pr(954, '[F04] Reject Bad Keys', base='workspace'),
                  pr(955, '[F04] Reject Bad Keys', body=PLAN, base='workspace')]
-        out = survey(staged((hotfix(4, target='workspace'), 'In Progress')), pulls,
+        out = survey(staged((hotfix(4, target='workspace'), 'In Review')), pulls,
                      held=tuple(links(n, 4) for n in (951, 952, 953, 954)))
         self.assertIn('  merge #951 F04: base workspace', out)
         for number in (952, 953, 954, 955):
             self.assertNotIn(f'merge #{number}', out)
+
+    def test_a_ready_hot_fix_pull_request_is_no_merge_candidate_until_its_hot_fix_stands_in_review(self):
+        pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='workspace')]
+        for held in ('In Progress', 'Ready'):
+            with self.subTest(held=held):
+                out = survey(staged((hotfix(4, target='workspace'), held)), pulls, held=(links(951, 4),))
+                self.assertNotIn('merge #951', out)
 
     def test_a_draft_hot_fix_pull_request_is_never_a_merge_candidate(self):
         pulls = [pr(951, '[F04] Reject Bad Keys', body=PLAN, base='workspace', draft=True)]
@@ -1197,7 +1385,8 @@ class KindRegistry(unittest.TestCase):
         pulls = [pr(951, '[S01] Stub Work', body=PLAN, base='workspace')]
         with mock.patch.dict(kinds.KINDS, {'stub': 'stubkind'}), mock.patch.dict(sys.modules, {'stubkind': stub}):
             lines, available, *_ = deliver.kind_units({('o/r', 4): found}, {}, [], 'o/r', TODAY, (), '')
-            merges = deliver.ready_merges({('o/r', 4): found}, pulls, ('workspace',), 'o/r')
+            merges = deliver.ready_merges({('o/r', 4): found}, {('o/r', 4): 'In Review'}, pulls,
+                                          ('workspace',), 'o/r')
         self.assertEqual(available, 1)
         self.assertEqual([line.split(', record')[0] for line in lines],
                          ['  unit S01 #4: unlaned, coverage AC1'])
@@ -1223,7 +1412,7 @@ class KindRegistry(unittest.TestCase):
 
 class SharedRules(unittest.TestCase):
     def test_deliver_reaches_tag_parsing_identity_and_execution_order_through_their_single_homes(self):
-        self.assertIs(deliver.tags, board.tags)
+        self.assertIs(deliver.tags, title_tags.tags)
         self.assertIs(deliver.issue_key, sync.issue_key)
         self.assertIs(deliver.execution_key, priority.execution_key)
         for copy in ('key_of', 'PREFIX'):

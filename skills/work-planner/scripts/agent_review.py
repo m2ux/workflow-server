@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 from urllib.parse import urlparse
 
+from initiative_branch import epic_base_of, merge_target
+from title_tags import tags
 from kinds import Review, Tips, interface, kind_of
 
 
@@ -100,17 +102,16 @@ def check(pr, records):
     return None
 
 
-def integration(pr, initiative, epic):
-    """Whether the pull request merges epic Ixx:Eyy's base, i{xx}/e{yy}/<branch>, into <branch>."""
+def integration(pr, initiative, epic, declared):
+    """Whether the pull request merges an epic base of Ixx:Eyy, i{xx}/e{yy}/<branch>, into its merge target,
+    as initiative_branch.merge_target gives it from the initiative's declared branches, declared."""
     head, base = (pr.get('head') or {}).get('ref', ''), (pr.get('base') or {}).get('ref', '')
-    return head == f'i{initiative}/e{epic}/{base}'
+    return epic_base_of(head, initiative, epic) and base == merge_target(head, declared)
 
 
-def epic_check(epic, prs, records):
+def epic_check(epic, prs, records, declared):
     """Require current evidence for every open integration pull request belonging to the epic, whose
-    title tag board.tags reads."""
-    # board imports this module, so its title-tag reader is reached at call time.
-    from board import tags
+    title tag title_tags.tags reads, its merge target read from its initiative's declared branches, declared."""
     tagged = tags(epic.get('title') or '')
     if not tagged or not tagged[1] or tagged[2]:
         return 'a task does not stand In Review'
@@ -118,7 +119,7 @@ def epic_check(epic, prs, records):
     home = epic.get('html_url', '').split('/issues/')[0]
     reviews = [p for p in prs if p.get('state') == 'open'
                and p.get('html_url', '').startswith(home + '/pull/')
-               and integration(p, initiative, number)]
+               and integration(p, initiative, number, declared)]
     if not reviews:
         return 'missing open epic integration pull request'
     for pr in reviews:

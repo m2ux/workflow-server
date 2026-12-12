@@ -37,8 +37,8 @@ The confirmed criteria and completed rows recorded in an epic or initiative body
 #### 1. Record Verified Criteria
 
 - Record the criteria from [Issue Evidence](#issue-evidence).
-- For an epic, Apply [Tick Epic Criteria](epic-issue-body.md#tick-epic-criteria "ƒ") with the verified criterion ids.
-- For an initiative, Apply [Tick Initiative Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ") with the verified criterion ids.
+- For an epic, Apply [Tick Epic Criteria](epic-issue-body.md#tick-epic-criteria "ƒ") with the verified criterion ids and the [initiative record](epic-issue-body.md#initiative-record).
+- For an initiative, Apply [Tick Initiative Criteria](initiative-issue-body.md#tick-initiative-criteria "ƒ") with the verified criterion ids and the initiative's [pull request records](initiative-issue-body.md#pull-request-records).
 
 - A ticked criterion carries verification evidence. Epic criteria can derive that evidence from passed checks under [Test Evidence](epic-issue-body.md#test-evidence). Done on the row or table that cites it must follow [Tables](issue-body.md#tables) and [Work Breakdown](epic-issue-body.md#work-breakdown). A criterion refused as not ready to verify is provided unticked with what it is missing.
 
@@ -81,7 +81,15 @@ The supplied [Criterion](#criterion) ids selected for verification or confirmed 
 
 ### Issue Evidence
 
-The complete current issue JSON. For an epic it includes the complete issue-link snapshot and pull request records; for an initiative it includes every linked epic record.
+The complete current issue JSON. For an epic it includes the complete issue-link snapshot, pull request records and its [initiative record](#initiative-record); for an initiative it includes every linked epic record and its [pull request records](#pull-request-records).
+
+### Initiative Record
+
+The supplied current issue JSON of an epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
+
+### Pull Request Records
+
+The supplied current pull request records of an initiative, as [Pull Request Records](initiative-issue-body.md#pull-request-records) defines them.
 
 ### Delivery Evidence
 

@@ -1,6 +1,6 @@
 # Agent Review
 
-Published evidence of an agent's review of one integration diff, an epic's review pull request or a hot-fix's [delivering pull request](hotfix.md#delivering-pull-request), and its acceptance evidence.
+Published evidence of an agent's review of one integration diff, an epic's review pull request, an [initiative review](pull-request.md#initiative-review) or a hot-fix's [delivering pull request](hotfix.md#delivering-pull-request), and its acceptance evidence.
 
 ## Operations
 

@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import (SCRIPTS, commit_branches, declared, epic_body, git, hotfix, hotfix_body, initiative_body, issue,
-                      links, pr, repository, run, url)
+from fixtures import (no_pulls, parent, SCRIPTS, commit_branches, declared, epic_body, git, hotfix, hotfix_body, initiative_body, issue,
+                      links, pr, repository, run, tooling, url)
 
 sys.path.insert(0, str(SCRIPTS))
 from format import Review  # noqa: E402
@@ -26,7 +26,7 @@ def synced(record: dict, pulls: list[dict], *args: str, held: list[dict] = ()) -
         body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
         body.write_text(json.dumps(record))
         pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-        done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+        done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                    '--links', links_file(root, list(held)),
                    *declared(root, 'docker', 'main', 'workflows'), *args)
         if done.returncode != 0:
@@ -36,17 +36,17 @@ def synced(record: dict, pulls: list[dict], *args: str, held: list[dict] = ()) -
 
 class OriginRepository(unittest.TestCase):
     def test_every_remote_url_form_names_its_owner_and_name(self):
-        import sync
+        import tooling
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp)
             git(checkout, 'init', '-q')
-            self.assertEqual(sync.origin_repository(str(checkout)), '')
+            self.assertEqual(tooling.origin_repository(str(checkout)), '')
             for url in ('git@github.com:o/r.git', 'git@gh-work:o/r.git', 'ssh://git@github.com:22/o/r.git',
                         'https://github.com/o/r', 'https://github.com/o/r.git/'):
                 with self.subTest(url=url):
                     git(checkout, 'remote', 'remove', 'origin') if 'origin' in git(checkout, 'remote') else None
                     git(checkout, 'remote', 'add', 'origin', url)
-                    self.assertEqual(sync.origin_repository(str(checkout)), 'o/r')
+                    self.assertEqual(tooling.origin_repository(str(checkout)), 'o/r')
 
 
 class Done(unittest.TestCase):
@@ -138,7 +138,7 @@ class Done(unittest.TestCase):
             epic_path, body, fixed = Path(tmp, 'epic.json'), Path(tmp, 'issue.json'), Path(tmp, 'fixed.md')
             epic_path.write_text(json.dumps(epic))
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(body), *no_pulls(body), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 | | ✓ |", fixed.read_text())
 
@@ -149,7 +149,7 @@ class Done(unittest.TestCase):
             epic_path, body, fixed = Path(tmp, 'epic.json'), Path(tmp, 'issue.json'), Path(tmp, 'fixed.md')
             epic_path.write_text(json.dumps(epic))
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(body), *no_pulls(body), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
             self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 |  | |", text)
@@ -302,7 +302,7 @@ class TaskLinks(unittest.TestCase):
                 path.write_text(json.dumps(task))
                 task_paths.append(str(path))
             extra = ['--tasks', *task_paths] if task_paths else []
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                        '--links', links_file(root, list(held)),
                        *declared(root, 'docker', 'main', 'workflows'), *extra, *args)
             return done, fixed.read_text() if fixed.exists() else ''
@@ -509,7 +509,7 @@ class TaskLinks(unittest.TestCase):
             body, pulls_path = root / 'issue.json', root / 'prs.json'
             body.write_text(json.dumps(epic))
             pulls_path.write_text(json.dumps(pr(950, '[I01:E00] Work')))
-            done = run('sync.py', str(body), '--prs', str(pulls_path))
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path))
             self.assertNotEqual(done.returncode, 0)
             self.assertIn('needs --links', done.stderr)
 
@@ -591,7 +591,7 @@ class InitiativeClose(unittest.TestCase):
                 path = root / f"epic-{epic['number']}.json"
                 path.write_text(json.dumps(epic))
                 paths.append(str(path))
-            done = run('sync.py', str(issue_path), '--epics', *(paths[:-1] if missing else paths))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', *(paths[:-1] if missing else paths))
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -622,7 +622,7 @@ class InitiativeClose(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             body = Path(tmp, 'issue.json')
             body.write_text(json.dumps(initiative))
-            done = run('sync.py', str(body), '--epics')
+            done = run('sync.py', str(body), *no_pulls(body), '--epics')
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn('note: E00: its id links no issue', done.stdout)
         self.assertIn('closable: no (undelivered E00, unticked AC1)', done.stdout)
@@ -646,7 +646,7 @@ class InitiativeSubset(unittest.TestCase):
             issue_path, epic_path, fixed = root / 'issue.json', root / 'epic.json', root / 'fixed.md'
             issue_path.write_text(json.dumps(initiative))
             epic_path.write_text(json.dumps(given))
-            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
         for n in range(3):
@@ -669,7 +669,7 @@ class InitiativeSubset(unittest.TestCase):
             issue_path, epic_path, fixed = root / 'issue.json', root / 'epic.json', root / 'fixed.md'
             issue_path.write_text(json.dumps(initiative))
             epic_path.write_text(json.dumps(given))
-            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
+            done = run('sync.py', str(issue_path), *no_pulls(issue_path), '--epics', str(epic_path), '--fix', str(fixed))
             self.assertEqual(done.returncode, 0, done.stderr)
             text = fixed.read_text()
         self.assertIn(f"| [E00]({url('issues', 2)}) | Work | AC1 | | ✓ |", text)
@@ -690,7 +690,7 @@ class EpicClose(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, list(held)),
                        *declared(root, 'docker', 'main', 'workflows'))
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -856,60 +856,81 @@ class EpicClose(unittest.TestCase):
         self.assertIn('closable: no (unmerged o/other:i01/e00/main)', out)
 
 
-class PinnedEpicBase(unittest.TestCase):
-    """An epic sync reads the long-lived branches its epic-base commit states.
+class ToolingDeclaration(unittest.TestCase):
+    """An epic sync reads the long-lived branches the tooling branch declares, whatever its epic bases carry.
 
-    The long-lived branch main states docker and main; the epic base i01/e00/workflows adds
-    workflows. The main working tree sits on main with an uncommitted statement of its own."""
+    The tooling branch's remote head, origin/workspace, states docker, main and workflows. main, and
+    the epic base i01/e00/workflows cut from it, carry no config/branches; the base holds one commit
+    workflows lacks. The main working tree holds an uncommitted statement of its own."""
 
-    def run_sync(self, body: str, pulls: list[dict], revision: str) -> tuple[str, str]:
+    def run_sync(self, body: str, *revisions: str, base_states: tuple[str, ...] = ()) -> tuple[str, str]:
         epic = issue(2, '[I01:E00] First: Epic', body=body)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             checkout, linked = root / 'checkout', root / 'linked'
-            repository(checkout, 'docker', 'main')
+            checkout.mkdir()
+            git(checkout, 'init')
+            git(checkout, 'commit', '--allow-empty', '-m', 'product')
             git(checkout, 'branch', 'workflows')
             git(checkout, 'worktree', 'add', str(linked), '-b', 'i01/e00/workflows')
-            base = commit_branches(linked, 'docker', 'main', 'workflows')
+            if base_states:
+                commit_branches(linked, *base_states, message='base work')
+            else:
+                git(linked, 'commit', '--allow-empty', '-m', 'base work')
+            git(checkout, 'checkout', '-q', '--orphan', 'tooling')
+            stated = commit_branches(checkout, 'docker', 'main', 'workflows')
+            tooling(checkout, stated)
+            git(checkout, 'checkout', '-q', 'main')
+            (checkout / 'config').mkdir(exist_ok=True)
             (checkout / 'config' / 'branches').write_text('docs\n')
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
-            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
-                       '--links', links_file(root, []), '--project', str(checkout), '--revision', revision)
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in self.pulls()))
+            args = ['--project', str(checkout)]
+            for revision in revisions:
+                args += ['--revision', revision]
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
-            return done.stdout, base
+            return done.stdout, stated
 
     def pulls(self) -> list[dict]:
         return [pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z',
                    base='i01/e00/workflows', head='i01/e00/w01-work')]
 
-    def test_the_epic_base_states_its_own_long_lived_branch(self):
+    def test_a_base_without_the_statement_runs_every_branch_check(self):
         body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''), ('W02', 'More', '')))
-        out, base = self.run_sync(body, self.pulls(), 'i01/e00/workflows')
+        out, stated = self.run_sync(body, 'i01/e00/workflows')
         self.assertIn('draft: i01/e00/workflows', out)
-        self.assertIn(f'source: config/branches at {base} in ', out)
+        self.assertIn(f'source: config/branches at {stated} in ', out)
+        self.assertNotIn('unevaluable:', out)
+        self.assertNotIn('not checked:', out)
 
-    def test_a_complete_epic_waits_on_the_base_its_commit_declares(self):
+    def test_a_complete_epic_waits_on_its_unmerged_base(self):
         body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
-        out, _ = self.run_sync(body, self.pulls(), 'i01/e00/workflows')
+        out, _ = self.run_sync(body, 'i01/e00/workflows')
         self.assertIn('closable: no (unmerged i01/e00/workflows)', out)
 
-    def test_the_long_lived_revision_does_not_know_the_base(self):
-        body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
-        out, base = self.run_sync(body, self.pulls(), 'main')
-        self.assertNotIn('draft:', out)
-        self.assertNotIn('unmerged:', out)
-        self.assertIn('target: #950 targets i01/e00/workflows', out)
-        self.assertNotIn(base, out)
-        self.assertIn('closable: yes', out)
+    def test_a_statement_the_base_carries_chooses_nothing(self):
+        body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''), ('W02', 'More', '')))
+        out, stated = self.run_sync(body, 'i01/e00/workflows', base_states=('docs',))
+        self.assertIn('draft: i01/e00/workflows', out)
+        self.assertEqual(out.count('source:'), 1)
+        self.assertIn(f'source: config/branches at {stated} in ', out)
+        self.assertNotIn('unevaluable:', out)
+
+    def test_a_sync_naming_no_base_reads_the_names_and_leaves_the_draft_unread(self):
+        body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''), ('W02', 'More', '')))
+        out, stated = self.run_sync(body)
+        self.assertIn(f'source: config/branches at {stated} in ', out)
+        self.assertIn('unevaluable: draft i01/e00/workflows: no --revision names it', out)
+        self.assertNotIn('not checked:', out)
 
 
 class LongLivedNames(unittest.TestCase):
-    """The names are the ones config/branches states at the evaluated commit."""
+    """The names are the ones config/branches states at the tooling branch's remote head."""
 
-    def names(self, checkout: Path, revision: str = 'HEAD'):
-        return run('sync.py', '--names', '--project', str(checkout), '--revision', revision)
+    def names(self, checkout: Path):
+        return run('sync.py', '--names', '--project', str(checkout))
 
     def test_the_statement_names_the_branches(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -930,7 +951,7 @@ class LongLivedNames(unittest.TestCase):
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertEqual(done.stdout.split(), ['main'])
 
-    def test_one_commit_reads_alike_from_divergent_and_dirty_worktrees(self):
+    def test_every_worktree_reads_the_tooling_branch_alike(self):
         with tempfile.TemporaryDirectory() as tmp:
             main, divergent, dirty = Path(tmp) / 'main', Path(tmp) / 'divergent', Path(tmp) / 'dirty'
             evaluated = repository(main, 'docker', 'main')
@@ -939,20 +960,19 @@ class LongLivedNames(unittest.TestCase):
             git(main, 'worktree', 'add', str(dirty), '-b', 'dirty', evaluated)
             (dirty / 'config' / 'branches').write_text('workspace\n')
             (main / 'config' / 'branches').write_text('docs\n')
-            results = [self.names(checkout, evaluated) for checkout in (main, divergent, dirty)]
+            results = [self.names(checkout) for checkout in (main, divergent, dirty)]
             for done in results:
                 self.assertEqual(done.returncode, 0, done.stderr)
                 self.assertEqual(done.stdout.split(), ['docker', 'main'])
             self.assertEqual(len({done.stderr for done in results}), 1, [done.stderr for done in results])
 
-    def test_each_worktree_head_reads_its_own_commit(self):
+    def test_a_local_tooling_branch_chooses_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
-            main, divergent = Path(tmp) / 'main', Path(tmp) / 'divergent'
-            repository(main, 'docker', 'main')
-            git(main, 'worktree', 'add', str(divergent), '-b', 'divergent')
-            commit_branches(divergent, 'workflows')
-            self.assertEqual(self.names(main).stdout.split(), ['docker', 'main'])
-            self.assertEqual(self.names(divergent).stdout.split(), ['workflows'])
+            checkout = Path(tmp)
+            repository(checkout, 'docker', 'main')
+            git(checkout, 'checkout', '-q', '-b', 'workspace')
+            commit_branches(checkout, 'workflows')
+            self.assertEqual(self.names(checkout).stdout.split(), ['docker', 'main'])
 
     def test_an_uncommitted_statement_is_not_read(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -962,23 +982,25 @@ class LongLivedNames(unittest.TestCase):
             done = self.names(checkout)
             self.assertEqual(done.stdout.split(), ['main'])
 
-    def test_a_revision_resolving_to_no_commit_is_unevaluable(self):
+    def test_a_repository_without_the_tooling_branch_is_unevaluable(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp)
-            repository(checkout, 'main')
-            done = self.names(checkout, 'origin/i07/e00/main')
+            git(checkout, 'init')
+            commit_branches(checkout, 'main')
+            done = self.names(checkout)
             self.assertEqual(done.returncode, 1)
-            self.assertIn(f'unevaluable: config/branches at origin/i07/e00/main in {(checkout / ".git").resolve()} '
-                          'is unreadable: the revision resolves to no commit', done.stderr)
+            self.assertIn(f'unevaluable: config/branches at origin/workspace in {(checkout / ".git").resolve()} '
+                          'is unreadable: the tooling branch resolves to no commit', done.stderr)
 
-    def test_a_statement_only_at_another_revision_is_unevaluable(self):
+    def test_a_statement_only_on_another_branch_is_unevaluable(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp)
             git(checkout, 'init')
             git(checkout, 'commit', '--allow-empty', '-m', 'no statement')
             bare = git(checkout, 'rev-parse', 'HEAD')
+            tooling(checkout, bare)
             commit_branches(checkout, 'main')
-            done = self.names(checkout, bare)
+            done = self.names(checkout)
             self.assertEqual(done.returncode, 1)
             self.assertIn(f'unevaluable: config/branches at {bare} in {(checkout / ".git").resolve()} is absent',
                           done.stderr)
@@ -1001,6 +1023,7 @@ class LongLivedNames(unittest.TestCase):
             git(checkout, 'add', 'config')
             git(checkout, 'commit', '-m', 'a directory')
             commit = git(checkout, 'rev-parse', 'HEAD')
+            tooling(checkout, commit)
             done = self.names(checkout)
             self.assertEqual(done.returncode, 1)
             self.assertIn(f'unevaluable: config/branches at {commit} in {(checkout / ".git").resolve()} '
@@ -1015,25 +1038,25 @@ class LongLivedNames(unittest.TestCase):
             git(checkout, 'add', 'config')
             git(checkout, 'commit', '-m', 'binary')
             commit = git(checkout, 'rev-parse', 'HEAD')
+            tooling(checkout, commit)
             done = self.names(checkout)
             self.assertEqual(done.returncode, 1)
             self.assertEqual(done.stdout, '')
             self.assertIn(f'unevaluable: config/branches at {commit} in {(checkout / ".git").resolve()} '
                           'is unreadable: not UTF-8 text', done.stderr)
 
-    def test_names_read_one_revision(self):
+    def test_names_take_no_revision(self):
         with tempfile.TemporaryDirectory() as tmp:
             checkout = Path(tmp)
             repository(checkout, 'main')
-            done = run('sync.py', '--names', '--project', str(checkout), '--revision', 'HEAD', '--revision', 'main')
+            done = run('sync.py', '--names', '--project', str(checkout), '--revision', 'HEAD')
             self.assertEqual(done.returncode, 1)
-            self.assertIn('--names reads one --revision', done.stderr)
+            self.assertIn('--names reads origin/workspace and takes no --revision', done.stderr)
 
-    def test_names_need_a_revision(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            done = run('sync.py', '--names', '--project', tmp)
-            self.assertEqual(done.returncode, 1)
-            self.assertIn('--names needs --project and --revision', done.stderr)
+    def test_names_need_a_project(self):
+        done = run('sync.py', '--names')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('--names needs --project', done.stderr)
 
 
 CHECKS = ('epic-base pull requests set apart from task deliveries', 'unmerged epic bases', 'draft epic bases',
@@ -1044,7 +1067,7 @@ class UnavailableDeclaration(unittest.TestCase):
     """An epic sync that cannot read the long-lived branches reports why, and the checks it did not make.
 
     main states docker and main. The epic base i01/e00/workflows is cut from a commit before any
-    statement, so config/branches is present only at another revision."""
+    statement, and the tooling branch's remote head is at main, at that earlier commit, or absent."""
 
     def pulls(self) -> list[dict]:
         return [pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z',
@@ -1059,39 +1082,45 @@ class UnavailableDeclaration(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in self.pulls()))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
                        *[a.replace('<root>', str(root)) for a in args])
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
-    def checkout(self, root: Path) -> str:
+    def checkout(self, root: Path, at: str = '') -> dict[str, str]:
+        """The repository's commits by name; the tooling branch points at the one at names, or is absent."""
         checkout = root / 'checkout'
         checkout.mkdir()
         git(checkout, 'init')
         git(checkout, 'commit', '--allow-empty', '-m', 'no statement')
-        bare = git(checkout, 'rev-parse', 'HEAD')
-        git(checkout, 'branch', 'i01/e00/workflows', bare)
-        commit_branches(checkout, 'docker', 'main')
-        return bare
+        commits = {'bare': git(checkout, 'rev-parse', 'HEAD')}
+        git(checkout, 'branch', 'i01/e00/workflows', commits['bare'])
+        commits['main'] = commit_branches(checkout, 'docker', 'main')
+        if at:
+            tooling(checkout, commits[at])
+        return commits
 
-    def test_a_base_without_the_statement_is_unevaluable_with_its_source(self):
+    def test_a_tooling_branch_without_the_statement_is_unevaluable_with_its_source(self):
         body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            bare = self.checkout(root)
+            commits = self.checkout(root, 'bare')
             out = self.run_sync_in(root, body, 'i01/e00/workflows')
         repository_dir = (root / 'checkout' / '.git').resolve()
-        self.assertIn(f'unevaluable: config/branches at {bare} in {repository_dir} is absent', out)
+        self.assertIn(f"unevaluable: config/branches at {commits['bare']} in {repository_dir} is absent", out)
         self.assertNotIn('source:', out)
         self.assertIn('closable: no (long-lived branches unevaluable)', out)
         self.assertNotIn('unmerged:', out)
 
-    def test_the_checks_left_unmade_are_named(self):
+    def test_an_absent_tooling_branch_leaves_the_checks_unmade(self):
         body = epic_body((f"[W01]({url('pull', 950)})", 'Work', ''), ('W02', 'More', ''))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.checkout(root)
             out = self.run_sync_in(root, body, 'i01/e00/workflows')
+        repository_dir = (root / 'checkout' / '.git').resolve()
+        self.assertIn(f'unevaluable: config/branches at origin/workspace in {repository_dir} '
+                      'is unreadable: the tooling branch resolves to no commit', out)
         for check in CHECKS:
             self.assertIn(f'not checked: {check}', out)
         self.assertNotIn('draft:', out)
@@ -1102,15 +1131,27 @@ class UnavailableDeclaration(unittest.TestCase):
         for check in CHECKS:
             self.assertIn(f'not checked: {check}', out)
 
-    def test_a_readable_statement_leaves_no_check_unmade(self):
+    def test_a_readable_statement_leaves_no_check_unmade_over_a_base_without_one(self):
         body = epic_body((f"[W01]({url('pull', 950)})", 'Work', ''), ('W02', 'More', ''))
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            self.checkout(root)
-            out = self.run_sync_in(root, body, 'main')
+            commits = self.checkout(root, 'main')
+            out = self.run_sync_in(root, body, 'i01/e00/workflows')
         self.assertNotIn('unevaluable:', out)
         self.assertNotIn('not checked:', out)
-        self.assertIn('source: config/branches at ', out)
+        self.assertIn(f"source: config/branches at {commits['main']} in ", out)
+
+    def test_a_revision_needs_a_project(self):
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path = root / 'issue.json'
+            issue_path.write_text(json.dumps(epic))
+            (root / 'prs.json').write_text('')
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(root / 'prs.json'), '--links', links_file(root, []),
+                       '--revision', 'i01/e00/main')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('--revision needs --project', done.stderr)
 
     def run_sync_in(self, root: Path, body: str, *revisions: str) -> str:
         args = ['--project', str(root / 'checkout')]
@@ -1120,10 +1161,10 @@ class UnavailableDeclaration(unittest.TestCase):
 
 
 class SeveralEpicBases(unittest.TestCase):
-    """An epic sync reads the declaration at each epic-base commit it is given.
+    """An epic sync over several epic bases reads the declaration once, from the tooling branch.
 
-    The epic base i01/e00/main sits on main, which states docker and main; i01/e00/workflows adds
-    workflows on its own commit."""
+    The tooling branch states docker, main and workflows. The epic base i01/e00/main states docker and
+    main; i01/e00/workflows states docker, main and workflows on its own commit, or drops the statement."""
 
     def run_sync(self, body: str, *revisions: str, absent: bool = False) -> tuple[str, dict[str, str], Path]:
         epic = issue(2, '[I01:E00] First: Epic', body=body)
@@ -1139,16 +1180,16 @@ class SeveralEpicBases(unittest.TestCase):
                 commits['workflows'] = git(linked, 'rev-parse', 'HEAD')
             else:
                 commits['workflows'] = commit_branches(linked, 'docker', 'main', 'workflows')
-            git(checkout, 'worktree', 'add', str(root / 'docker'), '-b', 'i01/e00/docker', commits['main'])
-            git(root / 'docker', 'commit', '--allow-empty', '-m', 'docker work')
-            commits['docker'] = git(root / 'docker', 'rev-parse', 'HEAD')
+            git(checkout, 'worktree', 'add', str(root / 'tooling'), '-b', 'workspace', commits['main'])
+            commits['tooling'] = commit_branches(root / 'tooling', 'docker', 'main', 'workflows')
+            tooling(checkout, commits['tooling'])
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in self.pulls()))
             args = ['--project', str(checkout)]
             for revision in revisions:
                 args += ['--revision', revision]
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout, commits, (checkout / '.git').resolve()
 
@@ -1156,34 +1197,22 @@ class SeveralEpicBases(unittest.TestCase):
         return [pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z',
                    base='i01/e00/main', head='i01/e00/w01-work')]
 
-    def test_disagreeing_declarations_are_each_reported_with_their_source(self):
+    def test_bases_stating_different_names_choose_nothing(self):
         body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
         out, commits, repo = self.run_sync(body, 'i01/e00/main', 'i01/e00/workflows')
-        self.assertIn(f"unevaluable: config/branches at {commits['main']} in {repo} states docker, main", out)
-        self.assertIn(f"unevaluable: config/branches at {commits['workflows']} in {repo} states docker, main, workflows",
-                      out)
-        self.assertNotIn('source:', out)
-        self.assertNotIn('unmerged:', out)
-        for check in CHECKS:
-            self.assertIn(f'not checked: {check}', out)
-        self.assertIn('closable: no (long-lived branches unevaluable)', out)
-
-    def test_agreeing_declarations_are_read_from_each_source(self):
-        body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
-        out, commits, repo = self.run_sync(body, 'i01/e00/main', 'i01/e00/docker', 'main')
-        self.assertIn(f"source: config/branches at {commits['main']} in {repo}", out)
-        self.assertIn(f"source: config/branches at {commits['docker']} in {repo}", out)
-        self.assertEqual(out.count('source:'), 2)
-        self.assertIn('closable: no (unmerged i01/e00/main)', out)
+        self.assertIn(f"source: config/branches at {commits['tooling']} in {repo}", out)
+        self.assertEqual(out.count('source:'), 1)
         self.assertNotIn('unevaluable:', out)
+        self.assertNotIn('not checked:', out)
+        self.assertIn('closable: no (unmerged i01/e00/main)', out)
 
-    def test_one_absent_declaration_leaves_the_names_unevaluable(self):
+    def test_a_base_dropping_the_statement_leaves_every_check_made(self):
         body = ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', '')))
         out, commits, repo = self.run_sync(body, 'i01/e00/main', 'i01/e00/workflows', absent=True)
-        self.assertIn(f"unevaluable: config/branches at {commits['workflows']} in {repo} is absent", out)
-        self.assertIn(f"source: config/branches at {commits['main']} in {repo}", out)
-        self.assertIn('not checked: unmerged epic bases', out)
-        self.assertIn('closable: no (long-lived branches unevaluable)', out)
+        self.assertIn(f"source: config/branches at {commits['tooling']} in {repo}", out)
+        self.assertNotIn('unevaluable:', out)
+        self.assertNotIn('not checked:', out)
+        self.assertIn('closable: no (unmerged i01/e00/main)', out)
 
 
 def epic_rows(*rows: tuple[str, str, str]) -> str:
@@ -1217,7 +1246,7 @@ class TestPlanAgreement(unittest.TestCase):
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed),
                        '--links', links_file(root, []),
                        *declared(root, 'docker', 'main', 'workflows'), *args)
             return done, fixed.read_text() if fixed.exists() else ''
@@ -1363,7 +1392,7 @@ class ReviewReferences(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []),
                        *declared(root, 'docker', 'main', 'workflows'))
             self.assertEqual(done.returncode, 0, done.stderr)
@@ -1448,7 +1477,7 @@ class TaskCriteria(unittest.TestCase):
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--fix', str(fixed), *args)
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--fix', str(fixed), *args)
             return done, fixed.read_text() if fixed.exists() else ''
 
     def task(self, ticked: bool = False) -> dict:
@@ -1495,7 +1524,7 @@ class HistoricalDelivery(unittest.TestCase):
             source, records, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             source.write_text(json.dumps(record))
             records.write_text('\n'.join(json.dumps(p) for p in pulls))
-            result = run('sync.py', str(source), '--prs', str(records),
+            result = run('sync.py', str(source), *parent(source), '--prs', str(records),
                          '--links', links_file(root, []), '--fix', str(fixed),
                          *declared(root, 'main', 'workflows'), *args)
             return result, fixed.read_text() if fixed.exists() else None
@@ -1605,7 +1634,7 @@ class BranchContract(unittest.TestCase):
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
             names = declared(root, 'main', 'workspace') if project else []
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []), *names)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
@@ -1702,6 +1731,188 @@ class BranchContract(unittest.TestCase):
         self.assertIn('not checked: pull request targets', out)
 
 
+DECLARING = issue(1, '[I01] First: Initiative',
+                  body='## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n'
+                       + ticked(initiative_body((f"[E00]({url('issues', 2)})", ''))))
+
+
+class InitiativeBranch(unittest.TestCase):
+    """An initiative declaring i01/main integrates its epics there: each epic review pull request
+    merges its base into the initiative branch, and the initiative review pull request merges the
+    initiative branch into main."""
+
+    TASK = pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z', base='i01/e00/main', head='i01/e00/w01-work')
+
+    def run_epic(self, pulls: list[dict], parent: dict = DECLARING) -> str:
+        epic = issue(2, '[I01:E00] First: Epic', body=ticked(epic_body((f"[W01]({url('pull', 950)})", 'Work', ''))))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(parent))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       '--initiative', str(parent_path), *declared(root, 'main', 'workspace'))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def run_initiative(self, pulls: list[dict], epic_repo: str = 'o/r') -> str:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, epic_path, pulls_path = root / 'issue.json', root / 'epic.json', root / 'prs.json'
+            declaring = dict(DECLARING, body=DECLARING['body'].replace(url('issues', 2), url('issues', 2, epic_repo)))
+            issue_path.write_text(json.dumps(declaring))
+            epic_path.write_text(json.dumps(issue(2, '[I01:E00] First: Epic', 'closed', repo=epic_repo)))
+            pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
+            done = run('sync.py', str(issue_path), '--epics', str(epic_path), '--prs', str(pulls_path))
+            self.assertEqual(done.returncode, 0, done.stderr)
+            return done.stdout
+
+    def test_an_epic_review_into_the_initiative_branch_delivers_the_epic(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='i01/main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
+
+    def test_a_prerequisite_merged_into_its_initiative_branch_lets_its_dependent_start(self):
+        """The sync closure and the queue gate together: an epic whose base merged into i01/main, with no merge
+        into main, is closable; closed as completed on that report, it lets the epic depending on it start."""
+        import test_board_queue as queued
+        review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', base='i01/main', head='i01/e00/main')
+        self.assertIn('closable: yes', self.run_epic([self.TASK, review]))
+        current = queued.initiative(1, 'First: Initiative', (f"[E00]({url('issues', 2)})", ''),
+                                    (f"[E01]({url('issues', 3)})", f"[E00]({url('issues', 2)})"))
+        current['body'] = '## Overview\n\nOne merge.\n\nBranch: `i01/main`\n\n' + current['body']
+        prerequisite = queued.epic(2, '01:E00', (f"[W01]({url('pull', 950)})", 'Work', ''))
+        prerequisite['state'], prerequisite['state_reason'] = 'closed', 'completed'
+        dependent = queued.epic(3, '01:E01', ('W01', 'Work', ''))
+        out = queued.queue(queued.staged((current, 'In Progress'), (prerequisite, 'Done'), (dependent, 'Backlog')),
+                           [self.TASK, review])
+        self.assertIn('[I01:E01] Epic 3: Work: Backlog → Ready', out)
+
+    def test_an_open_epic_review_into_the_long_lived_branch_leaves_the_base_unmerged(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='main', head='i01/e00/main')])
+        self.assertIn('target: #980 merges i01/e00/main into main; it targets i01/main', out)
+        self.assertIn('closable: no (unmerged i01/e00/main)', out)
+
+    def test_an_epic_merged_into_the_long_lived_branch_before_adoption_stays_delivered(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='main', head='i01/e00/main')])
+        self.assertNotIn('target:', out)
+        self.assertIn('closable: yes', out)
+
+    def test_an_open_epic_review_into_the_initiative_branch_is_named(self):
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', base='i01/main', head='i01/e00/main')])
+        self.assertIn('closable: no (unmerged i01/e00/main (#980 open))', out)
+
+    def test_an_initiative_declaring_no_branch_keeps_the_long_lived_target(self):
+        plain = issue(1, '[I01] First: Initiative', body=initiative_body((f"[E00]({url('issues', 2)})", '')))
+        out = self.run_epic([self.TASK, pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z',
+                                           base='i01/main', head='i01/e00/main')], plain)
+        self.assertIn('target: #980 merges i01/e00/main into i01/main; it targets main', out)
+
+    def test_another_initiative_is_refused(self):
+        other = issue(4, '[I02] Other: Initiative', body=initiative_body())
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            issue_path, parent_path, pulls_path = root / 'issue.json', root / 'initiative.json', root / 'prs.json'
+            issue_path.write_text(json.dumps(epic))
+            parent_path.write_text(json.dumps(other))
+            pulls_path.write_text('')
+            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []),
+                       '--initiative', str(parent_path))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn('--initiative is not I01', done.stderr)
+
+    def test_the_initiative_waits_on_its_review_pull_request(self):
+        self.assertIn('closable: no (unmerged i01/main)', self.run_initiative([]))
+        out = self.run_initiative([pr(990, '[I01] First', draft=True, base='main', head='i01/main')])
+        self.assertIn('unmerged: i01/main (#990 draft)', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_the_initiative_review_into_the_long_lived_branch_closes_it(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main',
+                                      head='i01/main')])
+        self.assertIn('closable: yes', out)
+        self.assertNotIn('no epic:', out)
+
+    def test_every_repository_holding_the_initiative_branch_needs_its_review_merged(self):
+        """An epic review in o/other merged its base into o/other's i01/main, so o/other holds an initiative branch
+        whose own review must merge before the initiative closes, beside the one in the initiative's o/r."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='i01/main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertIn('unmerged: o/other:i01/main', out)
+        self.assertNotIn('unmerged: i01/main', out)
+        other_review = pr(991, '[I01] First', merged='2026-09-04T00:00:00Z', repo='o/other', base='main',
+                          head='i01/main')
+        self.assertIn('closable: yes', self.run_initiative([epic_review, home_review, other_review]))
+
+    def test_an_epic_review_merged_into_the_long_lived_branch_holds_no_initiative_branch(self):
+        """o/other's epic review merged straight into main, so o/other holds no i01/main to review."""
+        epic_review = pr(980, '[I01:E00] First', merged='2026-09-02T00:00:00Z', repo='o/other', base='main',
+                         head='i01/e00/main')
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([epic_review, home_review])
+        self.assertNotIn('o/other:i01/main', out)
+        self.assertIn('closable: yes', out)
+
+    def test_a_repository_holding_an_epic_whose_pull_requests_are_not_given_is_unevaluable(self):
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        out = self.run_initiative([home_review], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other: it holds an epic of the initiative and --prs holds none of its pull '
+                      'requests titled [I01, so its initiative branches are unread', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_another_initiatives_prefix_does_not_read_a_repository(self):
+        """[I010] opens with [I01 but names initiative 10, so o/other's pull request is not I01's."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        near = pr(501, '[I010] Other work', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                  head='i10/e00/w01-other')
+        out = self.run_initiative([home_review, near], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
+
+    def test_a_stray_linked_pull_request_does_not_read_a_repository(self):
+        """o/other's only given pull request is one a row links, with no initiative prefix: its epic and
+        initiative reviews were never fetched, so its initiative branches stay unread."""
+        home_review = pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='main', head='i01/main')
+        stray = pr(500, 'Fix the parser', merged='2026-09-01T00:00:00Z', repo='o/other', base='main',
+                   head='fix-parser')
+        out = self.run_initiative([home_review, stray], epic_repo='o/other')
+        self.assertIn('unevaluable: o/other:', out)
+        self.assertIn('closable: no (initiative branches unevaluable)', out)
+
+    def test_an_initiative_review_of_another_repository_is_named_with_it(self):
+        out = self.run_initiative([pr(991, '[I01] First', merged='2026-09-03T00:00:00Z', repo='o/other',
+                                      base='workspace', head='i01/main')], epic_repo='o/other')
+        self.assertIn('target: o/other#991 merges i01/main into workspace; it targets main', out)
+
+    def test_an_initiative_review_into_another_branch_is_reported(self):
+        out = self.run_initiative([pr(990, '[I01] First', merged='2026-09-03T00:00:00Z', base='workspace',
+                                      head='i01/main')])
+        self.assertIn('target: #990 merges i01/main into workspace; it targets main', out)
+        self.assertIn('closable: no (unmerged i01/main)', out)
+
+    def test_a_sync_missing_the_record_of_a_declaration_is_refused(self):
+        """Without its initiative, an epic would read a declared initiative branch as none; without its pull
+        requests, an initiative would read its initiative review as unmerged."""
+        epic = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', '')))
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            epic_path, initiative_path, pulls_path = root / 'epic.json', root / 'initiative.json', root / 'prs.json'
+            epic_path.write_text(json.dumps(epic))
+            initiative_path.write_text(json.dumps(DECLARING))
+            pulls_path.write_text('')
+            epic_run = run('sync.py', str(epic_path), '--prs', str(pulls_path), '--links', links_file(root, []))
+            initiative_run = run('sync.py', str(initiative_path), '--epics', str(epic_path))
+        self.assertEqual(epic_run.returncode, 1)
+        self.assertIn('an epic needs --initiative', epic_run.stderr)
+        self.assertEqual(initiative_run.returncode, 1)
+        self.assertIn('an initiative needs --prs', initiative_run.stderr)
+
+
 class EpiclessTitles(unittest.TestCase):
     """An initiative pull request whose title names no epic is reported."""
 
@@ -1716,7 +1927,7 @@ class EpiclessTitles(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in self.PULLS))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -1772,7 +1983,7 @@ class DraftBase(unittest.TestCase):
             args = ['--project', str(checkout)]
             for revision in revisions:
                 args += ['--revision', revision]
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path), '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout
 
@@ -1848,7 +2059,7 @@ class ReviewChanges(unittest.TestCase):
             issue_path, pulls_path = root / 'issue.json', root / 'prs.json'
             issue_path.write_text(json.dumps(epic))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(issue_path), '--prs', str(pulls_path),
+            done = run('sync.py', str(issue_path), *parent(issue_path), '--prs', str(pulls_path),
                        '--links', links_file(root, []), *args)
             self.assertEqual(done.returncode, 0, done.stderr)
             return done.stdout.replace(head[:9], '<head>')
@@ -1916,7 +2127,7 @@ class IssueWithoutRepository(unittest.TestCase):
             body, pulls = root / 'issue.json', root / 'prs.json'
             body.write_text(json.dumps(record))
             pulls.write_text(json.dumps(pr(950, '[I01:E00] Work', merged='2026-09-01T00:00:00Z')))
-            return run('sync.py', str(body), '--prs', str(pulls), '--links', links_file(root, [links(950, 3)]),
+            return run('sync.py', str(body), *parent(body), '--prs', str(pulls), '--links', links_file(root, [links(950, 3)]),
                        *args)
 
     def test_an_epic_without_repository_url_syncs(self):
@@ -1933,14 +2144,14 @@ class IssueWithoutRepository(unittest.TestCase):
 class HotFixDelivery(unittest.TestCase):
     """A hot-fix is recorded as a task issue whose delivery is the pull request linking it."""
 
-    def run_hotfix(self, pulls: list[dict], held: list[dict], *args: str):
-        record = hotfix(4, target='workspace')
+    def run_hotfix(self, pulls: list[dict], held: list[dict], *args: str, record: dict | None = None):
+        record = record or hotfix(4, target='workspace')
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             body, pulls_path, fixed = root / 'issue.json', root / 'prs.json', root / 'fixed.md'
             body.write_text(json.dumps(record))
             pulls_path.write_text('\n'.join(json.dumps(p) for p in pulls))
-            done = run('sync.py', str(body), '--prs', str(pulls_path), '--links', links_file(root, held),
+            done = run('sync.py', str(body), *parent(body), '--prs', str(pulls_path), '--links', links_file(root, held),
                        '--fix', str(fixed), *args)
             return done, fixed.read_text() if fixed.exists() else ''
 
@@ -1952,6 +2163,15 @@ class HotFixDelivery(unittest.TestCase):
         self.assertIn('linked: F04 delivered by #950', done.stdout)
         self.assertIn('closable: yes', done.stdout)
         self.assertIn('- [x] **AC1.** Holds.', fixed)
+
+    def test_a_criterion_already_ticked_is_named_again_without_refusal(self):
+        record = hotfix(4, target='workspace')
+        record['body'] = record['body'].replace('- [ ] **AC1.**', '- [x] **AC1.**')
+        done, fixed = self.run_hotfix([pr(950, '[F04] Reject Bad Keys', base='workspace', draft=True)],
+                                      [links(950, 4)], '--pr', '950', '--tick', 'AC1,AC2', record=record)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('- [x] **AC1.** Holds.', fixed)
+        self.assertIn('- [x] **AC2.** Also holds.', fixed)
 
     def test_a_pull_request_not_linking_it_is_refused(self):
         done, _ = self.run_hotfix([pr(950, '[F04] Reject Bad Keys', base='workspace')], [links(950, 7)], '--pr', '950')

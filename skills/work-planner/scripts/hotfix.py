@@ -10,14 +10,16 @@ other public name, and only the registry imports it.
 """
 import re
 
+from agent_review import check
+from body_text import label_field, label_lines, malformed_label, prose, split_sections
 from kinds import OFF_BOARD, Key, Review, Tips
 from priority import label as _label
 
 _TAG = re.compile(r'^\[(F\d\d)\]')
 _PRIORITY = 10
-_TARGET = re.compile(r'^Target: `([^`\s]+)`\s*$')
 _ITEM = re.compile(r'^(?:[-*+]|\d+[.)])\s')
-_TARGET_FIELD = re.compile(r'^\s*Target:', re.I)
+# The Target: field's label and its case rule, as Target in artifacts/hotfix-body.md states them: read in any case.
+_LABEL = {'label': 'Target', 'any_case': True}
 
 
 def tag(item: dict) -> str | None:
@@ -35,8 +37,8 @@ def faults(issue: dict) -> list[str]:
     """The conditions of a hot-fix body that no other kind carries, each the issue fails: one Target:
     line, no open question, and an Acceptance Criteria section holding a criterion. format.py reports
     these beside its own checks."""
-    from format import split_sections  # format imports this module
-    found = []
+    found = [malformed_label(line, _LABEL['label'], 'target branch', '<long-lived branch>')
+             for line in label_lines(issue.get('body') or '', **_LABEL)[1]]
     named = _targets(issue)
     if len(named) != 1:
         found.append(f'{len(named) or "no"} Target: lines in the Overview; it names one target branch')
@@ -49,25 +51,25 @@ def faults(issue: dict) -> list[str]:
     return found
 
 
-def board_status(issue: dict, held: str | None, delivering: list[dict]) -> str | None:
-    """The status Board Status gives a hot-fix holding held, with its delivering pull requests: Done
-    when closed as completed, OFF_BOARD when closed otherwise; when open, In Review while a delivering
-    pull request is open and ready for review, In Progress while one is an open draft or the hot-fix
-    holds In Progress or In Review, else Ready."""
+def board_status(issue: dict, held: str | None, delivering: list[dict], reviews: list[dict]) -> str | None:
+    """The status Board Status gives a hot-fix holding held, with its delivering pull requests and the
+    published agent review records: Done when closed as completed, OFF_BOARD when closed otherwise; when
+    open, In Review while a delivering pull request is open, every acceptance criterion is ticked and
+    each open delivering pull request has current agent review evidence, In Progress while one is open
+    and any of these fails or the hot-fix holds In Progress or In Review, else Ready. A pull request's
+    draft state decides nothing: it leaves draft once the hot-fix stands In Review."""
+    from board import criteria_met  # board's imports load the kind registry, which loads this module
     if issue['state'] == 'closed':
         return 'Done' if issue.get('state_reason') == 'completed' else OFF_BOARD
     pending = [p for p in delivering if (p.get('state') or 'open') == 'open' and not p.get('merged_at')]
-    if any(not p.get('draft') for p in pending):
+    if pending and criteria_met(issue) and not any(check(p, reviews) for p in pending):
         return 'In Review'
     return 'In Progress' if pending or held in ('In Progress', 'In Review') else 'Ready'
 
 
 def _targets(issue: dict) -> list[str]:
     """The branch each Target: line of the issue's Overview names, in order, outside fenced code."""
-    from format import prose, split_sections  # format imports this module
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    lines = prose(next((lines for heading, lines in sections if heading == 'Overview'), []))
-    return [found[1] for line in lines if (found := _TARGET.match(line))]
+    return label_lines(issue.get('body') or '', **_LABEL)[0]
 
 
 def target(issue: dict) -> str:
@@ -77,11 +79,11 @@ def target(issue: dict) -> str:
 
 
 def issue_fields(body: str) -> list[str]:
-    """Each section of a pull request body holding a Target: line, in any form and outside fenced code,
-    the field a hot-fix's Overview carries."""
-    from format import prose, split_sections  # format imports this module
+    """Each section of a pull request body holding a line opening with the Target: label in any case, as
+    body_text.label_field finds it, outside fenced code: the field a hot-fix's Overview carries."""
     _, sections = split_sections((body or '').replace('\r\n', '\n'))
-    held = [heading for heading, lines in sections if any(_TARGET_FIELD.match(line) for line in prose(lines))]
+    field = label_field(**_LABEL)
+    held = [heading for heading, lines in sections if any(field.match(line) for line in prose(lines))]
     return list(dict.fromkeys(held))
 
 

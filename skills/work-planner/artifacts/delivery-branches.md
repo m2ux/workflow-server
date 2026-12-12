@@ -1,6 +1,6 @@
 # Delivery Branches
 
-The long-lived branches, epic bases and task branches used for delivery.
+The long-lived branches, initiative branches, epic bases and task branches used for delivery.
 
 ## Operations
 
@@ -8,9 +8,9 @@ The long-lived branches, epic bases and task branches used for delivery.
 
 The branches a task pull request targets.
 
-#### 1. Read Changed Branches
+#### 1. Read Long-Lived Branches
 
-For each branch in [Changed Branches](#changed-branches), Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout), then Apply [List Long-Lived Branches](#list-long-lived-branches "ƒ") with `--project` set to the checkout and `--revision` to that remote branch, such as `origin/main`, as [Branches](#branches) names for base preparation.
+Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch), then Apply [List Long-Lived Branches](#list-long-lived-branches "ƒ") with `--project` set to the checkout.
 
 #### 2. List Existing Epic Bases
 
@@ -18,8 +18,8 @@ Apply [List Epic Bases](#list-epic-bases "ƒ") in the project checkout for [Epic
 
 #### 3. Resolve Missing Branch Configuration
 
-- If `config/branches` is missing or empty at that revision, or does not name the changed branch:
-  - Report the names as unevaluable at that revision.
+- If the listing reports the names unevaluable, or names no branch in [Changed Branches](#changed-branches):
+  - Report the names as unevaluable, with their source.
   - Obtain the project's branch names before creating delivery branches.
 
 #### 4. Require Confirmed Prerequisites
@@ -28,34 +28,50 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 
 #### 5. Create Missing Epic Bases
 
-- For each missing base in the project checkout, use its corresponding long-lived branch, epic base name and confirmed prerequisites:
-  - Require confirmed [Prerequisite Evidence](#prerequisite-evidence) and a missing destination for [Epic-Base Name](#epic-base-name). Refuse a destination that already exists.
-  - Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the corresponding long-lived [source branch](#source-branch), such as `main`.
-  - After a successful fetch:
-    - Publish Epic Base in the project checkout with that remote source and the missing epic base name, such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
-
-Create a remote epic base from the fetched source branch and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git push origin 'origin/[**&lt;source-branch&gt;**](#source-branch "○"):refs/heads/[**&lt;epic-base&gt;**](#epic-base-name "○")'
-</pre></big>
-
-- Run in the [Project Checkout](#project-checkout "○").
-- Require [Missing Destination](#missing-destination "○"), [Prerequisite Evidence](#prerequisite-evidence "○") before executing the command.
-
-- For each published base, retain [Branch Result](#branch-result) with the created branch, or [Failure](#failure).
+- Read each merge target from the [initiative record](#initiative-record).
+- For each base of a [Changed Branches](#changed-branches) long-lived branch that the [List Existing Epic Bases](#2-list-existing-epic-bases) listing lacks, with confirmed [Prerequisite Evidence](#prerequisite-evidence):
+  - Apply [Publish Missing Branch](#publish-missing-branch "ƒ") in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
+  - Retain the [Branch Result](#branch-result) or [Failure](#failure) it provides.
 
 #### 6. Provide Prepare Delivery Bases
 
 Provide [Epic-Base Names](#epic-base-names) after preparation, or [Failure](#failure) when preparation cannot complete.
 
+### Publish Missing Branch
+
+One epic base or [initiative branch](#initiative-branches) present on origin, published from its source branch where origin lacks it.
+
+#### 1. Find Destination Branch
+
+Apply [Find Remote Branch](#find-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
+
+#### 2. Publish Missing Destination
+
+- Keep a destination the listing names as it stands.
+- For a [Missing Destination](#missing-destination):
+  - Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the project checkout with the [source branch](#source-branch); stop on failure.
+  - After a successful fetch, publish the delivery branch in the project checkout with that source, the new branch and any required [Prerequisite Evidence](#prerequisite-evidence).
+
+Create a remote epic base or initiative branch from the fetched source branch and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
+
+<big><pre>
+git push origin 'origin/[**&lt;source-branch&gt;**](#source-branch "○"):refs/heads/[**&lt;new-branch&gt;**](#new-branch "○")'
+</pre></big>
+
+- Run in the [Project Checkout](#project-checkout "○").
+- Require [Missing Destination](#missing-destination "○") before executing the command, and [Prerequisite Evidence](#prerequisite-evidence "○") for an epic base.
+
+#### 3. Provide Published Branch
+
+Provide [Branch Result](#branch-result) with the kept or published branch, or [Failure](#failure).
+
 ### Update Epic Base
 
-The current long-lived target merged into an epic base.
+The current merge target merged into an epic base.
 
 #### 1. Resolve Epic Target
 
-Take the long-lived target and epic base checkout’s path from [Epic-Base Name](#epic-base-name), meeting [Epic Bases](#epic-bases).
+Take the [merge target](#merge-target) from the [initiative record](#initiative-record) and the epic base checkout’s path from [Epic-Base Name](#epic-base-name), meeting [Epic Bases](#epic-bases).
 
 #### 2. Fetch Current Epic Base
 
@@ -75,9 +91,9 @@ git worktree add '[**&lt;worktree-path&gt;**](#worktree-path "○")' '[**&lt;epi
 
 - The path resolves against the directory the command runs in, so supply it as [Epic Bases](#epic-bases) anchors it rather than relative to a linked worktree.
 
-#### 4. Fetch Long-Lived Target
+#### 4. Fetch Merge Target
 
-Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the epic base checkout with the long-lived target, such as `main`; stop on failure.
+Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the epic base checkout with the merge target, such as `main` or `i07/main`; stop on failure.
 
 #### 5. Merge Current Target
 
@@ -200,13 +216,13 @@ Provide [Worktree Result](#worktree-result) with the selected detached worktree 
 
 The configured long-lived branches and existing epic bases.
 
-#### 1. Fetch Evaluated Revision
+#### 1. Fetch Tooling Branch
 
-Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the branch the supplied [revision](#revision) names on origin, such as `i07/e00/main` for `origin/i07/e00/main`; stop on failure.
+Apply [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch); stop on failure.
 
 #### 2. Read Declared Branch Names
 
-Apply [List Long-Lived Branches](#list-long-lived-branches "ƒ") with the supplied [checkout](#project-checkout) and [revision](#revision). Absent, empty or unreadable configuration at that revision leaves branch names unevaluable, reported with its source.
+Apply [List Long-Lived Branches](#list-long-lived-branches "ƒ") with the supplied [checkout](#project-checkout), retaining unevaluable names with their source.
 
 #### 3. List Current Epic Bases
 
@@ -229,6 +245,16 @@ git ls-remote --heads origin 'refs/heads/[**&lt;epic-branch-prefix&gt;**](#epic-
 - A base is `<epic-branch-prefix>/<name>` whose `<name>` is a [long-lived branch](#branches), named as [Epic Bases](#epic-bases) states.
 - The prefix has the form `i<initiative-number>/e<epic-number>`. **Example:** `i07/e00`; a corresponding base is `i07/e00/main`.
 
+### Find Remote Branch
+
+Print one branch's name when origin holds it, and nothing when it does not, and provide [Remote Branch](#remote-branch "●") to the requester, or [Failure](#failure "●") if the operation fails.
+
+<big><pre>
+git ls-remote --heads origin 'refs/heads/[**&lt;branch&gt;**](#remote-branch "○")' | cut -f2 | sed 's|refs/heads/||'
+</pre></big>
+
+- Run in the [Project Checkout](#project-checkout "○").
+
 ### List Long-Lived Branches
 
 Print the long-lived branch names with one name per line and provide [Branch Names](#branch-names "●") to the requester, or [Failure](#failure "●") if the operation fails.
@@ -237,15 +263,11 @@ Print the long-lived branch names with one name per line and provide [Branch Nam
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py &#92;
   --names &#92;
-  --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
-  --revision '[**&lt;revision&gt;**](#revision "○")'
+  --project '[**&lt;checkout&gt;**](#project-checkout "○")'
 </pre></big>
 
-- The names should meet [Branches](#branches).
-- Select the evaluated revision according to [Branches](#branches).
-- The names are the ones `config/branches` states at the commit `--revision` resolves to. Standard error carries their source: the configuration path, that commit and the repository.
-- `--names` reads one `--revision`.
-- An absent, empty or unreadable statement, or a revision resolving to no commit, prints `unevaluable:` with the source and why, and exits 1.
+- The names are the ones [Branches](#branches) declares. Standard error carries their source: the configuration path, the commit and the repository.
+- An absent, empty or unreadable statement, or a tooling branch resolving to no commit, prints `unevaluable:` with the source and why, and exits 1.
 
 ### Fetch Remote Branch
 
@@ -332,15 +354,19 @@ git -C '[**&lt;checkout&gt;**](#checkout "○")' rev-parse '[**&lt;revision&gt;*
 
 ## Fields
 
+### Tooling Branch
+
+The branch whose `config/` folder holds every declaration a project makes to this skill: `workspace`. Every run reading a declaration reads it at one revision, the tooling branch's remote head `origin/workspace`, in the repository its checkout locates, whatever branch it evaluates. Which worktree the checkout is, what its working files hold and what any other branch carries choose nothing.
+
+- Fetch `workspace` before the read, so its remote head is current.
+- `tooling.py` reads each declaration at that revision.
+- eg [Branches](#branches) and [Required Criteria](epic-issue-body.md#required-criteria).
+
 ### Branches
 
-The project's ordered long-lived branch names, declared in `config/branches` at its root, one name per line. A run reads the statement at the fetched commit it evaluates, in the repository its checkout locates; which worktree the checkout is, and what its working files hold, choose nothing.
+The project's long-lived branch names, declared in `config/branches` on its [tooling branch](#tooling-branch), one name per line.
 
-- An epic sync evaluates each of its epic bases, such as `origin/i07/e00/main` and `origin/i07/e00/workflows`. Declarations that disagree across those bases leave the names unevaluable.
-- A read of one epic's branches evaluates its epic base, such as `origin/i07/e00/main`.
-- Base preparation, before a base exists, evaluates the long-lived branch the base is cut from, such as `origin/main`.
-- A delivery survey evaluates the long-lived branch that states the project's branches, such as `origin/workspace`.
-- Verification of merged delivery evaluates the merged commit.
+- Epic bases, initiative branches, review pull requests, task targets and hot-fix targets are evaluated against those names. An epic base, an initiative branch, and the long-lived branch either is cut from, need not carry the statement.
 
 - eg `docker`, `main`, `workflows` and `workspace` in workflow-server's `config/branches`.
 
@@ -348,13 +374,30 @@ The project's ordered long-lived branch names, declared in `config/branches` at 
 
 The epic's base-branch collection, one branch per changed long-lived branch.
 
-- Each long-lived branch an epic changes, other than the [planning-records branch](../rules.md#rules), which takes direct pushes, has a base branch, named for the initiative, the epic and that branch, and rooted in that long-lived branch. Its prerequisite epics are closed as completed with every delivery base merged.
-- eg `i07/e00/main` for an epic base cut from `main`.
-- The base's last segment is its long-lived branch, which gives the target it merges and is merged into.
+- Each long-lived branch an epic changes, other than the [planning-records branch](../rules.md#rules), which takes direct pushes, has a base branch, named for the initiative, the epic and that branch, and rooted in its [merge target](#merge-target). Its prerequisite epics are [delivered](epic.md#delivered-epic).
+- eg `i07/e00/main` for an epic base cut from `main`, or from `i07/main` where the initiative declares that branch.
+- The base's last segment is its long-lived branch, whose merge target it merges and is merged into.
 - Each base is worked in one worktree, named by the base under the worktree directory of the repository's main working tree.
 - eg `i07/e00/main` merges `main` and is checked out at `.worktrees/i07/e00/main`.
 - Every pull request delivering the epic's tasks targets that epic base.
-- A completed epic is delivered by merging each base into its long-lived branch. The epic stays open until every base has merged. Another epic still incomplete holds no base back unless it is a prerequisite.
+- Each base merges into its merge target through its epic review pull request. When the epic counts as delivered is [Delivered Epic](epic.md#delivered-epic). Another epic still incomplete holds no base back unless it is a prerequisite.
+
+### Initiative Branches
+
+An initiative's optional integration branch for one long-lived branch, through which its whole work reaches that branch in one merge. Its declaration, name and validity are [Initiative Branch](initiative-issue-body.md#initiative-branch).
+
+- It lives in each repository where the initiative's epics change that long-lived branch. Each such repository holds its own, cut from that long-lived branch, and its own [initiative review](pull-request.md#initiative-review) into it.
+- An initiative declaring none has no initiative branch, and its epic bases merge into their long-lived branches.
+- Each of its epic bases for that long-lived branch is cut from it, and its epic review pull request targets it.
+- Each repository's initiative review merges it into its long-lived branch; when that review opens is the [Unmerged](initiative.md#delivery-findings) finding, and when the initiative completes is [Delivery State](initiative.md#delivery-state).
+- It has no worktree of its own: epic review pull requests and the initiative review pull request change it.
+- `initiative_branch.repositories` gives the repositories an initiative changes.
+
+### Merge Target
+
+The branch an epic base is cut from and merges into: the [initiative branch](#initiative-branches) the [initiative record](#initiative-record)'s `Branch:` lines name for the base's long-lived branch, its last segment, or that long-lived branch while they name none. The base's name alone does not give it. `initiative_branch.merge_target` implements it. eg `main`, or `i07/main`
+
+- A base has merged once it has merged into its merge target, through its epic review pull request, or into its long-lived branch, whatever its merge target.
 
 ### Review Worktrees
 
@@ -400,15 +443,23 @@ The long-lived branches the unit changes.
 
 ### Prerequisite Evidence
 
-The caller’s confirmed evidence that the prerequisite epics are completed with every delivery base merged.
+The caller’s confirmed evidence that the prerequisite epics are [delivered](epic.md#delivered-epic), each of their bases having [merged](#merge-target), and, for a merge target that is an [initiative branch](#initiative-branches), the [Branch Result](#branch-result) naming that branch published in the repository.
 
 ### Source Branch
 
 The source branch name without the `origin/` prefix.
 
+### Initiative Record
+
+The supplied current issue JSON of the epic's initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
+
 ### Epic-Base Name
 
 The full epic-base branch name. eg `i07/e00/main`
+
+### New Branch
+
+The full name of the epic base or initiative branch a publication creates. eg `i07/e00/main`, `i07/main`
 
 ### Task Branch
 
@@ -432,7 +483,7 @@ The literal verified head commit used to read a reviewed change.
 
 ### Target Branch
 
-The long-lived target branch whose current protection and active rules govern readiness. eg `main`
+The long-lived or initiative target branch whose current protection and active rules govern readiness. eg `main`
 
 ### Output Files
 
@@ -496,7 +547,11 @@ The operation and error, discrepancy or missing evidence that prevents a verifie
 
 ### Missing Destination
 
-The supplied evidence that the destination epic base does not exist.
+A destination branch origin lacks: a listing of origin's heads, run in the [project checkout](#project-checkout), names no branch of its name. A failed listing evidences nothing, and a destination the listing names exists.
+
+### Remote Branch
+
+The full name of one branch looked up on origin, and the listing's output: that name when origin holds it, empty when it does not. eg `i07/main`
 
 ### Successful Merge
 
@@ -504,16 +559,20 @@ The successful result of merging the fetched source into the checked-out branch.
 
 ## Guidance
 
+### Initiative Branch Choice
+
+The recommended branch decision for an initiative's body. A long-lived branch whose epics' work must reach it together, in one merge, takes an [initiative branch](#initiative-branches); one where each epic's work stands on its own as it merges takes none.
+
 ### Producer Outputs
 
-A task row naming another epic's row starts once that row is delivered and each output it delivered is available at the consumer's base commit.
+A task row naming another epic's row starts once that row is delivered and each output it delivered is available on its declared branch. `board.Outputs` and `board.Board.integrated` implement it.
 
 - **The output.**
-  Each merged pull request the producer row links carries its merge commit, on the long-lived branch its base names. Each commit the row links is an output of its own.
+  Each merged pull request the producer row links carries its merge commit, on the long-lived branch its base names. Each commit the row links is an output on the [planning-records branch](../configuration.md#planning-records), which takes direct pushes and has no epic base.
 - **Available.**
-  The output is an ancestor of the consumer epic's base on that branch, as the remote holds it at the evaluated commit, or of the long-lived branch itself while the consumer has no base there. An output another repository holds is available once it has reached its long-lived branch: delivered there, or carried by an integration pull request merged after it.
+  A linked commit is an ancestor of the remote planning-records branch. A product output is an ancestor of the consumer epic's base on its branch, as the remote holds it at the evaluated commit, or, while the consumer has no base there, of the initiative branch its [initiative record](#initiative-record) declares for that long-lived branch, else of the long-lived branch itself. A pull-request output another repository holds is available once it has reached its long-lived branch or, for a consumer of the producer's initiative, the [initiative branch](#initiative-branches) that initiative declares for it: delivered there, or carried there by an integration pull request merged after it. An output carried into a declared initiative branch reaches the long-lived branch once that repository's initiative review merges after it.
 - **Not available.**
-  A merge into the producer's own base alone, a merge into a ref that is neither an epic base nor a long-lived branch, such as a task branch, an output recording no merge commit, a commit the checkout does not hold, and a consumer base moved to a commit without the output each leave the row waiting.
+  A merge into the producer's own base alone, a merge into a ref that is neither an epic base, an [initiative branch](#initiative-branches) nor a long-lived branch, such as a task branch, an output recording no merge commit, a commit the checkout does not hold, a planning commit absent from the remote planning-records branch, and a consumer product base moved to a commit without the output each leave the row waiting.
 - **Not gates.**
   The producer epic's other rows and its closure.
 - **Record.**

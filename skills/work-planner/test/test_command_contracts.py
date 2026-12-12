@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from fixtures import epic_body, git, hotfix, initiative_body, issue, item, lane_table, links, pr, repository, run, url
+from fixtures import (commit_branches, epic_body, git, hotfix, initiative_body, issue, item, lane_table, links, pr,
+                      repository, run, tooling, url)
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'scripts'))
@@ -102,10 +103,10 @@ class DocumentedCommandBehavior(unittest.TestCase):
             'board-items-file': self.snapshot('items.json', []),
             'pull-request-records-file': self.snapshot('prs.json', []),
             'issue-link-snapshot-file': self.snapshot('links.json', []),
-            'checkout': str(self.root / 'checkout'), 'revision': 'HEAD',
+            'checkout': str(self.root / 'checkout'),
             'epic-base-names': '', 'engineering-worktree': str(self.root),
             'lane-index': '1', 'dispatch-export-file': str(output),
-        }, omit=('--prs', '--links', '--project', '--revision', '--bases', '--engineering', '--lane'))
+        }, omit=('--prs', '--links', '--project', '--bases', '--engineering', '--lane'))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertEqual(json.loads(output.read_text()), [])
 
@@ -137,9 +138,12 @@ class DocumentedCommandBehavior(unittest.TestCase):
         output = self.root / 'updated initiative.md'
         record = issue(1, '[I01] First: Initiative',
                        body=initiative_body((f'[E00]({url("issues", 2)})', '')))
+        pulls = self.root / 'prs.json'
+        pulls.write_text('')
         done = self.execute('initiative-issue-body.md', 'Sync Initiative', {
             'initiative-json-file': self.snapshot('initiative.json', record),
             'epic-json-file': self.snapshot('epic.json', issue(2, '[I01:E00] First: Epic', 'closed')),
+            'pull-request-records-file': str(pulls),
             'output-body-file': str(output),
         })
         self.assertEqual(done.returncode, 0, done.stderr)
@@ -209,6 +213,20 @@ class DocumentedCommandBehavior(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn(records + '/2001-02-03-943-i07-e00-w01-work', output.read_text())
 
+    def test_base_preparation_reads_the_branches_the_tooling_branch_alone_declares(self):
+        checkout = self.root / 'checkout'
+        checkout.mkdir()
+        git(checkout, 'init')
+        git(checkout, 'commit', '--allow-empty', '-m', 'product')
+        git(checkout, 'checkout', '-q', '--orphan', 'workspace')
+        stated = commit_branches(checkout, 'main', 'workspace')
+        tooling(checkout, stated)
+        git(checkout, 'checkout', '-q', 'main')
+        done = self.execute('delivery-branches.md', 'List Long-Lived Branches', {'checkout': str(checkout)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(done.stdout.split(), ['main', 'workspace'])
+        self.assertIn(f'source: config/branches at {stated} in ', done.stderr)
+
     def test_epic_sync_evaluates_every_supplied_base(self):
         checkout = self.root / 'checkout'
         repository(checkout, 'main', 'workflows')
@@ -228,6 +246,8 @@ class DocumentedCommandBehavior(unittest.TestCase):
             'pull-request-records-file': str(pulls_path),
             'issue-link-snapshot-file': self.snapshot('links.json', []),
             'task-json-file': '', 'task-pull-request-map': 'W01=950,W01=951',
+            'initiative-json-file': self.snapshot('initiative.json', issue(936, '[I07] Queue Plan: Initiative',
+                                                                           body=initiative_body())),
             'checkout': str(checkout),
             'epic-base-revision': ['i07/e00/main', 'i07/e00/workflows'],
             'output-body-file': str(self.root / 'synced epic.md'),
@@ -247,7 +267,7 @@ class DocumentedCommandBehavior(unittest.TestCase):
             'epic-json-file': self.snapshot('child.json', issue(2, '[I01:E00] Actual Name: Clear Result')),
             'pull-request-records-file': self.snapshot('prs.json', pr(950, '[I01:E00] Work', base='i01/e00/main')),
             'pull-request-changed-paths': '950=' + str(self.root / 'changed paths.txt'),
-            'checkout': str(self.root / 'checkout'), 'revision': 'HEAD',
+            'checkout': str(self.root / 'checkout'),
             'output-body-file': str(output),
         }
         return values, output
@@ -257,14 +277,14 @@ class DocumentedCommandBehavior(unittest.TestCase):
                        body=initiative_body((f'[E00]({url("issues", 2)})', '')))
         values, output = self.format_values(record)
         self.execute('issue-body.md', 'Check Body Format', values,
-                     omit=('--initiative', '--prs', '--files', '--project', '--revision'))
+                     omit=('--initiative', '--prs', '--files', '--project'))
         self.assertIn('| Actual Name |', output.read_text())
 
     def test_epic_format_resolves_cross_epic_rows_from_its_parent(self):
         record = issue(2, '[I01:E00] First: Epic', body=epic_body(('W01', 'Work', 'E01:W01')))
         values, output = self.format_values(record)
         self.execute('issue-body.md', 'Check Body Format', values,
-                     omit=('--epic', '--prs', '--files', '--project', '--revision'))
+                     omit=('--epic', '--prs', '--files', '--project'))
         self.assertIn(f'[E01:W01]({url("issues", 3)})', output.read_text())
 
     def test_epic_format_observes_project_required_criteria_and_changed_paths(self):
@@ -280,6 +300,8 @@ class DocumentedCommandBehavior(unittest.TestCase):
         }]))
         git(checkout, 'add', 'config/required-criteria.json')
         git(checkout, 'commit', '-m', 'Declare required criteria')
+        tooling(checkout, git(checkout, 'rev-parse', 'HEAD'))
+        git(checkout, 'switch', '-c', 'i01/e00/main', 'HEAD~1')
         (self.root / 'changed paths.txt').write_text('src/example.py\n')
         done = self.execute('issue-body.md', 'Check Body Format', values, omit=('--epic',))
         self.assertEqual(done.returncode, 1, done.stderr)

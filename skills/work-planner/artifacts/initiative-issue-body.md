@@ -29,6 +29,7 @@ One initiative body, scoped to one proposal, or to the confirmed goal of work pl
 - Populate the [Template](#template) into the local destination in [Output Files](#output-files).
 - That file must be the source for every later edit.
 - All populated fields must meet [Fields](#fields).
+- Fill one `Branch:` line for each initiative branch the branch decision in [Proposal Context](#proposal-context) names, meeting [Initiative Branch](#initiative-branch), and delete the template's line when it names none.
 
 #### 2. Derive Problem and Boundary
 
@@ -62,7 +63,8 @@ The body's local format and field findings.
 
 #### 1. Validate Kind Conditions
 
-Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and the supplied epic and source evidence.
+- Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and the supplied epic and source evidence.
+- Supply every [Epic Records](#epic-records) file by repeating `--epic`, and a [project checkout](#project-checkout) of each repository holding one of its epics by repeating `--project`, against which its [Initiative Branch](#initiative-branch) lines are checked.
 
 #### 2. Retain Current Title
 
@@ -78,16 +80,20 @@ Provide [Output Files](#output-files) with the corrected body and [Validation Fi
 
 ### Sync Initiative
 
-Report an initiative's delivery state against its epics, tick Done on an epic row whose issue is closed as completed, and provide [Delivery Findings](initiative.md#delivery-findings "●") and, when a body was requested, [Output Files](#output-files "●") to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
+Report an initiative's delivery state against its epics, tick Done on an epic row whose epic is [delivered](epic.md#delivered-epic), and provide [Delivery Findings](initiative.md#delivery-findings "●") and, when a body was requested, [Output Files](#output-files "●") to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
 
 <big><pre>
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
+  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
 </pre></big>
 
 - Omit `--fix` when only a delivery report is requested.
+
+- `--prs` is required: without it an initiative review would read as unmerged.
+- It reports the [Delivery Findings](initiative.md#delivery-findings), and closable as [Delivery State](initiative.md#delivery-state) states.
 
 - It takes every linked epic's current JSON. Delivery findings should follow [Delivery State](initiative.md#delivery-state).
 
@@ -103,6 +109,7 @@ Pass every epic JSON file as a separate argument after `--epics`. `<criterion-id
 cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
   "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
   --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
+  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
   --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
   --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
 </pre></big>
@@ -129,6 +136,8 @@ gh api 'repos/[**&lt;owner&gt;**](#source-evidence "○")/[**&lt;repository&gt;*
 ## Overview
 
 {{One paragraph: what the initiative achieves, stated as the end state. Name the goal the reviews will test against.}}
+
+Branch: `i{{NN}}/{{LONG_LIVED}}`
 
 ## Problem
 
@@ -162,6 +171,17 @@ gh api 'repos/[**&lt;owner&gt;**](#source-evidence "○")/[**&lt;repository&gt;*
 - **R2.** **Source.** [{{Title}}]({{URL}}) — {{The requirements this initiative's criteria answer to.}}
 ````
 
+### Initiative Branch
+
+The optional `Branch:` lines of the Overview, one for each [initiative branch](delivery-branches.md#initiative-branches) the initiative declares, each naming its branch in a code span, eg `i07/main`. Where the branch lives and how delivery uses it is [Initiative Branches](delivery-branches.md#initiative-branches).
+
+- Each names `i<initiative-number>/<long-lived branch>`, for a long-lived branch the initiative changes, and no two name one long-lived branch.
+- The label is read capitalised as declared, plain, indented, bulleted or bold: a line opening with `Branch:` in another form is a fault, and one opening with lowercase `branch:` is prose.
+- A name is valid when the [Branches](delivery-branches.md#branches) of a repository holding one of the initiative's epics declares its long-lived branch, and a fault when none of them does.
+- The names are unchecked, naming each repository, while a repository holding one of its epics has no readable checkout, and wholly unchecked when no checkout is given.
+- An initiative integrating each epic into its long-lived branch carries no `Branch:` line: the template's line is deleted.
+- The declaration is read from these lines alone. `initiative_branch.py` implements it: `initiative_branch.branches` reads one initiative's lines, `initiative_branch.declarations` every initiative's, and `initiative_branch.faults` their faults, which `format.py` reports for an initiative.
+
 ### Titles
 
 - The title is `[I07] Name: Subtitle`.
@@ -185,7 +205,7 @@ The columns are `Epic | Description | Coverage | Depends on | Done`. The table h
 
 - An epic row's id is the epic, linked to its issue: `[E01](…/issues/937)`.
 - An epic row's Description is the epic's title name, and its Coverage names the initiative criteria the epic serves.
-- An epic row is complete when its issue is closed as completed.
+- An epic row is complete when its epic is [delivered](epic.md#delivered-epic).
 - An epic row whose issue is closed as not planned leaves the table. Each criterion only that row covers leaves with it, and a criterion another row also covers stays. The criteria that remain keep their [labels](issue-body.md#criterion-labels).
 - Depends on names epics only. A cell that names a task fails. Name a prerequisite epic only when every task or joined unit in the dependent epic requires every task in that prerequisite epic, directly or through its dependencies. The consumed output and the work producing it establish that requirement. Dependencies on selected tasks remain in the task tables. An edge another named whole-epic prerequisite already implies is omitted.
 - An initiative dependency that only some tasks need, or that requires only part of its prerequisite epic, is overbroad. The output and its producing tasks establish the edge.
@@ -233,15 +253,23 @@ A marked source in References is a document the initiative's criteria answer to.
 
 ### Proposal Context
 
-The scoped proposal where there is one, the confirmed goal clauses, requirement sources and epic summaries supplied for drafting.
+The scoped proposal where there is one, the confirmed goal clauses, requirement sources, epic summaries and branch decision supplied for drafting. The branch decision is the confirmed set of long-lived branches the initiative integrates through an [initiative branch](delivery-branches.md#initiative-branches), empty when it integrates each epic into its long-lived branch. eg `main`
 
 ### Initiative Record
 
-The supplied complete current initiative issue JSON. eg `issue-936.json`
+The supplied current issue JSON of the initiative, as [Initiative Record](initiative.md#initiative-record) defines it.
+
+### Pull Request Records
+
+The supplied current pull request records of the initiative, as [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") fetches them. eg `prs.json`
 
 ### Epic Records
 
 Every linked epic's current JSON. eg `issue-943.json issue-937.json`
+
+### Project Checkout
+
+A checkout of each repository holding one of the initiative's epics, its [tooling branch](delivery-branches.md#tooling-branch) fetched, one per repository. eg `../workflow-server`
 
 ### Source Evidence
 

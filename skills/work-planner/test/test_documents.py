@@ -1,6 +1,6 @@
 """The installed prose API exposes complete inputs and directed reading paths, Work Priority, Proposal and Test Plan
-each define what every other file reaching it links, and Proposals Board alone selects and creates the proposals
-board."""
+each define what every other file reaching it links, Proposals Board alone selects and creates the proposals
+board, and every document naming a config/ declaration reads it on the tooling branch."""
 import json
 import re
 import tempfile
@@ -295,6 +295,110 @@ SYNC_EPIC_CALL = re.compile(
     r'\b[Aa]pply\s+\[Sync Epic\]\(')
 
 
+CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"ƒ"\)')
+# The field links naming the inputs an initiative branch is read from.
+INITIATIVE_FIELDS = ('#initiative-record', '#pull-request-records')
+# A call scoped to a hot-fix or a task issue reaches no initiative, so it names no initiative input.
+NO_INITIATIVE = re.compile(r'\bfor (?:the|a|an eligible) (?:hot-fix|task issue)\b')
+
+
+def callables():
+    """Each operation, command and field of an artifact by (file, anchor), and each protocol by (file, ''),
+    with its path and its numbered body lines."""
+    found = {}
+    for path in sorted(ROOT.rglob('*.md')):
+        rel = path.relative_to(ROOT)
+        if 'test' in rel.parts:
+            continue
+        lines, _, headings = checker.scan(path)
+        if rel.parts[0] == 'protocols':
+            found[(path.name, '')] = (path, list(enumerate(lines)))
+        elif rel.parts[0] == 'artifacts':
+            for start, level, title in headings:
+                if level == 3:
+                    end = checker.heading_end(headings, start, 3, len(lines))
+                    found[(path.name, checker.anchor_of(title))] = (path, [(i, lines[i]) for i in range(start + 1, end)])
+    return found
+
+
+def calls(path, line):
+    """The (file, anchor) each call link on a line reaches."""
+    for target in CALL_LINK.findall(line):
+        file, _, anchor = target.partition('#')
+        yield Path(file).name if file else path.name, anchor
+
+
+def initiative_inputs():
+    """The inputs each callable needs, derived from the documents: a command block running sync.py for an epic
+    needs the initiative record and one for an initiative its pull request records; an operation reading its own
+    Initiative Record field needs that record; and a callable calling one that needs an input needs it too."""
+    found = callables()
+    needs = {}
+    for key, (path, body) in found.items():
+        text = '\n'.join(line for _, line in body)
+        if "sync.py '[**&lt;epic-json-file&gt;**]" in text or (key[1] != 'initiative-record'
+                                                              and '](#initiative-record)' in text):
+            needs.setdefault(key, set()).add('#initiative-record')
+        if "sync.py '[**&lt;initiative-json-file&gt;**]" in text:
+            needs.setdefault(key, set()).add('#pull-request-records')
+    changed = True
+    while changed:
+        changed = False
+        for key, (path, body) in found.items():
+            for _, line in body:
+                for target in calls(path, line):
+                    if target != key and target in needs and not needs[target] <= needs.get(key, set()):
+                        needs.setdefault(key, set()).update(needs[target])
+                        changed = True
+    return needs
+
+
+class InitiativeInputs(unittest.TestCase):
+    """An epic sync reads its bases against the initiative's declared branches, and an initiative sync its
+    initiative review among its pull requests, so every command block running sync.py for either passes the
+    input, and every call reaching one, directly or through any operation or protocol, names it."""
+
+    def documents(self):
+        return [path for path in sorted(ROOT.rglob('*.md')) if 'test' not in path.relative_to(ROOT).parts]
+
+    def test_every_sync_command_block_passes_the_input(self):
+        found = 0
+        for path in self.documents():
+            lines = checker.scan(path)[0]
+            for first, last in checker.scan_blocks(lines).invocations:
+                block = '\n'.join(lines[first:last + 1])
+                if 'scripts/sync.py' not in block:
+                    continue
+                where = f'{path.relative_to(ROOT)}:{first + 1}'
+                with self.subTest(block=where):
+                    if "sync.py '[**&lt;epic-json-file&gt;**]" in block:
+                        found += 1
+                        self.assertIn('--initiative', block)
+                    elif "sync.py '[**&lt;initiative-json-file&gt;**]" in block:
+                        found += 1
+                        self.assertIn('--prs', block)
+        self.assertGreaterEqual(found, 5)
+
+    def test_the_inputs_reach_through_every_intermediate(self):
+        needs = initiative_inputs()
+        for key in (('acceptance-criteria.md', 'tick-verified-criteria'), ('task-merge.md', ''),
+                    ('delivery-branches.md', 'update-epic-base'), ('pull-request.md', 'merge-task-pull-requests')):
+            with self.subTest(callable=key):
+                self.assertIn(key, needs)
+
+    def test_every_call_names_the_input(self):
+        needs = initiative_inputs()
+        for path in self.documents():
+            lines, fenced, _ = checker.scan(path)
+            for index, line in enumerate(lines):
+                if fenced[index] or NO_INITIATIVE.search(line):
+                    continue
+                for target in calls(path, line):
+                    if target in needs:
+                        with self.subTest(call=f'{path.relative_to(ROOT)}:{index + 1}', target=target):
+                            self.assertTrue(any(field in line for field in needs[target]), line)
+
+
 class EpicDeliveryCallers(unittest.TestCase):
     """Sync Epic reads the long-lived branch names at the epic's bases, so a
     call to Sync Epic without them never reports an epic closable."""
@@ -320,6 +424,21 @@ class EpicDeliveryCallers(unittest.TestCase):
         for where, line in calls:
             with self.subTest(call=where):
                 self.assertIn('epic bases', checker.LINK.sub(lambda match: match[0][1:match[0].index(']')], line).lower())
+                self.assertIn('epic-issue-body.md#initiative-record', line)
+
+    def test_initiative_syncs_pass_the_pull_request_records(self):
+        """Sync Initiative reads an initiative review among its pull requests, so every call supplies them."""
+        found = []
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                if re.search(r'Run \[Sync Initiative\]\(', line):
+                    found.append((f'{path.relative_to(ROOT)}:{number}', line))
+        self.assertTrue(found)
+        for where, line in found:
+            with self.subTest(call=where):
+                self.assertIn('initiative-issue-body.md#pull-request-records', line)
 
     def test_sync_epic_takes_the_epic_bases(self):
         path = ROOT / 'artifacts' / 'epic-issue-body.md'
@@ -569,3 +688,124 @@ class ProposalsBoardHome(unittest.TestCase):
                                 ('modes/sync-mode.md', 'create-proposals-board')):
             with self.subTest(file=name, operation=operation):
                 self.assertIn(f'(../artifacts/proposals-board.md#{operation} "ƒ")', (ROOT / name).read_text())
+
+
+DECLARATIONS = ('config/branches', 'config/required-criteria.json')
+REMOTE_REVISION = re.compile(r'\borigin/[\w./-]+')
+DELIVERY_BRANCHES = ROOT / 'artifacts' / 'delivery-branches.md'
+
+
+def field(path: Path, title: str) -> str:
+    lines, _, headings = checker.scan(path)
+    start = next(i for i, level, name in headings if level == 3 and name == title)
+    return '\n'.join(lines[start + 1:checker.heading_end(headings, start, 3, len(lines))])
+
+
+class DeclarationHome(unittest.TestCase):
+    """Every config/ declaration is read at the tooling branch, and Tooling Branch alone names its revision."""
+
+    def mentions(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            for number, line in enumerate(path.read_text().splitlines(), 1):
+                if any(declaration in line for declaration in DECLARATIONS):
+                    yield f'{path.relative_to(ROOT)}:{number}', line
+
+    def test_every_declaration_is_mentioned(self):
+        found = ' '.join(line for _, line in self.mentions())
+        for declaration in DECLARATIONS:
+            with self.subTest(declaration=declaration):
+                self.assertIn(declaration, found)
+
+    def test_every_mention_names_the_tooling_branch_and_no_other_revision(self):
+        for where, line in self.mentions():
+            with self.subTest(line=where):
+                self.assertTrue('tooling branch' in line or line.startswith('- eg '), line)
+                self.assertNotIn('--revision', line)
+                self.assertNotIn('epic base', line)
+                self.assertEqual(REMOTE_REVISION.findall(line), [])
+
+    def test_the_tooling_branch_names_its_one_revision(self):
+        revisions = set(REMOTE_REVISION.findall(field(DELIVERY_BRANCHES, 'Tooling Branch')))
+        self.assertEqual(revisions, {'origin/workspace'})
+
+    def test_no_other_field_names_the_tooling_branch_remote_head(self):
+        holders = [str(path.relative_to(ROOT)) for path in sorted(ROOT.rglob('*.md'))
+                   if 'test' not in path.relative_to(ROOT).parts
+                   and path != DELIVERY_BRANCHES and 'origin/workspace' in path.read_text()]
+        self.assertEqual(holders, [])
+
+    def test_listing_the_branches_takes_no_revision(self):
+        section = field(DELIVERY_BRANCHES, 'List Long-Lived Branches')
+        self.assertIn('--names', section)
+        self.assertNotIn('--revision', section)
+
+    def test_checking_a_body_takes_no_revision(self):
+        section = field(ROOT / 'artifacts' / 'issue-body.md', 'Check Body Format')
+        self.assertIn('--project', section)
+        self.assertNotIn('--revision', section)
+
+
+INITIATIVE_BODY = ROOT / 'artifacts' / 'initiative-issue-body.md'
+INITIATIVE_BRANCH = re.compile(r'(?i)initiative branch')
+
+
+class InitiativeBranchHome(unittest.TestCase):
+    """Delivery Branches defines where the initiative branch lives and the merge target an epic base takes from
+    it; the initiative body alone defines its declaration's form and validity; each links the other; and every
+    other file naming an initiative branch links its definition."""
+
+    def test_delivery_branches_defines_where_the_branch_lives(self):
+        section = field(DELIVERY_BRANCHES, 'Initiative Branches')
+        self.assertIn('initiative-issue-body.md#initiative-branch', section)
+        self.assertNotIn('`i<initiative-number>/<long-lived branch>`', section)
+        self.assertIn('initiative branch', field(DELIVERY_BRANCHES, 'Merge Target'))
+        self.assertIn('#merge-target', field(DELIVERY_BRANCHES, 'Epic Bases'))
+        self.assertIn('initiative branches', field(DELIVERY_BRANCHES, 'Branches'))
+
+    def test_the_initiative_body_declares_its_form(self):
+        template = field(INITIATIVE_BODY, 'Template')
+        overview = template.split('## Overview', 1)[1].split('## Problem', 1)[0]
+        self.assertRegex(overview, r'(?m)^Branch: `i\{\{NN\}\}/\{\{LONG_LIVED\}\}`$')
+        section = field(INITIATIVE_BODY, 'Initiative Branch')
+        self.assertIn('`i<initiative-number>/<long-lived branch>`', section)
+        self.assertIn('delivery-branches.md#initiative-branches', section)
+
+    def test_no_other_file_states_the_declaration_form(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == INITIATIVE_BODY:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertNotIn('i<initiative-number>/<long-lived branch>', path.read_text())
+
+    def test_adoption_is_a_protocol(self):
+        """Adopting an initiative branch changes branches and pull requests together, so a protocol owns it
+        and Prepare Delivery Bases retargets nothing."""
+        self.assertTrue((ROOT / 'protocols' / 'initiative-branch-adoption.md').is_file())
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts:
+                continue
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertNotIn('adopt-initiative-branch', path.read_text())
+        self.assertNotIn('Retarget', field(DELIVERY_BRANCHES, 'Prepare Delivery Bases'))
+
+    def test_no_other_file_heads_the_definition(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
+                continue
+            titles = {title for _, _, title in checker.scan(path)[2]}
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertFalse({'Initiative Branches', 'Merge Target'} & titles)
+
+    def test_every_file_naming_an_initiative_branch_links_its_definition(self):
+        for path in sorted(ROOT.rglob('*.md')):
+            if 'test' in path.relative_to(ROOT).parts or path == DELIVERY_BRANCHES:
+                continue
+            lines, fenced, _ = checker.scan(path)
+            if not any(INITIATIVE_BRANCH.search(line) for index, line in enumerate(lines) if not fenced[index]):
+                continue
+            linked = {(path.parent / target.partition('#')[0]).resolve()
+                      for _, target in checker.targets(path, lines, fenced)}
+            with self.subTest(file=str(path.relative_to(ROOT))):
+                self.assertIn(DELIVERY_BRANCHES.resolve(), linked)
