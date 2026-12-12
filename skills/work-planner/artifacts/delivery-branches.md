@@ -10,11 +10,11 @@ The branches a task pull request targets.
 
 #### 1. Read Long-Lived Branches
 
-Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch), then Run [List Long-Lived Branches](#list-long-lived-branches "ƒ") with `--project` set to the checkout.
+[Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch), then [List Long-Lived Branches](#list-long-lived-branches) with `--project` set to the checkout.
 
 #### 2. List Existing Epic Bases
 
-Run [List Epic Bases](#list-epic-bases "ƒ") in the project checkout for [Epic Identity](#epic-identity).
+[List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
 
 #### 3. Resolve Missing Branch Configuration
 
@@ -30,7 +30,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 
 - Read each merge target from the [initiative record](#initiative-record).
 - For each base of a [Changed Branches](#changed-branches) long-lived branch that the [List Existing Epic Bases](#2-list-existing-epic-bases) listing lacks, with confirmed [Prerequisite Evidence](#prerequisite-evidence):
-  - Apply [Publish Missing Branch](#publish-missing-branch "ƒ") in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
+  - [Publish Missing Branch](#publish-missing-branch) in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
   - Retain the [Branch Result](#branch-result) or [Failure](#failure) it provides.
 
 #### 6. Provide Prepare Delivery Bases
@@ -43,14 +43,23 @@ One epic base or [initiative branch](#initiative-branches) present on origin, pu
 
 #### 1. Find Destination Branch
 
-Run [Find Remote Branch](#find-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
+[Find Remote Branch](#find-remote-branch) in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
 
 #### 2. Publish Missing Destination
 
 - Keep a destination the listing names as it stands.
 - For a [Missing Destination](#missing-destination):
-  - Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the project checkout with the [source branch](#source-branch); stop on failure.
-  - After a successful fetch, Run [Publish Delivery Branch](#publish-delivery-branch "ƒ") in the project checkout with that source and the new branch, and the supplied [Prerequisite Evidence](#prerequisite-evidence) for an epic base.
+  - [Fetch Remote Branch](#fetch-remote-branch) in the project checkout with the [source branch](#source-branch); stop on failure.
+  - After a successful fetch, publish the delivery branch in the project checkout with that source, the new branch and any required [Prerequisite Evidence](#prerequisite-evidence).
+
+Create a remote epic base or initiative branch from the fetched source branch and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
+
+Command values follow [new branch](#new-branch).
+
+`git push origin 'origin/[<source-branch>](#source-branch):refs/heads/[<new-branch>](#new-branch)'`
+
+- Run in the [Project Checkout](#project-checkout).
+- Require [Missing Destination](#missing-destination) before executing the command, and [Prerequisite Evidence](#prerequisite-evidence) for an epic base.
 
 #### 3. Provide Published Branch
 
@@ -66,25 +75,43 @@ Take the [merge target](#merge-target) from the [initiative record](#initiative-
 
 #### 2. Fetch Current Epic Base
 
-Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [Project Checkout](#project-checkout) with that epic base; stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the [Project Checkout](#project-checkout) with that epic base; stop on failure.
 
 #### 3. Prepare Epic Base Checkout
 
-Run [Add Epic Base Worktree](#add-epic-base-worktree "ƒ") in the project checkout for an absent epic base checkout, and reuse an existing one; stop on failure, which a base checked out elsewhere returns.
+Add Epic Base Worktree in the project checkout for an absent epic base checkout, and reuse an existing one; stop on failure, which a base checked out elsewhere returns.
+
+Create the worktree for an existing epic base and provide [Worktree Result](#worktree-result) to the requester, or [Failure](#failure) if the operation fails.
+
+Command values follow [worktree path](#worktree-path), [epic base](#epic-base-name).
+
+`git worktree add '[<worktree-path>](#worktree-path)' '[<epic-base>](#epic-base-name)'`
+
+- Run in the [Project Checkout](#project-checkout).
+
+- The path resolves against the directory the command runs in, so supply it as [Epic Bases](#epic-bases) anchors it rather than relative to a linked worktree.
 
 #### 4. Fetch Merge Target
 
-Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the epic base checkout with the merge target, such as `main` or `i07/main`; stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the epic base checkout with the merge target, such as `main` or `i07/main`; stop on failure.
 
 #### 5. Merge Current Target
 
-Run [Merge Remote Branch](#merge-remote-branch "ƒ") in the epic base checkout with the target branch name, such as `main`, to merge `origin/main`. A conflict stops the update, leaves the pull request open and is reported.
+[Merge Remote Branch](#merge-remote-branch) in the epic base checkout with the target branch name, such as `main`, to merge `origin/main`. A conflict stops the update, leaves the pull request open and is reported.
 
 #### 6. Publish Updated Epic Base
 
 - After a successful merge:
-  - Run [Push Epic Base](#push-epic-base "ƒ") in the epic base checkout.
-  - Provide [Branch Result](#branch-result) with the updated branch, or [Failure](#failure).
+  - Push Epic Base in the epic base checkout.
+
+Push the epic base checked out where it runs to its configured upstream and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
+
+`git push`
+
+- Run in the [Checkout](#checkout).
+- Require [Successful Merge](#successful-merge) before executing the command.
+
+- After the push, provide [Branch Result](#branch-result) with the updated branch, or [Failure](#failure).
 
 ### Update Task Branch
 
@@ -92,7 +119,7 @@ The current base merged into a unit's task branch.
 
 #### 1. Fetch Current Task Base
 
-Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [unit checkout](#unit-checkout) with [Base Branch](#base-branch), such as `i07/e00/main`.
+[Fetch Remote Branch](#fetch-remote-branch) in the [unit checkout](#unit-checkout) with [Base Branch](#base-branch), such as `i07/e00/main`.
 
 #### 2. Stop on Fetch Failure
 
@@ -100,13 +127,21 @@ Stop on failure.
 
 #### 3. Merge Current Task Base
 
-Run [Merge Remote Branch](#merge-remote-branch "ƒ") in the unit checkout with the base name, such as `i07/e00/main`, to merge `origin/i07/e00/main`. A conflict stops the update, leaves the pull request open and is reported.
+[Merge Remote Branch](#merge-remote-branch) in the unit checkout with the base name, such as `i07/e00/main`, to merge `origin/i07/e00/main`. A conflict stops the update, leaves the pull request open and is reported.
 
 #### 4. Publish Updated Task Branch
 
 - After a successful merge:
-  - Run [Push Task Branch](#push-task-branch "ƒ") in the unit checkout with [Task Branch](#task-branch) as destination.
-  - Provide [Branch Result](#branch-result) with the updated branch, or [Failure](#failure).
+  - Push Task Branch in the unit checkout with [Task Branch](#task-branch) as destination.
+
+Push the head of the checkout it runs in to its named remote task branch and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
+
+`git push origin 'HEAD:refs/heads/[<task-branch>](#task-branch)'`
+
+- Run in the [Unit Checkout](#unit-checkout).
+- Require [Successful Merge](#successful-merge) before executing the command.
+
+- After the push, provide [Branch Result](#branch-result) with the updated branch, or [Failure](#failure).
 
 ### Create Pull Request Worktree
 
@@ -114,11 +149,19 @@ The detached worktree where the graph reads the reviewed change.
 
 #### 1. Fetch Verified Review Head
 
-Run [Fetch Review Head](#fetch-review-head "ƒ") in the [project checkout](#project-checkout) of the repository the pull request changes, passing its number; stop on failure.
+Fetch Review Head in the [project checkout](#project-checkout) of the repository the pull request changes, passing its number; stop on failure.
+
+Fetch one pull request head into FETCH_HEAD and provide [Checkout Commit](#checkout-commit) to the requester, or [Failure](#failure) if the operation fails.
+
+Run in the [Project Checkout](#project-checkout).
+
+Command values follow [pull request number](#pull-request-number).
+
+`git fetch origin pull/[<pull-request-number>](#pull-request-number)/head`
 
 #### 2. Resolve Fetched Review Commit
 
-Run [Read Checkout Revision](#read-checkout-revision "ƒ") on the project checkout for `FETCH_HEAD`.
+[Read Checkout Revision](#read-checkout-revision) on the project checkout for `FETCH_HEAD`.
 
 #### 3. Check Verified Head
 
@@ -131,18 +174,35 @@ Take the worktree path from the [pull request number](#pull-request-number), mee
 #### 5. Check Existing Review Worktree
 
 - If that worktree already exists:
-  - Run [Read Checkout Revision](#read-checkout-revision "ƒ") in that review checkout for `HEAD`.
-  - Run [Read Checkout Status](#read-checkout-status "ƒ") there.
-  - Reuse it only at the verified head and when its status reports detached HEAD with no tracked or untracked changes.
-  - Otherwise retain it and select an unused path suffixed with the verified commit.
+  - [Read Checkout Revision](#read-checkout-revision) in that review checkout for `HEAD`.
+  - Read Checkout Status there.
+
+Report branch or detached-HEAD state and tracked and untracked changes in one checkout and provide [Checkout Status](#checkout-status) to the requester, or [Failure](#failure) if the operation fails.
+
+Command values follow [checkout](#checkout).
+
+`git -C '[<checkout>](#checkout)' status --porcelain --branch`
+
+- For an existing worktree, reuse it only at the verified head and when its status reports detached HEAD with no tracked or untracked changes.
+- Otherwise retain it and select an unused path suffixed with the verified commit.
 
 #### 6. Add Detached Review Worktree
 
-For an unused path, Run [Add Review Worktree](#add-review-worktree "ƒ") in the project checkout with that path and the verified commit.
+For an unused path, Add Review Worktree in the project checkout with that path and the verified commit.
+
+Create a detached worktree at the fetched review head and provide [Worktree Result](#worktree-result) to the requester, or [Failure](#failure) if the operation fails.
+
+Command values follow [worktree path](#worktree-path), [head commit](#verified-head).
+
+`git worktree add --detach '[<worktree-path>](#worktree-path)' [<head-commit>](#verified-head)`
+
+- Run in the [Project Checkout](#project-checkout).
+
+- The path resolves against the directory the command runs in, so supply it as [Review Worktrees](#review-worktrees) anchors it rather than relative to a linked worktree.
 
 #### 7. Confirm Review Checkout Head
 
-Run [Read Checkout Revision](#read-checkout-revision "ƒ") in the selected review checkout for `HEAD` to confirm its commit.
+[Read Checkout Revision](#read-checkout-revision) in the selected review checkout for `HEAD` to confirm its commit.
 
 #### 8. Provide Review Checkout
 
@@ -154,89 +214,71 @@ The configured long-lived branches and existing epic bases.
 
 #### 1. Fetch Tooling Branch
 
-Run [Fetch Remote Branch](#fetch-remote-branch "ƒ") in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch); stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch); stop on failure.
 
 #### 2. Read Declared Branch Names
 
-Run [List Long-Lived Branches](#list-long-lived-branches "ƒ") with the supplied [checkout](#project-checkout), retaining unevaluable names with their source.
+[List Long-Lived Branches](#list-long-lived-branches) with the supplied [checkout](#project-checkout), retaining unevaluable names with their source.
 
 #### 3. List Current Epic Bases
 
-Run [List Epic Bases](#list-epic-bases "ƒ") in the project checkout for [Epic Identity](#epic-identity).
+[List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
 
 #### 4. Provide Delivery Branches
 
 Provide [Branch Names](#branch-names) and [Epic-Base Names](#epic-base-names), or [Failure](#failure) with any missing configuration.
 
-## Commands
-
 ### List Epic Bases
 
-Print one epic's base branch names with one name per line and provide [Epic-Base Names](#epic-base-names "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Print one epic's base branch names with one name per line and provide [Epic-Base Names](#epic-base-names) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-git ls-remote --heads origin 'refs/heads/[**&lt;epic-branch-prefix&gt;**](#epic-identity "○")/*' | cut -f2 | sed 's|refs/heads/||'
-</pre></big>
+Command values follow [epic branch prefix](#epic-identity).
 
-- Run in the [Project Checkout](#project-checkout "○").
+`git ls-remote --heads origin 'refs/heads/[<epic-branch-prefix>](#epic-identity)/*' | cut -f2 | sed 's|refs/heads/||'`
+
+- Run in the [Project Checkout](#project-checkout).
 
 - A base is `<epic-branch-prefix>/<name>` whose `<name>` is a [long-lived branch](#branches), named as [Epic Bases](#epic-bases) states.
 - The prefix has the form `i<initiative-number>/e<epic-number>`. **Example:** `i07/e00`; a corresponding base is `i07/e00/main`.
 
 ### Find Remote Branch
 
-Print one branch's name when origin holds it, and nothing when it does not, and provide [Remote Branch](#remote-branch "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Print one branch's name when origin holds it, and nothing when it does not, and provide [Remote Branch](#remote-branch) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-git ls-remote --heads origin 'refs/heads/[**&lt;branch&gt;**](#remote-branch "○")' | cut -f2 | sed 's|refs/heads/||'
-</pre></big>
+`git ls-remote --heads origin 'refs/heads/[<branch>](#remote-branch)' | cut -f2 | sed 's|refs/heads/||'`
 
-- Run in the [Project Checkout](#project-checkout "○").
+- Run in the [Project Checkout](#project-checkout).
 
 ### List Long-Lived Branches
 
-Print the long-lived branch names with one name per line and provide [Branch Names](#branch-names "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Print the long-lived branch names with one name per line and provide [Branch Names](#branch-names) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py &#92;
-  --names &#92;
-  --project '[**&lt;checkout&gt;**](#project-checkout "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [checkout](#project-checkout).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py --names --project '[<checkout>](#project-checkout)'`
 
 - The names are the ones [Branches](#branches) declares. Standard error carries their source: the configuration path, the commit and the repository.
 - An absent, empty or unreadable statement, or a tooling branch resolving to no commit, prints `unevaluable:` with the source and why, and exits 1.
 
 ### Fetch Remote Branch
 
-Fetch one source branch from origin and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Fetch one source branch from origin and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
 
-Run in the [Checkout](#checkout "○").
+Run in the [Checkout](#checkout).
 
-<big><pre>
-git fetch origin '[**&lt;source-branch&gt;**](#source-branch "○")'
-</pre></big>
+Command values follow [source branch](#source-branch).
 
-### Publish Delivery Branch
-
-Create a remote epic base or initiative branch from the fetched source branch and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git push origin 'origin/[**&lt;source-branch&gt;**](#source-branch "○"):refs/heads/[**&lt;new-branch&gt;**](#new-branch "○")'
-</pre></big>
-
-- Run in the [Project Checkout](#project-checkout "○").
-- Require [Missing Destination](#missing-destination "○") before executing the command, and [Prerequisite Evidence](#prerequisite-evidence "○") for an epic base.
+`git fetch origin '[<source-branch>](#source-branch)'`
 
 ### Merge Remote Branch
 
-Merge one fetched remote branch into the branch of the checkout it runs in and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Merge one fetched remote branch into the branch of the checkout it runs in and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
 
-Run in the [Checkout](#checkout "○").
+Run in the [Checkout](#checkout).
 
-<big><pre>
-git merge --no-edit 'origin/[**&lt;source-branch&gt;**](#source-branch "○")'
-</pre></big>
+Command values follow [source branch](#source-branch).
+
+`git merge --no-edit 'origin/[<source-branch>](#source-branch)'`
 
 - Every worktree of a repository shares one stash list, so a delivery session that stashes names its entry with a message no other session's entry carries, and acts on that entry alone.
 
@@ -248,122 +290,53 @@ git merge --no-edit 'origin/[**&lt;source-branch&gt;**](#source-branch "○")'
   The session that made an entry drops it once restored, by the `stash@{<n>}` reference its message holds at that moment, since `git stash drop` takes no bare commit.
 - eg `git stash push -m "i11/e10/w29 before base merge"`, then `git stash list --format='%H %gd %s'` to find the entry, `git stash apply <entry-commit>`, and `git stash drop "stash@{<n>}"`.
 
-### Push Epic Base
-
-Push the epic base checked out where it runs to its configured upstream and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git push
-</pre></big>
-
-- Run in the [Checkout](#checkout "○").
-- Require [Successful Merge](#successful-merge "○") before executing the command.
-
-### Push Task Branch
-
-Push the head of the checkout it runs in to its named remote task branch and provide [Branch Result](#branch-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git push origin 'HEAD:refs/heads/[**&lt;task-branch&gt;**](#task-branch "○")'
-</pre></big>
-
-- Run in the [Unit Checkout](#unit-checkout "○").
-- Require [Successful Merge](#successful-merge "○") before executing the command.
-
 ### Check Task Worktree
 
-Validate one retained task checkout without changing its files or branch and provide [Verified Task Worktree](#verified-task-worktree "●"), or [Failure](#failure "●") if validation fails.
+Validate one retained task checkout without changing its files or branch and provide [Verified Task Worktree](#verified-task-worktree), or [Failure](#failure) if validation fails.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/delivery-branches.py &#92;
-  --project '[**&lt;project-checkout&gt;**](#project-checkout "○")' &#92;
-  --worktree '[**&lt;unit-worktree&gt;**](#worktree-path "○")' &#92;
-  --branch '[**&lt;task-branch&gt;**](#task-branch "○")' &#92;
-  --head '[**&lt;preparation-head&gt;**](#preparation-head "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [project checkout](#project-checkout), [unit worktree](#worktree-path), [task branch](#task-branch), [preparation head](#preparation-head).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/delivery-branches.py --project '[<project-checkout>](#project-checkout)' --worktree '[<unit-worktree>](#worktree-path)' --branch '[<task-branch>](#task-branch)' --head '[<preparation-head>](#preparation-head)'`
 
 - The checkout must meet [Prepared Task Worktrees](#prepared-task-worktrees). A mismatch retains its files and branch and blocks reuse.
 - A relative worktree path resolves against the project checkout that created it.
 
 ### Add Task Worktree
 
-Create a task branch and worktree at the fetched base and provide [Worktree Result](#worktree-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Create a task branch and worktree at the fetched base and provide [Worktree Result](#worktree-result) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-git worktree add '[**&lt;worktree-path&gt;**](#worktree-path "○")' -b '[**&lt;task-branch&gt;**](#task-branch "○")' 'origin/[**&lt;base&gt;**](#base-branch "○")'
-</pre></big>
+Command values follow [worktree path](#worktree-path), [task branch](#task-branch), [base](#base-branch).
 
-- Run in the [Project Checkout](#project-checkout "○").
-- Require [Prerequisite Evidence](#prerequisite-evidence "○") before executing the command.
+`git worktree add '[<worktree-path>](#worktree-path)' -b '[<task-branch>](#task-branch)' 'origin/[<base>](#base-branch)'`
+
+- Run in the [Project Checkout](#project-checkout).
+- Require [Prerequisite Evidence](#prerequisite-evidence) before executing the command.
 
 - The path resolves against the directory the command runs in, so supply it as [Task Branches](#task-branches) anchors it rather than relative to a linked worktree.
 
-### Fetch Review Head
-
-Fetch one pull request head into FETCH_HEAD and provide [Checkout Commit](#checkout-commit "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-Run in the [Project Checkout](#project-checkout "○").
-
-<big><pre>
-git fetch origin pull/[**&lt;pull-request-number&gt;**](#pull-request-number "○")/head
-</pre></big>
-
-### Add Epic Base Worktree
-
-Create the worktree for an existing epic base and provide [Worktree Result](#worktree-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git worktree add '[**&lt;worktree-path&gt;**](#worktree-path "○")' '[**&lt;epic-base&gt;**](#epic-base-name "○")'
-</pre></big>
-
-- Run in the [Project Checkout](#project-checkout "○").
-
-- The path resolves against the directory the command runs in, so supply it as [Epic Bases](#epic-bases) anchors it rather than relative to a linked worktree.
-
-### Add Review Worktree
-
-Create a detached worktree at the fetched review head and provide [Worktree Result](#worktree-result "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git worktree add --detach '[**&lt;worktree-path&gt;**](#worktree-path "○")' [**&lt;head-commit&gt;**](#verified-head "○")
-</pre></big>
-
-- Run in the [Project Checkout](#project-checkout "○").
-
-- The path resolves against the directory the command runs in, so supply it as [Review Worktrees](#review-worktrees) anchors it rather than relative to a linked worktree.
-
 ### Fetch Branch Protection
 
-Save the target branch protection response and provide [Target Requirements](#target-requirements "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Save the target branch protection response and provide [Target Requirements](#target-requirements) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/branches/[**&lt;target-branch&gt;**](#target-branch "○")/protection' &gt; '[**&lt;branch-protection-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository), [target branch](#target-branch), [branch protection file](#output-files).
+
+`gh api 'repos/[<owner>](#repository)/[<repo>](#repository)/branches/[<target-branch>](#target-branch)/protection' > '[<branch-protection-file>](#output-files)'`
 
 ### Fetch Active Branch Rules
 
-Save every active rule for the target branch and provide [Target Requirements](#target-requirements "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Save every active rule for the target branch and provide [Target Requirements](#target-requirements) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api --paginate 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/rules/branches/[**&lt;target-branch&gt;**](#target-branch "○")' &gt; '[**&lt;branch-rules-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository), [target branch](#target-branch), [branch rules file](#output-files).
+
+`gh api --paginate 'repos/[<owner>](#repository)/[<repo>](#repository)/rules/branches/[<target-branch>](#target-branch)' > '[<branch-rules-file>](#output-files)'`
 
 ### Read Checkout Revision
 
-Resolve one revision to its commit in the selected checkout and provide [Checkout Commit](#checkout-commit "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Resolve one revision to its commit in the selected checkout and provide [Checkout Commit](#checkout-commit) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-git -C '[**&lt;checkout&gt;**](#checkout "○")' rev-parse '[**&lt;revision&gt;**](#revision "○")^{commit}'
-</pre></big>
+Command values follow [checkout](#checkout), [revision](#revision).
 
-### Read Checkout Status
-
-Report branch or detached-HEAD state and tracked and untracked changes in one checkout and provide [Checkout Status](#checkout-status "●") to the requester, or [Failure](#failure "●") if the operation fails.
-
-<big><pre>
-git -C '[**&lt;checkout&gt;**](#checkout "○")' status --porcelain --branch
-</pre></big>
+`git -C '[<checkout>](#checkout)' rev-parse '[<revision>](#revision)^{commit}'`
 
 ## Fields
 

@@ -2,45 +2,32 @@
 
 The admitted units selected for the currently free worker slots of one authorized delivery run.
 
-## Commands
+## Operations
 
 ### Compute Dispatch Batch
 
-Select the next batch without tracker writes or worker execution and provide [Batch](#batch "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Select the next batch without tracker writes or worker execution and provide [Batch](#batch) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/dispatch.py batch &#92;
-  --authorization '[**&lt;authorization-file&gt;**](#authorization "○")' &#92;
-  --plan '[**&lt;dispatch-export-file&gt;**](#survey-evidence "○")' &#92;
-  --sessions '[**&lt;session-inventory-file&gt;**](#session-inventory "○")' &#92;
-  --capacity [**&lt;free-slot-count&gt;**](#free-slots "○") &#92;
-  --board [**&lt;survey-board&gt;**](#survey-board "○") &#92;
-  &gt; '[**&lt;batch-file&gt;**](#batch "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [authorization file](#authorization), [dispatch export file](#survey-evidence), [session inventory file](#session-inventory), [free slot count](#free-slots), [survey board](#survey-board).
 
-- Honor [Requested Lane](#requested-lane "○") when selecting units.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/dispatch.py batch --authorization '[<authorization-file>](#authorization)' --plan '[<dispatch-export-file>](#survey-evidence)' --sessions '[<session-inventory-file>](#session-inventory)' --capacity [<free-slot-count>](#free-slots) --board [<survey-board>](#survey-board) > '[<batch-file>](#batch)'`
+
+- Honor [Requested Lane](#requested-lane) when selecting units.
 
 - Supply `--lane '<lane-index>'` only when that lane was used by the survey.
-- Supply `--preparations '<preparations-file>'` for this run's admitted [preparations](#preparations "○") awaiting capacity.
-- Supply `--blockers '<blockers-file>'` for recorded [Blockers](#blockers "○").
+- Supply `--preparations '<preparations-file>'` for this run's admitted [preparations](#preparations) awaiting capacity.
+- Supply `--blockers '<blockers-file>'` for recorded [Blockers](#blockers).
 - The JSON result goes to the supplied batch file. A nonzero exit leaves the batch unverified.
 
 ### Check Dispatch Start
 
-Check one selected unit immediately before execution and provide [Validated Unit](#validated-unit "●") to the requester, or [Failure](#failure "●") if the operation fails. The start names one selected unit, has a currently free harness slot and overlaps no held or running session. Its supplied evidence names that unit, the planning record confirmed on the remote engineering branch, and the record associated with its confirmed hold. For rows, that association is read from every live row reservation; for a hot-fix it is the run's record for the unit whose [Delivery Unit](hotfix.md#delivery-unit) hold was confirmed. The evidence is gathered in that order before execution; any missing, mismatched or unverified evidence blocks the start.
+Check one selected unit immediately before execution and provide [Validated Unit](#validated-unit) to the requester, or [Failure](#failure) if the operation fails. The start names one selected unit, has a currently free harness slot and overlaps no held or running session. Its supplied evidence names that unit, the planning record confirmed on the remote engineering branch, and the record associated with its confirmed hold. For rows, that association is read from every live row reservation; for a hot-fix it is the run's record for the unit whose [Delivery Unit](hotfix.md#delivery-unit) hold was confirmed. The evidence is gathered in that order before execution; any missing, mismatched or unverified evidence blocks the start.
 
-Exit 0 returns the selected unit; exit 1 names the blocking condition. Supply `--blockers '<blockers-file>'` for current [Blockers](#blockers "○").
+Exit 0 returns the selected unit; exit 1 names the blocking condition. Supply `--blockers '<blockers-file>'` for current [Blockers](#blockers).
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/dispatch.py start &#92;
-  --batch '[**&lt;batch-file&gt;**](#batch "○")' &#92;
-  --unit [**&lt;unit-identity&gt;**](#unit-identity "○") &#92;
-  --evidence '[**&lt;start-evidence-file&gt;**](#start-evidence "○")' &#92;
-  --sessions '[**&lt;session-inventory-file&gt;**](#session-inventory "○")' &#92;
-  --capacity [**&lt;free-slot-count&gt;**](#free-slots "○")
-</pre></big>
+Command values follow [workspace](#workspace), [batch file](#batch), [unit identity](#unit-identity), [start evidence file](#start-evidence), [session inventory file](#session-inventory), [free slot count](#free-slots).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/dispatch.py start --batch '[<batch-file>](#batch)' --unit [<unit-identity>](#unit-identity) --evidence '[<start-evidence-file>](#start-evidence)' --sessions '[<session-inventory-file>](#session-inventory)' --capacity [<free-slot-count>](#free-slots)`
 
 ## Fields
 

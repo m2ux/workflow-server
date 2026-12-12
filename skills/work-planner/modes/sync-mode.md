@@ -2,7 +2,7 @@
 
 Records delivery on an initiative, its epics, and their task issues. Each task that has a pull request is linked to that pull request, open or merged. Criteria that now hold are recorded, complete rows are marked done, complete issues are closed, and the initiative's theme board is brought up to date.
 
-Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [Conventions](../conventions.md) and ensure all [Outcomes](#outcomes) are met.
+Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conventions](../conventions.md) and ensure all [Outcomes](#outcomes) are met.
 
 ## Procedure
 
@@ -10,28 +10,28 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 - Select an initiative with its open epics, or the epics the user names.
 
-- Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for each selected issue before inspecting its Open Questions or format.
+- [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for each selected issue before inspecting its Open Questions or format.
 - Use the provided current JSON and body in the following checks.
 
 - For an epic with Open Questions:
   - Obtain the user's decision on each question.
-  - Apply [Apply Body Corrections](../artifacts/issue-body.md#apply-body-corrections "ƒ") with confirmed resolutions with the epic template and field conditions.
-  - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
+  - [Apply Body Corrections](../artifacts/issue-body.md#apply-body-corrections) with confirmed resolutions with the epic template and field conditions.
+  - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided body.
   - Fetch the saved epic.
   - Continue only when its Open Questions section is resolved; otherwise provide the unresolved questions as blockers.
 
-- Apply [Validate Issue Body](../artifacts/issue-body.md#validate-issue-body "ƒ"). For a rejected issue:
-  - Apply [Repair Issue Format](../artifacts/issue-body.md#repair-issue-format "ƒ") for the selected issue against its kind’s template and field conditions.
+- [Validate Issue Body](../artifacts/issue-body.md#validate-issue-body). For a rejected issue:
+  - [Repair Issue Format](../artifacts/issue-body.md#repair-issue-format) for the selected issue against its kind’s template and field conditions.
   - When it returns, fetch the saved body again.
   - Validate that saved body before continuing to [Fetch](#2-fetch).
   - Provide a remaining format failure as a blocker.
 
 ### 2. Fetch
 
-- Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for each issue, including each task issue under an epic being synced, titled as [Titles](../artifacts/task-body.md#titles) states.
-- Apply [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence "ƒ") for the selected repositories and the selected initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), against current issue records.
+- [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for each issue, including each task issue under an epic being synced, titled as [Titles](../artifacts/task-body.md#titles) states.
+- [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) for the selected repositories and the selected initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), against current issue records.
 - Use its provided pull request records, complete issue-link snapshot and findings in the following steps.
-- Apply [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close "ƒ") for the repository holding the issues, which gates every link, merge and closure this run makes.
+- [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close) for the repository holding the issues, which gates every link, merge and closure this run makes.
 - Capture each issue's Development links.
 
 ### 3. Unnamed Deliveries
@@ -39,13 +39,13 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 - When the user says work has landed but no pull request names its epic:
   - Find the pull request.
   - Confirm it with the user.
-  - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with the epic's reference, `[I07:E00] Purpose`.
-  - Apply [Read Initiative Pull Requests](../artifacts/pull-request.md#read-initiative-pull-requests "ƒ") again, with the fetched issue files.
-  - Apply [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links "ƒ") again.
+  - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with the epic's reference, `[I07:E00] Purpose`.
+  - [Read Initiative Pull Requests](../artifacts/pull-request.md#read-initiative-pull-requests) again, with the fetched issue files.
+  - [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) again.
 
 ### 4. Match Pull Requests to Tasks
 
-- Apply [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery "ƒ") for each epic with the selected initiative as its [initiative record](../artifacts/epic.md#initiative-record).
+- [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery) for each epic with the selected initiative as its [initiative record](../artifacts/epic.md#initiative-record).
 
 - Use the unmatched and in-flight results defined in [Delivery Findings](../artifacts/epic.md#delivery-findings).
 - Read its changes and description against the tasks' Descriptions.
@@ -54,22 +54,22 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
 
 ### 5. Sync Each Task Issue
 
-- For a task with a delivering pull request, open or merged, Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
+- For a task with a delivering pull request, open or merged, [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria) for the selected criterion ids against current delivery evidence in the project checkout.
 
-- Run [Sync Task Issue](../artifacts/task-body.md#sync-task-issue "ƒ") for the selected task and delivering pull request with the verified criterion ids.
-- Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body before closure.
-- Once the pull request has merged, Apply [Comment on Issue](../artifacts/issue.md#comment-on-issue "ƒ") to record it: `Delivered by #950.`
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the task issue when it reports closable.
+- [Sync Task Issue](../artifacts/task-body.md#sync-task-issue) for the selected task and delivering pull request with the verified criterion ids.
+- [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided body before closure.
+- Once the pull request has merged, [Comment on Issue](../artifacts/issue.md#comment-on-issue) to record it: `Delivered by #950.`
+- Follow [Issue Closure](../protocols/issue-closure.md) for the task issue when it reports closable.
 
 ### 6. Sync Each Epic
 
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ"), linking every match from [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks), open or merged, with the task issues, the project checkout and the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Linking a pull request replaces the planning-record link on that task.
+- [Sync Epic](../artifacts/epic-issue-body.md#sync-epic), linking every match from [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks), open or merged, with the task issues, the project checkout and the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Linking a pull request replaces the planning-record link on that task.
 
 - Handle the provided delivery findings:
   - **Normalized.**
     - [Patch](#9-patch) publishes the corrected table.
   - **Retitle.**
-    - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with the pull request and the title it names.
+    - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with the pull request and the title it names.
   - **Conflict.**
     - Put it to the user.
   - **Unmatched.**
@@ -84,31 +84,31 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - **Target.**
     - Confirm the base it names against its work item's [Component](../artifacts/work-item.md#component): the confirmed bases are the epic bases of the long-lived branches its declared files name, whether the finding names one of them, another base, or several.
     - A unit whose work items name several long-lived branches takes each task branch's base from the long-lived branch its last slug word names.
-    - Apply [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request "ƒ") with an open pull request and the confirmed base.
+    - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with an open pull request and the confirmed base.
     - Put a merged one to the user, since its merge cannot be moved.
   - **References.**
-    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to bring the body up to the merges, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+    - [Review Pull Request](../protocols/review-pull-request.md) to bring the body up to the merges, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Changes.**
-    - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") to restate the bullet naming the absent path, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+    - [Review Pull Request](../protocols/review-pull-request.md) to restate the bullet naming the absent path, with the project checkout, the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **No epic.**
     - Give it the epic it works on as [Unnamed Deliveries](#3-unnamed-deliveries) does, once the user confirms which.
   - **Uncited.**
-    - Apply [Link Pull Request to Issue](../artifacts/pull-request.md#link-pull-request-to-issue "ƒ") with the link.
-    - Apply [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links "ƒ") again.
+    - [Link Pull Request to Issue](../artifacts/pull-request.md#link-pull-request-to-issue) with the link.
+    - [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) again.
   - **Note.**
     - Link the pull request as in [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks).
   - **Unplaced.**
     - Draft the missing task row against [Work Breakdown](../artifacts/epic-issue-body.md#work-breakdown).
-    - Apply [Check Plan Change Autonomy](../artifacts/plan-change.md#check-plan-change-autonomy "ƒ") for the row, which is a task creation, with the allowance the caller supplied.
-    - Confirm an automatic row as drafted and Apply [Record Plan Change](../artifacts/plan-change.md#record-plan-change "ƒ") with that row.
+    - [Check Plan Change Autonomy](../artifacts/plan-change.md#check-plan-change-autonomy) for the row, which is a task creation, with the allowance the caller supplied.
+    - Confirm an automatic row as drafted and [Record Plan Change](../artifacts/plan-change.md#record-plan-change) with that row.
     - A held row is settled as [Held Change](../artifacts/plan-change.md#held-change) states; an unanswered placement stays pending.
-    - Apply [Revise Epic Rows](../artifacts/epic-issue-body.md#revise-epic-rows "ƒ") with the confirmed row.
-    - Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
-    - Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the saved epic, refreshed task records and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). An unanswered placement stays pending.
+    - [Revise Epic Rows](../artifacts/epic-issue-body.md#revise-epic-rows) with the confirmed row.
+    - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided body.
+    - [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again with the saved epic, refreshed task records and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). An unanswered placement stays pending.
   - **Open questions.**
     - Return to [Select](#1-select) for this epic.
     - Resolve the questions there.
-    - Fetch the saved body, then Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+    - Fetch the saved body, then [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Ready to verify.**
     - [Verify](#7-verify) settles them.
   - **Unmet.**
@@ -120,80 +120,80 @@ Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [C
   - **Unevaluable.**
     - Report each source and why to the user, with each check the run names not checked.
     - Leave an unmatched or in-flight pull request whose head is an epic base unmatched, since the run could not tell it from a task delivery.
-    - Fetch each branch or head the run names unread, and Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+    - Fetch each branch or head the run names unread, and [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again with the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
   - **Source.**
     - Report it with the results.
   - **Not checked.**
     - Report each check with the unevaluable sources that left it unread.
 
-- After applying the provided findings, Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Recording the epic's delivery is finished when unmatched, in flight, uncited, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
+- After applying the provided findings, [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Recording the epic's delivery is finished when unmatched, in flight, uncited, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
 
 ### 7. Verify
 
-- Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
+- [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria) for the selected criterion ids against current delivery evidence in the project checkout.
 
 - Retain the provided verified criterion ids and evidence for [Tick](#8-tick).
 
 - For an unresolved epic criterion requiring further work:
-  - Apply [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task "ƒ") for the delivered row and unmet criterion ids, using the project checkout, fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
-  - For each criterion it returns as already holding, Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
-  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the provided verified ids, the current epic JSON, its [initiative record](../artifacts/acceptance-criteria.md#initiative-record), pull request records, complete issue-link snapshot and output body path, and Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with the provided body.
+  - [Plan Gap Task](../artifacts/epic-issue-body.md#plan-gap-task) for the delivered row and unmet criterion ids, using the project checkout, fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+  - For each criterion it returns as already holding, [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria) for the selected criterion ids against current delivery evidence in the project checkout.
+  - [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria) with the provided verified ids, the current epic JSON, its [initiative record](../artifacts/acceptance-criteria.md#initiative-record), pull request records, complete issue-link snapshot and output body path, and [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided body.
   - Resume with its recorded disposition; a criterion that cannot be confirmed stays unticked.
 
 ### 8. Tick
 
-Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with the confirmed criteria and each epic's [initiative record](../artifacts/acceptance-criteria.md#initiative-record).
+[Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria) with the confirmed criteria and each epic's [initiative record](../artifacts/acceptance-criteria.md#initiative-record).
 
 ### 9. Patch
 
-Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with each changed body from its output body file.
+[Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with each changed body from its output body file.
 
 ### 10. Close
 
-- Apply [Select Project Board](../artifacts/board.md#select-project-board "ƒ") for the initiative theme when the caller supplied no board identity. Report an absent board; integration still follows its own evidence gates.
+- [Select Project Board](../artifacts/board.md#select-project-board) for the initiative theme when the caller supplied no board identity. Report an absent board; integration still follows its own evidence gates.
 - When the preceding Sync Epic call reports an epic base unmerged and names no open pull request, open it as a draft review pull request and leave the epic open. Epic Integration establishes readiness from the completed delivery evidence.
 
 - For each open epic pull request:
-  - Follow [Epic Integration](../protocols/epic-integration.md "ƒ") with the epic identity and body, its [initiative record](../artifacts/epic-issue-body.md#initiative-record), review identity, project checkout, current delivery records, complete issue-link snapshot, criterion verification evidence and selected board identity or its confirmed absence.
+  - Follow [Epic Integration](../protocols/epic-integration.md) with the epic identity and body, its [initiative record](../artifacts/epic-issue-body.md#initiative-record), review identity, project checkout, current delivery records, complete issue-link snapshot, criterion verification evidence and selected board identity or its confirmed absence.
   - Report incomplete delivery, each handoff blocker and each review pull request handed to the user.
 
 - Fetch the pull requests again, so an epic base the user has merged reads as merged.
 
-- Run [Sync Epic](../artifacts/epic-issue-body.md#sync-epic "ƒ") again with the refreshed records, the same project checkout and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
-- Follow [Issue Closure](../protocols/issue-closure.md "ƒ") each epic the re-run reports closable, with its [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+- [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again with the refreshed records, the same project checkout and the same epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
+- Follow [Issue Closure](../protocols/issue-closure.md) each epic the re-run reports closable, with its [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 
 ### 11. Sync the Initiative
 
-- Run [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative "ƒ") with the epic JSON fetched after closing and the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
+- [Sync Initiative](../artifacts/initiative-issue-body.md#sync-initiative) with the epic JSON fetched after closing and the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
 
 - For provided criteria ready to verify:
-  - Apply [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria "ƒ") for the selected criterion ids against current delivery evidence in the project checkout.
-  - Apply [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria "ƒ") with provided verified ids, the initiative JSON, every linked epic record, its [pull request records](../artifacts/acceptance-criteria.md#pull-request-records) and output body file.
+  - [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria) for the selected criterion ids against current delivery evidence in the project checkout.
+  - [Tick Verified Criteria](../artifacts/acceptance-criteria.md#tick-verified-criteria) with provided verified ids, the initiative JSON, every linked epic record, its [pull request records](../artifacts/acceptance-criteria.md#pull-request-records) and output body file.
   - Report the remaining findings as pending.
 
 #### Save Verified Initiative
 
-- When a tick changed the initiative, Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with its output body file, so the board sync reads every criterion ticked.
+- When a tick changed the initiative, [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with its output body file, so the board sync reads every criterion ticked.
 
 #### Open the Initiative Review
 
 - For each [initiative branch](../artifacts/delivery-branches.md#initiative-branches) it reports unmerged:
-  - Follow [Review Pull Request](../protocols/review-pull-request.md "ƒ") for its [initiative review](../artifacts/pull-request.md#initiative-review), with the open pull request the finding names when there is one, the initiative JSON, every linked epic record, the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), the project checkout, the confirmed auto-close setting and the provided delivery findings, requesting handoff.
+  - [Review Pull Request](../protocols/review-pull-request.md) for its [initiative review](../artifacts/pull-request.md#initiative-review), with the open pull request the finding names when there is one, the initiative JSON, every linked epic record, the initiative's [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), the project checkout, the confirmed auto-close setting and the provided delivery findings, requesting handoff.
   - Retain the confirmed review evidence for [Initiative Review Handoff](#initiative-review-handoff), and report a blocker it returns to the user.
   - The review's merge is a condition of the initiative's completion, as [Delivery State](../artifacts/initiative.md#delivery-state) states.
 
 #### Close Complete Initiative
 
-- Apply [Check Initiative Completion](../artifacts/initiative.md#check-initiative-completion "ƒ") with the initiative's current JSON as its [Initiative Record](../artifacts/initiative.md#initiative-record), every linked epic record fetched after closing and its [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), refreshed after any initiative review merge.
-- When its result is complete, Follow [Issue Closure](../protocols/issue-closure.md "ƒ") for the initiative with the same [Initiative Record](../artifacts/initiative.md#initiative-record) and [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
+- [Check Initiative Completion](../artifacts/initiative.md#check-initiative-completion) with the initiative's current JSON as its [Initiative Record](../artifacts/initiative.md#initiative-record), every linked epic record fetched after closing and its [pull request records](../artifacts/initiative-issue-body.md#pull-request-records), refreshed after any initiative review merge.
+- When its result is complete, Follow [Issue Closure](../protocols/issue-closure.md) for the initiative with the same [Initiative Record](../artifacts/initiative.md#initiative-record) and [pull request records](../artifacts/initiative-issue-body.md#pull-request-records).
 - Report each blocker it names otherwise.
 
 ### 12. Sync the Board
 
-- Apply [Select Project Board](../artifacts/board.md#select-project-board "ƒ") for the initiative's theme, or Apply [Select Proposals Board](../artifacts/proposals-board.md#select-proposals-board "ƒ") when the board synced is the [proposals board](../artifacts/proposals-board.md).
+- [Select Project Board](../artifacts/board.md#select-project-board) for the initiative's theme, or [Select Proposals Board](../artifacts/proposals-board.md#select-proposals-board) when the board synced is the [proposals board](../artifacts/proposals-board.md).
 
 - When the board is absent:
-  - Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for the originating proposal identified in the initiative's [References](../artifacts/initiative-issue-body.md#references); provide unresolved provenance before board creation for a proposal-derived initiative.
+  - [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for the originating proposal identified in the initiative's [References](../artifacts/initiative-issue-body.md#references); provide unresolved provenance before board creation for a proposal-derived initiative.
 
 #### Missing Board
 
@@ -201,18 +201,18 @@ Apply [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue "ƒ") with e
 
 ##### 1. Create Absent Proposals Board
 
-When the absent board is the [proposals board](../artifacts/proposals-board.md), Apply [Create Proposals Board](../artifacts/proposals-board.md#create-proposals-board "ƒ").
+When the absent board is the [proposals board](../artifacts/proposals-board.md), [Create Proposals Board](../artifacts/proposals-board.md#create-proposals-board).
 
 ##### 2. Create Absent Theme Board
 
 - When the selected theme board is absent:
   - Use the owner, [repository](../artifacts/board.md#repository), theme title and originating proposal record when applicable.
   - Require the originating proposal record in [Theme Provenance](../artifacts/board.md#theme-provenance) for a proposal-derived board; provide a missing-input finding when its designator is unavailable.
-  - Run [Find Board Template](../artifacts/board.md#find-board-template "ƒ") under [Board Owner](../artifacts/board.md#board-owner) with the exact [theme-template title](../configuration.md#theme-boards).
+  - [Find Board Template](../artifacts/board.md#find-board-template) under [Board Owner](../artifacts/board.md#board-owner) with the exact [theme-template title](../configuration.md#theme-boards).
   - Use the provided number as the copy source.
-  - Run [Copy Board Template](../artifacts/board.md#copy-board-template "ƒ") with that template number, the owner and the title required by [Theme Board Title](../artifacts/board.md#theme-board-title).
+  - [Copy Board Template](../artifacts/board.md#copy-board-template) with that template number, the owner and the title required by [Theme Board Title](../artifacts/board.md#theme-board-title).
   - Retain the new board number. The copy carries the [theme-board fields](../configuration.md#theme-boards).
-  - Run [Link Board to Repository](../artifacts/board.md#link-board-to-repository "ƒ") with the owner, new board number and [repository](../artifacts/board.md#repository).
+  - [Link Board to Repository](../artifacts/board.md#link-board-to-repository) with the owner, new board number and [repository](../artifacts/board.md#repository).
   - Retain the [Copied Board](../artifacts/board.md#copied-board) after linking succeeds.
   - Require the new theme's label and board before an initiative takes that theme.
 
@@ -229,35 +229,35 @@ Retain the [Copied Board](../artifacts/board.md#copied-board) after the selected
 ##### 1. Read Current Delivery Evidence
 
 - Read the issues, the board and its delivery records.
-- Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue "ƒ") for the [Saved Identities](../artifacts/board-delivery.md#saved-identities).
-- Apply [Read Board State](../artifacts/board.md#read-board-state "ƒ") for the selected board.
-- Apply [Fetch All Delivery Pull Requests](../artifacts/pull-request.md#fetch-all-delivery-pull-requests "ƒ") for its repositories and items.
-- Apply [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links "ƒ") for those records.
+- [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for the [Saved Identities](../artifacts/board-delivery.md#saved-identities).
+- [Read Board State](../artifacts/board.md#read-board-state) for the selected board.
+- [Fetch All Delivery Pull Requests](../artifacts/pull-request.md#fetch-all-delivery-pull-requests) for its repositories and items.
+- [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) for those records.
 - Fetch the published agent review records linked from each open epic integration pull request, retaining absent or unreadable evidence as a handoff blocker.
-- Apply [Read Board Configuration](../artifacts/board.md#read-board-configuration "ƒ").
-- Run [Find User](../artifacts/board.md#find-user "ƒ").
+- [Read Board Configuration](../artifacts/board.md#read-board-configuration).
+- [Find User](../artifacts/board.md#find-user).
 - Retain these provided snapshots for the following computation.
 
 ##### 2. Plan Delivery Changes
 
-- Run [Compute Board Changes](../artifacts/board-status.md#compute-board-changes "ƒ") to the captured evidence.
+- [Compute Board Changes](../artifacts/board-status.md#compute-board-changes) from the captured evidence.
 - Fetch each unresolved issue.
-- Run [Compute Board Changes](../artifacts/board-status.md#compute-board-changes "ƒ") again, adding the fetched off-board issue records to the retained evidence.
+- [Compute Board Changes](../artifacts/board-status.md#compute-board-changes) again, adding the fetched off-board issue records to the retained evidence.
 
 ##### 3. Apply and Confirm Calls
 
 - Run each emitted call, including the assignee calls, which act on the issue rather than the board item.
-- Apply [Read Board Configuration](../artifacts/board.md#read-board-configuration "ƒ") for each changed item to confirm its current status.
+- [Read Board Configuration](../artifacts/board.md#read-board-configuration) for each changed item to confirm its current status.
 
 - If that item still shows the preceding status:
   - Repeat its emitted write call.
-  - Apply [Read Board Configuration](../artifacts/board.md#read-board-configuration "ƒ") again for the same item. The item list can lag a write.
+  - [Read Board Configuration](../artifacts/board.md#read-board-configuration) again for the same item. The item list can lag a write.
 
 ##### 4. Recompute Refreshed Board
 
 - Fetch the issues and items again.
 - Refresh the pull request metadata and linked published agent review records before recomputing statuses; either tip may have changed during the writes.
-- Run [Compute Board Changes](../artifacts/board-status.md#compute-board-changes "ƒ") to the refreshed evidence, retaining every resolved off-board issue record.
+- [Compute Board Changes](../artifacts/board-status.md#compute-board-changes) from the refreshed evidence, retaining every resolved off-board issue record.
 - Stop when it emits no further call and every changed item has been confirmed. An issue added in one pass gets its status in the next.
 
 ##### 5. Retain Confirmed Board Statuses
@@ -267,15 +267,15 @@ Retain [Confirmed Statuses](../artifacts/board-delivery.md#confirmed-statuses) a
 #### Initiative Review Handoff
 
 - For each initiative review with confirmed review evidence whose initiative the board confirms In Review, or whose board is confirmed absent:
-  - Apply [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state "ƒ") for its fresh metadata.
-  - Run [Validate Agent Review](../artifacts/agent-review.md#validate-agent-review "ƒ") with that metadata and its [Published Reviews](../artifacts/pull-request.md#published-reviews). On a finding, report it and leave the review draft.
-  - For a draft with passing evidence, Run [Mark Review Ready](../artifacts/pull-request.md#mark-review-ready "ƒ") with its node id, as [State](../artifacts/pull-request.md#state) orders the two.
+  - [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state) for its fresh metadata.
+  - [Validate Agent Review](../artifacts/agent-review.md#validate-agent-review) with that metadata and its [Published Reviews](../artifacts/pull-request.md#published-reviews). On a finding, report it and leave the review draft.
+  - For a draft with passing evidence, [Mark Review Ready](../artifacts/pull-request.md#mark-review-ready) with its node id, as [State](../artifacts/pull-request.md#state) orders the two.
   - Provide the ready review to the user, who reviews and merges it, as [Merge Permission](../artifacts/pull-request.md#merge-permission) states.
 
 ### 13. Explain Each Change Entering Review
 
 - For each epic newly confirmed In Review by [Sync the Board](#12-sync-the-board), and each initiative review [Initiative Review Handoff](#initiative-review-handoff) marked ready:
-  - Follow [Understand Mode](understand-mode.md "ƒ") with each epic review pull request, one run per base, and with each initiative review, one run per repository.
+  - Follow [Understand Mode](understand-mode.md) with each epic review pull request, one run per base, and with each initiative review, one run per repository.
   - Complete each overview before continuing. An issue already In Review when the sync began keeps the overview it has: the pull request it explains is the one already reviewed. A reviewer meets the overview on the pull request it explains. The run that integrates an epic base owns that epic's overview; this step writes one only where [Sync the Board](#12-sync-the-board) confirms an epic In Review that integration did not already explain.
 
 ### 14. Report
@@ -289,14 +289,14 @@ Retain [Confirmed Statuses](../artifacts/board-delivery.md#confirmed-statuses) a
 - Select the repository holding the issues and the initiative, epics and tasks this run touched as [Audit Selection](../artifacts/issue.md#audit-selection).
 
 - Fetch only the closed issues in [Audit Selection](../artifacts/issue.md#audit-selection) using [Authenticated Access](../artifacts/issue.md#authenticated-access), saving evidence to [Output Files](../artifacts/issue.md#output-files):
-  - For named issues, Run [Fetch Selected Closed Issues](../artifacts/issue.md#fetch-selected-closed-issues "ƒ") with their numbers.
-  - For the whole [repository](../artifacts/issue.md#repository), Run [Fetch Closed Issues](../artifacts/issue.md#fetch-closed-issues "ƒ").
+  - For named issues, [Fetch Selected Closed Issues](../artifacts/issue.md#fetch-selected-closed-issues) with their numbers.
+  - For the whole [repository](../artifacts/issue.md#repository), [Fetch Closed Issues](../artifacts/issue.md#fetch-closed-issues).
 
 - An empty collection means none of the named issues is closed; retain an empty audit result and continue to the per-issue report.
 
-- Run [Capture Issue Links](../artifacts/issue.md#capture-issue-links "ƒ") with that collection; an unreadable relation is provided as a blocker and the sweep does not run.
+- [Capture Issue Links](../artifacts/issue.md#capture-issue-links) with that collection; an unreadable relation is provided as a blocker and the sweep does not run.
 
-- Run [Sweep Closure Evidence](../artifacts/issue.md#sweep-closure-evidence "ƒ") with the collection and the issue-links file.
+- [Sweep Closure Evidence](../artifacts/issue.md#sweep-closure-evidence) with the collection and the issue-links file.
 
 - Retain [Closure Findings](../artifacts/issue.md#closure-findings) with each unsupported issue’s state reason and findings, and each unevaluable issue as missing evidence. List not-planned closures separately for reference. The audit changes no issue.
 

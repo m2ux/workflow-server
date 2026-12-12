@@ -8,17 +8,13 @@ Each file kind's sections, in order, and the options the shared check reads for 
 
 | Option | `SKILL.md` | `modes` | `protocols` | `artifacts` |
 | --- | --- | --- | --- | --- |
-| `sections` | Modes, Dependencies | Procedure, Outcomes, Commands, Fields, Guidance | Procedure, Commands, Fields, Guidance | Operations, Commands, Fields, Guidance |
+| `sections` | Modes, Dependencies | Procedure, Outcomes, Fields, Guidance | Procedure, Fields, Guidance | Operations, Fields, Guidance |
 | `required` |  | Procedure, Outcomes | Procedure | Fields |
 | `procedures` |  | Procedure | Procedure | Operations |
 | `steps` |  | headings | headings | headings |
-| `specifications` |  | Commands | Commands | Commands |
-| `commands` |  | html | html | html |
+| `commands` |  | span | span | span |
 | `contracts` |  | Fields | Fields | Fields |
 | `preamble` |  | ../rules.md, ../conventions.md, #outcomes | ../rules.md, ../conventions.md |  |
-| `calls` |  | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply |
-| `link_roles` | yes | yes | yes | yes |
-| `keeps_commands` |  |  |  | yes |
 
 ## SOLID
 
@@ -71,7 +67,7 @@ The skill is an object model in prose: an artifact owns state and callable capab
 - **State constraints.**
   Fields define values, types, permitted states and invariants. Conditional constraints and schema examples are valid field content.
 - **Callable transformations.**
-  Derivation, state or membership selection, evidence gathering, execution, refusals, retries and continuation belong in callable operations, with invocations in named Commands specifications. Declarative prose that derives a caller's action from evidence is behavior under this boundary.
+  Derivation, state or membership selection, evidence gathering, execution, refusals, retries and continuation belong in callable operations, with invocations in named command specifications. Declarative prose that derives a caller's action from evidence is behavior under this boundary.
 
 ## Titles
 
@@ -116,7 +112,7 @@ These rules apply to mode and protocol procedures and artifact operations.
   Use explicit lowercase modals for conformance expectations: must for obligations, should for recommendations and may for permission. Use must not for prohibitions and should not for discouraged behavior. Preserve mandatory gates and keep factual descriptions and conditional eligibility tests declarative. Name actual validation with an explicit action such as Check or Validate, or invoke a linked validator; a conformance expectation alone performs no validation.
 
 - **Contextual contracts.**
-  Use [Link Roles](rules.md#link-roles) on command inputs, command outputs and every called command, operation, protocol or procedure. Define the command’s complete, derivable I/O contract through Field links at actual use in prose or the enriched invocation, without separate Inputs or Outputs inventories. An annotated argument establishes its binding once; prose adds only meaningful usage or conditions. Nested calls retain the transformation link and any selection, condition, retry or result handling; the callee owns its contract. Preserve preconditions, execution location, authorization, optional and repeated arguments. After drafting, independently check parameters, prose, conditions and provided results for consumed inputs or outputs with no explicit Field link; implied values are contract gaps.
+  Link command inputs and outputs to their Fields and calls to the operations or procedures they run. The surrounding prose links the definitions referenced by command arguments so Prosiform can include them in the bundle. Each call states its selections, conditions, retries and result handling. The called operation defines its inputs and outputs.
 
 - **Rule homes.**
   [Rule ownership](#single-responsibility) places a rule in the field or outcome it constrains, the procedure step it binds, or the applicable file-type section below. Operation inputs name the evidence that the caller must supply for those preconditions.
@@ -136,12 +132,12 @@ These rules apply to mode and protocol procedures and artifact operations.
 These rules govern named command and access specifications. Procedural operations follow Procedure and Artifacts below.
 
 - **Spec layout.**
-  A named `###` specification under Commands owns one raw HTML `<big><pre>…</pre></big>` invocation. Open with an imperative instruction combining the action, each linked provided output and its recipient. A single prose condition or detail item accompanies the preamble as unbulleted text before the invocation; related sentences may qualify one action. Multi-item detail lists follow the invocation box. Other unbulleted context and the REST gap for GraphQL precede the invocation. Long shell invocations use token-boundary continuations and readable option/value groups, preserving required quoting, operators and argument order. Encode terminal backslashes as `&#92;` so rendering preserves the literal continuation and one line break.
+  Open with an imperative instruction naming the action, each linked result and its recipient. Put preconditions, input links and any REST gap before the standalone command. Put multi-item details after the command. Preserve literal shell quoting, operators and argument order on the command line.
 
 - **One command.**
   Each invocation exposes one command or access action. Put sequencing, branching, repetition and readback in the governing procedure. A working-directory prefix and output-filter pipeline belong to the command they serve. Optional flags for one command share its invocation.
 - **One home.**
-  A command specification lives with the artifact that owns its subject, or with the mode for skill maintenance and work spanning artifacts. Callers Run its named link directly. A kind supplies only its additional selections to a common operation.
+  A command specification lives with the artifact that owns its subject, or with the mode for skill maintenance and work spanning artifacts. It is written in the step that runs it, or is an operation in that file's procedure section where several steps, another file's steps or other text reach it. Callers link the operation by name. A kind supplies only its additional selections to a common operation.
 
 - **Direction.**
   The calling step names the operation it applies. Its invocation does not name that caller.
@@ -152,7 +148,7 @@ These rules govern named command and access specifications. Procedural operation
   A command that creates a worktree or other lasting location takes a path its caller composes. Its specification cites the field that places that kind and states that the path resolves against the directory the command runs in.
 
 - **Parameter placeholders.**
-  Command templates use descriptive `<input-name>` placeholders for variable identities, branches, paths, dates, filters and values, aligned with their contextual Field references. Contract-backed argument names are bold Markdown links with their [role title](rules.md#link-roles), `[**&lt;input-name&gt;**](#input-contract "○")`, inside the HTML block. Encode literal angle brackets in invocation payloads as `&lt;` and `&gt;`, including placeholder labels and shell operators, so they render as visible text. Other literal syntax remains literal. Quote variable paths, free text, refs, query strings, values that may contain shell metacharacters and values that may be empty; leave nonempty validated shell-safe numeric values and identifiers unquoted. An absent optional input omits its whole flag/value pair. Escape substituted values for their shell, URL, query or payload context. Keep required literals, enum values, field names and installed script paths literal. State optional and repeated-argument usage beside the command. JSON templates preserve the required value types.
+  Link each descriptive placeholder to its Field as `[<input-name>](#input-contract)`. Quote paths, free text, refs, query strings and values that can contain shell metacharacters or be empty. Leave validated shell-safe numeric values and identifiers unquoted. An absent optional input omits its flag and value. Escape substituted values for their shell, URL, query or payload context. Keep required literals, enum values, field names and installed script paths literal. State optional and repeated-argument usage beside the command. JSON templates preserve the required value types.
 - **Concrete examples.**
   Fields contracts own value formats and examples of values, payloads and outputs. Each command specification carries its generic linked invocation; its Fields supply the format examples. Write field examples on the same source line as their description, as `eg` followed by an inline code span, using separate spans for multiple values and compact JSON for payloads. Structural templates, formatting specimens and diagrams use fenced blocks. Deduplicate examples of the same format. Examples illustrate shape, not defaults or the current target.
 
@@ -166,7 +162,7 @@ These rules govern named command and access specifications. Procedural operation
 Read this before adding or changing a mode, applying [SOLID](#solid).
 
 - **Orchestration.**
-  Modes coordinate; artifact operations perform and validate work on their own subject. Mode procedures select scope, call artifact operations or command specifications, route findings and user decisions, and coordinate changes across artifacts. A procedure managing several artifacts belongs in a mode. Skill maintenance and commands spanning artifacts have specifications in the mode’s Commands section.
+  Modes coordinate; artifact operations perform and validate work on their own subject. Mode procedures select scope, call artifact operations or command specifications, route findings and user decisions, and coordinate changes across artifacts. A procedure managing several artifacts belongs in a mode. Skill maintenance and commands spanning artifacts have specifications in the mode’s procedure.
 
 - **One goal.**
   A mode follows [Single Responsibility](#single-responsibility).
@@ -181,7 +177,7 @@ Read this before adding or changing a mode, applying [SOLID](#solid).
 - **Body files.**
   A file that populates a body is named `<subject>-body.md`. The mode owns how many of that subject a request becomes.
 - **Other modes.**
-  Invoke another mode with Follow, naming the selected scope and the whole mode or exact child subsection. Apply calls artifact operations; Follow calls protocols and local child procedures; Run calls command specifications. A subsection call executes that subsection only. Calls are sequential unless concurrency is explicit: finish the called work, then resume with its result; a blocker provides control to the caller.
+  Link the selected mode, protocol, operation or exact local subsection and name the caller's scope. Use the verb in a linked action name as the step's verb. Introduce a noun-led procedure name with an appropriate verb, such as Follow. A subsection call executes that subsection only. Calls are sequential unless concurrency is explicit. Finish the called work, then resume with its result. A blocker provides control to the caller.
 
 - **No spare parts.**
   A mode does not carry an outcome, a procedure unit, or a command its procedure never uses.
@@ -255,7 +251,7 @@ Read this before adding or changing an artifact, applying [SOLID](#solid).
 - **Common file.**
   Apply [Open-Closed](#open-closed) to each body family. A kind's table, title and specific checks live in its file; the common file holds the rules every body shares.
 - **Operations.**
-  Every procedural sequence occupies a named `###` subsection under Operations, including a kind's population path. Operations itself contains no steps; incorporate any overarching sequence into the named operations that perform its constituent work. Omit Operations when the artifact has no operation. Each subsection uses an [opening](#procedure) and numbered heading steps. A kind step links to the common procedure unit it uses and adds only the further population. It does not copy the shared rules.
+  Every procedural sequence occupies a named `###` subsection under Operations, including a kind's population path. A command specification standing as an operation of its own holds its one command and no steps. Operations itself contains no steps; incorporate any overarching sequence into the named operations that perform its constituent work. Omit Operations when the artifact has no operation. Each subsection uses an [opening](#procedure) and numbered heading steps. A kind step links to the common procedure unit it uses and adds only the further population. It does not copy the shared rules.
 - **Operation steps.**
   Address instructions directly to the agent, following the [procedure rules](#procedure).
 - **Population conditions.**
@@ -270,7 +266,7 @@ Read this before adding or changing an artifact, applying [SOLID](#solid).
   Put each action’s preconditions and refusals at its owning operation or command specification. Shared conditions have one home; callers retain only their applicable selection, authorization or evidence transition. A rule binding every artifact belongs in this section.
 
 - **Sections.**
-  An artifact takes the [sections](#sections) its column declares. Commands holds named specifications; Operations holds substantive numbered procedures.
+  An artifact takes the [sections](#sections) its column declares. Operations holds substantive numbered procedures and the command specifications its steps run.
 
 ## References
 
@@ -279,7 +275,7 @@ Read this before adding or changing a reference, applying [SOLID](#solid).
 - **Support.**
   A reference is an ad hoc document that supports the process. It is neither a mode nor an artifact.
 - **Shape.**
-  It follows the shared sections above. It does not use Procedure, Fields, Operations, Commands, and Outcomes.
+  It follows the shared sections above. It does not use Procedure, Fields, Operations and Outcomes.
 - **Cited only.**
   A reference is only ever referred to. It cites neither a mode nor an artifact.
 - **Names.**

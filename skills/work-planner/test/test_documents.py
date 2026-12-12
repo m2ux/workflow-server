@@ -12,23 +12,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'scripts'))
 import check_skill_files as checker
-from test_kind_operations import KIND, registration, registration_lines, selections
+from test_kind_operations import CALL, KIND, registration, registration_lines, selections
 
 
 def executable_scripts(paths):
-    """Scripts in cited HTML operations selected by the installed declaration."""
+    """Scripts in cited operations selected by the installed declaration."""
     _, called = checker.citations(paths)
     run = set()
     for path in paths:
         lines, fenced, headings = checker.scan(path)
         entry = checker.contract(path, {})
-        if not entry or entry.get('commands') != 'html':
+        if not entry or entry.get('commands') not in ('html', 'span'):
             continue
-        for start, title in checker.specifications(headings, checker.held_section(entry)):
-            end = checker.heading_end(headings, start, 3, len(lines))
-            if not called.get(path, {}).get(checker.anchor_of(title)):
+        for start, level, title in checker.specifications(lines, headings, entry):
+            end = checker.heading_end(headings, start, level, len(lines))
+            if not checker.in_step(headings, start) and not called.get(path, {}).get(checker.anchor_of(title)):
                 continue
-            for first, last in checker.scan_blocks(lines).invocations:
+            blocks = checker.scan_blocks(lines)
+            ranges = ((index, index) for index in blocks.spans) if entry['commands'] == 'span' else blocks.invocations
+            for first, last in ranges:
                 if not (start < first <= last < end):
                     continue
                 for line in lines[first:last + 1]:
@@ -68,8 +70,10 @@ class DocumentInterfaces(unittest.TestCase):
             if section is None:
                 continue
             end = checker.heading_end(headings, section, 2, len(lines))
+            # A command specification keeps its subject's file whatever runs it.
+            held = {start for start, _, _ in checker.specifications(lines, headings, checker.contract(path, {}))}
             for start, depth, title in headings:
-                if section < start < end and depth == 3:
+                if section < start < end and depth == 3 and start not in held:
                     references[(path.resolve(), checker.anchor_of(title))] = []
         for path in paths:
             lines, fenced, _ = checker.scan(path)
@@ -112,19 +116,20 @@ class DocumentInterfaces(unittest.TestCase):
     def test_artifact_operations_bind_arguments_at_their_use_and_consecutive_steps(self):
         for path in sorted((ROOT / 'artifacts').glob('*.md')):
             lines, fenced, headings = checker.scan(path)
-            payload = checker.scan_blocks(lines).html_lines
+            payload = checker.scan_blocks(lines).spans
             entry = checker.contract(path, {})
             self.assertEqual(entry.get('steps'), 'headings')
+            held = checker.specification_spans(lines, headings, entry)
             section = None
             for position, (start, level, title) in enumerate(headings):
                 if level == 2:
                     section = title
-                if section != entry['procedures'] or level != 3:
+                if section != entry['procedures'] or level != 3 or start in held:
                     continue
                 with self.subTest(file=path.name, operation=title):
                     end = next((i for i, depth, _ in headings[position + 1:] if depth <= 3), len(lines))
                     body = [lines[i] for i in range(start + 1, end)
-                            if not fenced[i] and i not in payload]
+                            if not fenced[i] and i not in payload and i not in held]
                     steps = [(i, name) for i, depth, name in headings
                              if start < i < end and depth == 4 and checker.HEADING_STEP.match(name)]
                     self.assertGreaterEqual(len(title.split()), 2)
@@ -133,16 +138,8 @@ class DocumentInterfaces(unittest.TestCase):
                     self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
                     self.assertFalse(any(re.match(r'^\d+\. ', line) for line in body))
                     self.assertFalse(any(re.match(r'^\*\*(?:Inputs|Outputs):', line) for line in body))
-                    contracts = [(target, role) for i, target, role, _ in checker.role_links(lines, fenced)
-                                 if start < i < end and (i in payload or not checker.HEADING.match(lines[i]))]
-                    inputs = {target for target, role in contracts if role == 'input'}
-                    arguments = [(match[2], checker.link_role(match)) for i in range(start + 1, end)
-                                 if i in payload for match in checker.ARGUMENT_LINK.finditer(lines[i])]
-                    self.assertTrue(all(role in ('input', 'output', 'operation') for _, role in arguments),
-                                    'an executable annotation has no role')
-                    self.assertLessEqual({target for target, role in arguments if role == 'input'}, inputs)
-                    self.assertFalse(any(role in ('input', 'output') for _, role in contracts),
-                                     'nested procedures carry no duplicate I/O contract')
+                    self.assertFalse(any(i in payload and i not in held for i in range(start + 1, end)),
+                                     'a command belongs to a specification in its running step')
                     self.assertFalse(any(re.match(r'^(?:\d+\. |\- )\*\*', line) for line in body))
                     self.assertFalse(any(line.startswith(('Result:', '**Result:')) for line in body))
 
@@ -241,8 +238,8 @@ class DocumentInterfaces(unittest.TestCase):
             fixture = Path(directory)
             (fixture / 'guidelines.md').write_text(
                 '# Guidelines\n\n## Sections\n\n| Option | artifacts |\n| --- | --- |\n'
-                '| sections | Operations, Commands, Fields |\n| procedures | Operations |\n'
-                '| steps | headings |\n| commands | html |\n| specifications | Commands |\n')
+                '| sections | Operations, Fields |\n| procedures | Operations |\n'
+                '| steps | headings |\n| commands | html |\n')
             path = fixture / 'artifacts/control.md'
             path.parent.mkdir()
             path.write_text("""# Script Evidence
@@ -255,9 +252,7 @@ class DocumentInterfaces(unittest.TestCase):
 
 Run [Run Selected Tool](#run-selected-tool).
 
-## Commands
-
-### Run Selected Tool
+##### Run Selected Tool
 
 <big><pre>python3 skills/work-planner/scripts/live.py</pre></big>
 
@@ -290,10 +285,9 @@ Run [Run Selected Tool](#run-selected-tool).
 
 
 SYNC_EPIC_CALL = re.compile(
-    r'\b[Rr]un\s+\[Sync Epic\]\(')
+    r'(?:^\s*(?:-\s+)?|[,:;.!?]\s+|\b(?:then|and|or)\s+)\[Sync Epic\]\(')
 
 
-CALL_LINK = re.compile(r'\[[^\]]*\]\(([^)\s]*)\s+"ƒ"\)')
 # The field links naming the inputs an initiative branch is read from.
 INITIATIVE_FIELDS = ('#initiative-record', '#pull-request-records')
 # A call scoped to a hot-fix or a task issue reaches no initiative, so it names no initiative input.
@@ -321,23 +315,23 @@ def callables():
 
 def calls(path, line):
     """The (file, anchor) each call link on a line reaches."""
-    for target in CALL_LINK.findall(line):
+    for _, target in CALL.findall(line):
         file, _, anchor = target.partition('#')
         yield Path(file).name if file else path.name, anchor
 
 
 def initiative_inputs():
     """The inputs each callable needs, derived from the documents: a command block running sync.py for an epic
-    needs the initiative record and one for an initiative its pull request records; an operation reading its own
-    Initiative Record field needs that record; and a callable calling one that needs an input needs it too."""
+    needs the initiative record and one for an initiative its pull request records. Branch operations reading
+    their merge target need the initiative record. Callers pass the inputs their operations need."""
     found = callables()
     needs = {}
     for key, (path, body) in found.items():
         text = '\n'.join(line for _, line in body)
-        if "sync.py '[**&lt;epic-json-file&gt;**]" in text or (key[1] != 'initiative-record'
-                                                              and '](#initiative-record)' in text):
+        reads_merge_target = key[0] == 'delivery-branches.md' and 'merge target' in text and '](#initiative-record)' in text
+        if "sync.py '[<epic-json-file>]" in text or reads_merge_target:
             needs.setdefault(key, set()).add('#initiative-record')
-        if "sync.py '[**&lt;initiative-json-file&gt;**]" in text:
+        if "sync.py '[<initiative-json-file>]" in text:
             needs.setdefault(key, set()).add('#pull-request-records')
     changed = True
     while changed:
@@ -363,16 +357,15 @@ class InitiativeInputs(unittest.TestCase):
         found = 0
         for path in self.documents():
             lines = checker.scan(path)[0]
-            for first, last in checker.scan_blocks(lines).invocations:
-                block = '\n'.join(lines[first:last + 1])
+            for first, block in checker.scan_blocks(lines).spans.items():
                 if 'scripts/sync.py' not in block:
                     continue
                 where = f'{path.relative_to(ROOT)}:{first + 1}'
                 with self.subTest(block=where):
-                    if "sync.py '[**&lt;epic-json-file&gt;**]" in block:
+                    if "sync.py '[<epic-json-file>]" in block:
                         found += 1
                         self.assertIn('--initiative', block)
-                    elif "sync.py '[**&lt;initiative-json-file&gt;**]" in block:
+                    elif "sync.py '[<initiative-json-file>]" in block:
                         found += 1
                         self.assertIn('--prs', block)
         self.assertGreaterEqual(found, 5)
@@ -406,7 +399,7 @@ class EpicDeliveryCallers(unittest.TestCase):
         for path in sorted(ROOT.rglob('*.md')):
             lines, fenced, headings = checker.scan(path)
             steps = checker.procedure_spans(lines, fenced, headings, checker.contract(path, {}))
-            payload = checker.scan_blocks(lines).html_lines
+            payload = checker.scan_blocks(lines).spans
             for index, line in enumerate(lines):
                 if index in steps and not fenced[index] and index not in payload and SYNC_EPIC_CALL.search(line):
                     found.append((f'{path.relative_to(ROOT)}:{index + 1}', line))
@@ -431,7 +424,7 @@ class EpicDeliveryCallers(unittest.TestCase):
             if 'test' in path.relative_to(ROOT).parts:
                 continue
             for number, line in enumerate(path.read_text().splitlines(), 1):
-                if re.search(r'Run \[Sync Initiative\]\(', line):
+                if any(name == 'Sync Initiative' for name, _ in CALL.findall(line)):
                     found.append((f'{path.relative_to(ROOT)}:{number}', line))
         self.assertTrue(found)
         for where, line in found:
@@ -459,11 +452,11 @@ class EpicDeliveryCallers(unittest.TestCase):
             'When [Sync Epic](x.md) reports an epic base unmerged'))
         self.assertIsNone(SYNC_EPIC_CALL.search(
             'When the preceding Sync Epic call reports a row done'))
-        for verb in ('Apply', 'Reapply', 'Repeat', 'Repeating'):
+        for verb in ('Run', 'Reapply', 'Repeat', 'Repeating'):
             self.assertIsNone(SYNC_EPIC_CALL.search(
                 f'{verb} [Sync Epic](x.md) with the saved epic.'))
         self.assertIsNotNone(SYNC_EPIC_CALL.search(
-            'Run [Sync Epic](x.md) with the saved epic bases.'))
+            '[Sync Epic](x.md) with the saved epic bases.'))
 
 
 WORK_PRIORITY = ROOT / 'artifacts' / 'work-priority.md'
@@ -637,7 +630,7 @@ class TestPlanHome(unittest.TestCase):
 
 
 PROPOSALS_BOARD = ROOT / 'artifacts' / 'proposals-board.md'
-BOARD_SECTIONS = ('Select Proposals Board', 'Create Proposals Board', 'Find Proposals Board')
+BOARD_SECTIONS = ('Select Proposals Board', 'Create Proposals Board')
 
 
 class ProposalsBoardHome(unittest.TestCase):
@@ -645,7 +638,7 @@ class ProposalsBoardHome(unittest.TestCase):
     neither it nor Proposal."""
 
     def test_proposals_board_holds_its_operations_and_command(self):
-        titles = {title for _, depth, title in checker.scan(PROPOSALS_BOARD)[2] if depth == 3}
+        titles = {title for _, depth, title in checker.scan(PROPOSALS_BOARD)[2] if depth >= 3}
         self.assertLessEqual(set(BOARD_SECTIONS), titles)
 
     def test_no_other_file_holds_them(self):
@@ -685,7 +678,7 @@ class ProposalsBoardHome(unittest.TestCase):
                                 ('modes/propose-mode.md', 'create-proposals-board'),
                                 ('modes/sync-mode.md', 'create-proposals-board')):
             with self.subTest(file=name, operation=operation):
-                self.assertIn(f'(../artifacts/proposals-board.md#{operation} "ƒ")', (ROOT / name).read_text())
+                self.assertIn(f'(../artifacts/proposals-board.md#{operation})', (ROOT / name).read_text())
 
 
 DECLARATIONS = ('config/branches', 'config/required-criteria.json')

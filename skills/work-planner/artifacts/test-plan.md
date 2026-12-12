@@ -2,17 +2,17 @@
 
 The checks a task pull request's body records against the criteria they observe, the evidence of each result, and when the plan has passed. [testplan](../scripts/testplan.py) implements reading the plan into rows, whether it has passed and the criteria it claims.
 
-## Commands
+## Operations
 
 ### Check Test Plan
 
-Check one pull request's Test Plan section against [Plan Table](#plan-table) and provide [Plan Finding](#plan-finding "●") to the requester.
+Check one pull request's Test Plan section against [Plan Table](#plan-table) and provide [Plan Finding](#plan-finding) to the requester.
 
 Exit 1 means the section is absent or unreadable.
 
-<big><pre>
-[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/testplan.py '[**&lt;pull-request-json-file&gt;**](#pull-request-record "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [pull request json file](#pull-request-record).
+
+`[<workspace>](#workspace)/scripts/sbx python3 [<workspace>](#workspace)/skills/work-planner/scripts/testplan.py '[<pull-request-json-file>](#pull-request-record)'`
 
 ## Fields
 

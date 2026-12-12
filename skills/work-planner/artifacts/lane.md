@@ -2,58 +2,50 @@
 
 A board-wide delivery lane, its task assignments and the units a request admits.
 
-## Commands
+## Operations
 
 ### Read Lane Assignments
 
-Read raw task-table Lane cells through the Lane module and provide [Assignment Read Result](#assignment-read-result "●") to the requester.
+Read raw task-table Lane cells through the Lane module and provide [Assignment Read Result](#assignment-read-result) to the requester.
 
-<big><pre>
-"[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 "[**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/lane.py" read '[**&lt;epic-body-file&gt;**](#epic-body-file "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic body file](#epic-body-file).
+
+`"[<workspace>](#workspace)/scripts/sbx" python3 "[<workspace>](#workspace)/skills/work-planner/scripts/lane.py" read '[<epic-body-file>](#epic-body-file)'`
 
 - Read each task's bare [Index](#index) from its Lane cell, independently of work-item links. An empty cell is unlaned. Malformed cells produce findings and no assignment; a missing Lane column produces an empty assignment map.
 - JSON result commands exit 1 when `problems` is nonempty and 0 otherwise. Argument or input failures can exit before providing a JSON result.
 
 ### Write Lane Assignments
 
-Write confirmed assignments while preserving other body content and provide [Output Body](#output-body "●") to the requester. Refuse unknown task ids or malformed resulting cells. The requester validates the complete body and dependencies before publication.
+Write confirmed assignments while preserving other body content and provide [Output Body](#output-body) to the requester. Refuse unknown task ids or malformed resulting cells. The requester validates the complete body and dependencies before publication.
 
-<big><pre>
-"[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 "[**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/lane.py" assign &#92;
-  '[**&lt;epic-body-file&gt;**](#epic-body-file "○")' &#92;
-  --map '[**&lt;confirmed-map-file&gt;**](#confirmed-map "○")' &#92;
-  --out '[**&lt;output-body-path&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic body file](#epic-body-file), [confirmed map file](#confirmed-map).
+
+`"[<workspace>](#workspace)/scripts/sbx" python3 "[<workspace>](#workspace)/skills/work-planner/scripts/lane.py" assign '[<epic-body-file>](#epic-body-file)' --map '[<confirmed-map-file>](#confirmed-map)' --out '[<output-body-path>](#output-body)'`
 
 ### Validate Lane Unit
 
-Report a unit's common lane or assignment findings and provide [Unit Lane Result](#unit-lane-result "●") to the requester.
+Report a unit's common lane or assignment findings and provide [Unit Lane Result](#unit-lane-result) to the requester.
 
-<big><pre>
-"[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 "[**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/lane.py" check &#92;
-  '[**&lt;epic-body-file&gt;**](#epic-body-file "○")' &#92;
-  --unit '[**&lt;task-ids&gt;**](#unit-task-ids "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic body file](#epic-body-file), [task ids](#unit-task-ids).
+
+`"[<workspace>](#workspace)/scripts/sbx" python3 "[<workspace>](#workspace)/skills/work-planner/scripts/lane.py" check '[<epic-body-file>](#epic-body-file)' --unit '[<task-ids>](#unit-task-ids)'`
 
 - Validate the complete selected unit under [Unit Consistency](#unit-consistency). Findings from other rows remain in the result.
-- Use the result and exit behavior of [Read Lane Assignments](#read-lane-assignments "ƒ"); `lane: null` alone does not establish a valid unlaned unit.
+- Use the result and exit behavior of [Read Lane Assignments](#read-lane-assignments); `lane: null` alone does not establish a valid unlaned unit.
 
 ### Evaluate Lane Admission
 
-Report whether the request admits a valid unit and provide [Admission Result](#admission-result "●") to the requester.
+Report whether the request admits a valid unit and provide [Admission Result](#admission-result) to the requester.
 
 Omit the lane option when the request supplies none.
 
-<big><pre>
-"[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 "[**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/lane.py" admit &#92;
-  '[**&lt;epic-body-file&gt;**](#epic-body-file "○")' &#92;
-  --unit '[**&lt;task-ids&gt;**](#unit-task-ids "○")' &#92;
-  --lane '[**&lt;lane-index&gt;**](#requested-index "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic body file](#epic-body-file), [task ids](#unit-task-ids), [lane index](#requested-index).
+
+`"[<workspace>](#workspace)/scripts/sbx" python3 "[<workspace>](#workspace)/skills/work-planner/scripts/lane.py" admit '[<epic-body-file>](#epic-body-file)' --unit '[<task-ids>](#unit-task-ids)' --lane '[<lane-index>](#requested-index)'`
 
 - Apply [Admission](#admission) to the selected unit. Findings from other rows remain visible.
-- Use the result and exit behavior of [Read Lane Assignments](#read-lane-assignments "ƒ"). An admitted unit can coexist with an unrelated row finding, so inspect both `admitted` and `problems`.
+- Use the result and exit behavior of [Read Lane Assignments](#read-lane-assignments). An admitted unit can coexist with an unrelated row finding, so inspect both `admitted` and `problems`.
 
 ## Fields
 

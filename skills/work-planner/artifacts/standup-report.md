@@ -14,7 +14,7 @@ Require the complete [Issue Link Snapshot](#issue-link-snapshot).
 
 #### 2. Render Window Progress
 
-Run [Summarise Progress](#summarise-progress "ƒ") for the selected reporting window.
+[Summarise Progress](#summarise-progress) for the selected reporting window.
 
 #### 3. Provide Unresolved Initiatives
 
@@ -27,34 +27,24 @@ If initiative references remain unresolved, provide them for the caller to suppl
 
 #### 5. Render Final Report
 
-Run [Summarise Progress](#summarise-progress "ƒ") with the same inputs and the paragraph file as `--summary`.
+[Summarise Progress](#summarise-progress) with the same inputs and the paragraph file as `--summary`.
 
 #### 6. Provide Report Findings
 
 - Provide [Report Result](#report-result) with the report and separate unresolved findings.
 - The report must meet [Fields](#fields).
 
-## Commands
-
 ### Summarise Progress
 
-Print the standup from supplied board items, pull request records and their issue-link snapshot and provide [Report Result](#report-result "●") to the requester.
+Print the standup from supplied board items, pull request records and their issue-link snapshot and provide [Report Result](#report-result) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/progress.py &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-link-snapshot "○")' &#92;
-  --since [**&lt;window-start-date&gt;**](#report-selection "○") &#92;
-  --initiative [**&lt;initiative-filter&gt;**](#report-selection "○") &#92;
-  --initiatives '[**&lt;initiative-json-file&gt;**](#initiative-records "○")' &#92;
-  --summary '[**&lt;management-paragraph-file&gt;**](#management-file "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [board items file](#board-items), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-link-snapshot), [management paragraph file](#management-file).
 
-- Select the reporting [window](#scope) from the supplied [Report Selection](#report-selection "○").
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/progress.py --items '[<board-items-file>](#board-items)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-link-snapshot)' --since [<window-start-date>](#report-selection) --initiative [<initiative-filter>](#report-selection) --initiatives '[<initiative-json-file>](#initiative-records)' --summary '[<management-paragraph-file>](#management-file)'`
+
+- Select the reporting [window](#scope) from the supplied [Report Selection](#report-selection).
 - An initiative filter can be `I08` or `owner/repo:I08`.
-- Pass each supplied off-board [initiative record](#initiative-records "○") as a separate argument after `--initiatives`.
+- Pass each supplied off-board [initiative record](#initiative-records) as a separate argument after `--initiatives`.
 
 - The optional flags may be combined or omitted. Omitting all four uses the default window and all initiatives with no off-board records or management paragraph. **Example combinations:** a focused report can use `--since 2026-09-21 --initiative I08`; resolving an off-board initiative adds `--initiatives issue-946.json`; the final report adds `--summary summary.txt` to the same inputs.
 

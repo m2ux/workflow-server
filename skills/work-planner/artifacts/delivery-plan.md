@@ -2,37 +2,28 @@
 
 The available units, held units, blocked work and merge candidates for one board.
 
-## Commands
+## Operations
 
 ### Compute Available Work
 
-Compute available work from supplied board and delivery snapshots and provide [Plan Report](#plan-report "●") and [Dispatch Export](#dispatch-export "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Compute available work from supplied board and delivery snapshots and provide [Plan Report](#plan-report) and [Dispatch Export](#dispatch-export) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/deliver.py &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-link-snapshot "○")' &#92;
-  --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
-  --bases '[**&lt;epic-base-names&gt;**](#epic-base-names "○")' &#92;
-  --engineering '[**&lt;engineering-worktree&gt;**](#engineering-worktree "○")' &#92;
-  --lane [**&lt;lane-index&gt;**](#requested-lane "○") &#92;
-  --dispatch-plan '[**&lt;dispatch-export-file&gt;**](#dispatch-export-path "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-link-snapshot), [checkout](#project-checkout), [epic base names](#epic-base-names), [engineering worktree](#engineering-worktree), [lane index](#requested-lane), [dispatch export file](#dispatch-export-path).
 
-- Include each supplied [Off-Board Issues](#off-board-issues "○") file with `--others`.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --items '[<board-items-file>](#board-items)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-link-snapshot)' --project '[<checkout>](#project-checkout)' --bases '[<epic-base-names>](#epic-base-names)' --engineering '[<engineering-worktree>](#engineering-worktree)' --lane [<lane-index>](#requested-lane) --dispatch-plan '[<dispatch-export-file>](#dispatch-export-path)'`
+
+- Include each supplied [Off-Board Issues](#off-board-issues) file with `--others`.
 
 - Read each row’s own links from the epic body to determine whether its work is under way.
 
 - Fetch the project checkout’s remote epic bases, [initiative branches](delivery-branches.md#initiative-branches) and long-lived branches before reading producer outputs against them.
-- Initiative branches are read from the initiatives in [Board Items](#board-items "○") and [Off-Board Issues](#off-board-issues "○"). An initiative in neither declares none, unless a pull request titled with its prefix has one of its initiative branches, `i07/<long-lived>`, as base or head: then its initiative branches are unread, and its units are withheld, as the `unresolvable` line states, and its handoff blocked. `initiative_branch.declared_for` implements it.
+- Initiative branches are read from the initiatives in [Board Items](#board-items) and [Off-Board Issues](#off-board-issues). An initiative in neither declares none, unless a pull request titled with its prefix has one of its initiative branches, `i07/<long-lived>`, as base or head: then its initiative branches are unread, and its units are withheld, as the `unresolvable` line states, and its handoff blocked. `initiative_branch.declared_for` implements it.
 - Read each free row’s work-item file from the supplied engineering worktree.
-- Use `--date` to override the [record date](#record-date "○").
+- Use `--date` to override the [record date](#record-date).
 - Omit `--lane` when the run names no lane. Offered units must meet [Admission](lane.md#admission).
 - Omit `--dispatch-plan` when no dispatch export is requested.
 
-- The computation runs [Evaluate Lane Admission](lane.md#evaluate-lane-admission "ƒ") internally for each derived free unit under [Admission](lane.md#admission). The requester decides holds and dispatch, and supplies missing evidence for another pass.
+- The computation runs [Evaluate Lane Admission](lane.md#evaluate-lane-admission) internally for each derived free unit under [Admission](lane.md#admission). The requester decides holds and dispatch, and supplies missing evidence for another pass.
 
 ## Fields
 
