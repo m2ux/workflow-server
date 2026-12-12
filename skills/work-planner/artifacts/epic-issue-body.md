@@ -176,7 +176,7 @@ Command values follow [workspace](#workspace), [epic json file](#epic-record), [
 `cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --epic '[<epic-json-file>](#epic-record)' --release [<task-ids>](#task-selection) --engineering '[<engineering-worktree>](#engineering-worktree)' --fix '[<output-body-file>](#output-body)'`
 
 - The file is the task id in lowercase within that folder, as [Task ids](#task-delivery) defines.
-- Refuse a row when its planning folder contains no matching work-item file or its README does not link that file.
+- Require the work item and its valid [File Inventory](work-item.md#file-inventory), both registered in the planning folder's [Artifacts table](planning-record.md#artifacts).
 - A call naming some rows of a joined unit and not the others is refused.
 
 - `<task-ids>` is a comma-separated list of task ids.
@@ -308,7 +308,7 @@ Each task's delivery state consists of its Task-cell references, reservation or 
 
 - **Task ids.**
   - An unreserved task awaiting its pull request links its file in the planning record: `[W01](…/w01.md)`. The file name is the task id in lower case.
-  - Every link on a task row names that row's id, and the row carries one delivery per long-lived branch its unit changes. A reserved task links only its planning folder: `[W01](…/2026-10-06-943-i07-e00-w01-queue-plan/)`. Every row of a joined unit links the one folder its first row names. The folder's README links each work-item file by the name the row's link carries. Releasing the reservation points the row to that file.
+  - Every link on a task row names that row's id, and the row carries one delivery per long-lived branch its unit changes. A reserved task links only its planning folder: `[W01](…/2026-10-06-943-i07-e00-w01-queue-plan/)`. Every row of a joined unit links the one folder its first row names. Releasing the reservation points the row to its work-item file.
   - Once a pull request is open, its link replaces the planning link: `[W01](…/pull/950)`. A unit changing two long-lived branches links the pull request on each: `[W01](…/pull/950), [W01](…/pull/951)`. Further delivery work on one of those branches gets another task row under Task grain. Joined rows each link their shared pull request. A file pushed to the [planning-records branch](delivery-branches.md#planning-records-branch) is linked by its commit: `[W01](…/commit/b41c0bf…)`.
   - The task is delivered when a linked pull request has merged, or its id links a commit and no pull request.
   - A link to an open pull request does not deliver the task.

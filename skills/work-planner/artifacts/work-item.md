@@ -8,24 +8,22 @@ The local plan for one task's work.
 
 One task's local implementation plan.
 
-#### 1. Populate Work Item File
+#### 1. Populate Work Item Files
 
 - Write the [Template](#template) from [Task Context](#task-context) at the destination in [Work Item File](#work-item-file).
 - Its name and content must meet [Identity](#identity) and [Sections](#sections).
-- The supplied files must meet [Component](#component).
+- Write the supplied exact files to the adjacent [File Inventory](#file-inventory).
 - The test row must meet [Test Coverage](pull-request-body.md#test-coverage), using the supplied criteria without copying them into the file.
 
 #### 2. Provide Populated Work Item
 
-Provide [Work Item File](#work-item-file) with its path for registration in the planning record.
+Provide [Work Item File](#work-item-file) and [File Inventory](#file-inventory) for registration in the planning record.
 
 ## Fields
 
 ### Template
 
 ````markdown
-**Component:** {{The long-lived branch and path of each file this task's implementation changes, separated by commas}}
-
 ## Overview
 
 {{What this task delivers and why.}}
@@ -51,20 +49,19 @@ Provide [Work Item File](#work-item-file) with its path for registration in the 
 
 ### Identity
 
-One file per task, named for its id in lowercase, such as `w01.md`: the name the epic row's link carries once its reservation is released. The record's README links each file by that name, and releasing the row refuses a record that does not hold it. The file names no other task and carries no acceptance criteria, Coverage, dependency or Joins; those belong to the epic table.
+One Markdown file per task, named for its id in lowercase, such as `w01.md`. The epic row links this name once its reservation is released. The file names no other task and carries no acceptance criteria, Coverage, dependency or Joins, which belong to the epic table.
 
-### Component
+### File Inventory
 
-One declaration line ahead of the first heading, listing each file the Implementation part changes as `<long-lived branch>:<path>`, separated by commas: the [long-lived branch](delivery-branches.md#branches) that holds it and the path to it there, such as `workspace:skills/work-planner/scripts/deliver.py, workspace:skills/work-planner/test/test_deliver.py`.
+Each work item owns a UTF-8 JSON array of strings beside its Markdown file. The inventory name replaces `.md` with `.files.json`, so `w01.md` pairs with `w01.files.json`.
 
-- A task that creates a file names the path it creates.
-- The long-lived branches decide which of an epic's bases the task's unit changes, as [Task Branches](delivery-branches.md#task-branches) states.
-- Each entry is one file, never a directory, since the dependency check groups an epic's rows into candidate units, and pairs rows of different epics as contending, by any file they share.
+- The array must list each file Implementation changes or creates as one exact `<branch>:<path>` entry. The [long-lived branch](delivery-branches.md#branches) starts with a letter. The path is relative to its root, with no whitespace, directory or glob. For example, `["workspace:src/plan.py", "engineering:artifacts/planning/record/design.md"]`.
+- Repeated strings count once in order of first occurrence. The [shared reader](../scripts/work_item_files.py) validates the array for the [dependency graph](dependency-graph.md#dependency-files) and the [delivery plan](delivery-plan.md#work-units).
+- The Markdown and inventory each have a row in the planning record's [Artifacts](planning-record.md#artifacts). A task row links its work item only once both files are [published](planning-record.md#publication-result).
 
 ### Sections
 
-- Component lists each file the Implementation part changes, meeting [Component](#component).
-- Overview states what the task delivers and why.
+- Overview opens the work item with what the task delivers and why.
 - Problem and Proposal must meet [Problem and Proposal](issue-body.md#problem-and-proposal); the Proposal starts with the scene.
 - Work Breakdown decomposes the work into parts, such as analysis, plan, implementation, review and test. Its columns are Part and Description. The test row names the checks required by the work.
 

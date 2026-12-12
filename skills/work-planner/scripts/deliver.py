@@ -34,10 +34,10 @@ branch itself. The producer epic's other rows and its closure gate nothing. Task
 other in Joins are one unit, and a unit is one session's work.
 
 A unit's lane comes from the raw Lane cells of its epic task table, read by lanes.read_lanes.
---lane names one opaque decimal index and admits that lane and unlaned units. Without --lane,
-only unlaned units are offered. The filter preserves the admitted units' order. A unit of a
-delivery-unit kind is unlaned. Malformed cells and joined units with different lanes produce invalid
-lines and exit 1; holds, blocked work and delivery evidence remain visible for every lane.
+--lane supplies the optional index described in artifacts/lane.md#admission. The filter preserves
+the admitted units' order. A unit of a delivery-unit kind is unlaned. Malformed cells and joined units
+with different lanes produce invalid lines and exit 1. Holds, blocked work and delivery evidence
+remain visible for every lane.
 
 Printed: a unit line for each admitted available unit, naming its lane or unlaned, the record folder
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
@@ -46,8 +46,9 @@ its initiative, given on the board or with --others, declares one for the base's
 in a Branch: line of its Overview, as initiative_branch.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry, or for a unit whose epic's initiative is unread, as
-initiative_branch.declared_for reads it, which is offered as no unit; an undeclared line for a row whose linked work item is unread or declares
-no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
+initiative_branch.declared_for reads it, which is offered as no unit; an undeclared line for a row
+with a missing or unreadable work item or an invalid inventory, or, in an epic of several bases,
+a file naming no long-lived branch with an epic base,
 naming why; a hold line for each reserved row; a blocked line for a free row whose dependencies are
 not delivered or whose joined task is unavailable; an output line for each producer output a row
 naming another epic's row was read for, naming the output, the consumer commit and whether it is
@@ -58,10 +59,9 @@ plan has passed and the issue's target is one a unit line could name; and an unr
 issue not given. A run that met an unresolvable entry, an undeclared row or kind issue, or an
 invalid lane unit exits 1.
 
-The epic bases a unit changes are those whose long-lived branch its rows' work items name. A free
-row links its work-item file, which --engineering, the checkout holding the planning records, gives
-to read; the file's declaration line names the long-lived branch and the path of each file it changes:
-  **Component:** workspace:skills/work-planner/scripts/deliver.py, main:src/index.ts
+The epic bases a unit changes are those whose long-lived branches its rows' file inventories name.
+A free row links its work item in the --engineering checkout. The work item's adjacent .files.json
+inventory names each branch and exact file path, as work_item_files.py reads them.
 The planning-records branch, engineering, takes direct pushes, as Planning-Records Branch in
 artifacts/delivery-branches.md states: it has no epic base, a base named for it is ignored, a pull request into one is no
 merge, and a unit whose rows declare a file on it pushes it. A unit declaring files on that branch
@@ -93,11 +93,11 @@ refused. --reserve reads the epic's Status from --items and refuses a unit Work 
 admit. --reserve sets one record folder as the single link of every row in a unit, the folder the
 unit's first task id and Description give it, which is the folder the unit line names. --release
 frees each row by replacing that folder link with its work-item file link, the task id in lower case
-inside the folder, and refuses a row whose folder in --engineering holds no such file or whose
-README does not link it. Both write the body to --fix and refuse a row linking a pull request or
-commit. The planning URL comes from --records or an existing planning link in the epic.
+inside the folder. Release requires the work item and valid file inventory, both linked in the
+record's README. Both write the body to --fix and refuse a row linking a pull request or commit.
+The planning URL comes from --records or an existing planning link in the epic.
 """
-from review_records import epic_check, load_records
+from review_records import epic_check, linked_record, load_records, rendered_markdown_lines
 
 import argparse
 import json
@@ -106,17 +106,18 @@ import sys
 from collections import Counter
 from datetime import date as day
 from pathlib import Path
+from stat import S_ISREG
 
 from board import Board, Outputs, epic_state, in_flight, linked_issue, units
 from title_tags import PR_REF, tags, title_name
 from initiative_branch import declarations, declared_for, epic_base, landing, merge_target
-from deps import BRANCH, read_components
+from work_item_files import inventory_path, read_inventories, read_inventory
 from lanes import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
 from priority import execution_key
 import testplan
 from statuses import DISPATCH, STATUSES, Changes, StatusField, board_items, label, status_of
-from body_text import AC, cell, hrefs, id_cell, join_sections, reservation, row, row_id, split_sections, table, Unreadable
+from body_text import AC, cell, cells, hrefs, id_cell, join_sections, reservation, row, row_id, split_sections, table, Unreadable
 from tooling import RECORDS_BRANCH, long_lived_names, origin_repository, undeclared
 from issue_records import ISSUE_URL, attach_links, issue_key, Key, records
 
@@ -159,11 +160,11 @@ def names(tag: str, text: str, ref: int, when: str) -> dict[str, str]:
 
 def changed_bases(unit: list[str], detail: dict, bases: list[str],
                   checkout: str) -> tuple[list[str], bool, bool, list[str]]:
-    """The epic bases a unit changes, as its rows' work items name the long-lived branch of each
+    """The epic bases a unit changes, as its rows' inventories name the long-lived branch of each
     declared file; whether it pushes the planning-records branch, which takes no base; whether that
     push is all it changes, with no row unplanned and no file on another branch; and each row
-    whose work item is unread or declares no file, or, in an epic of several bases, a file on none
-    of them, with why. A unit of an epic with one base, or none, changes those for any other file.
+    whose inventory is unreadable or invalid, or, in an epic of several bases, names a file on
+    none of them, with why. A unit of an epic with one base, or none, changes those for any other file.
     A row linking no work item is unplanned: its session writes the work item, so it changes every base."""
     items, missing = {}, []
     named = {landing(base) for base in bases}
@@ -177,11 +178,11 @@ def changed_bases(unit: list[str], detail: dict, bases: list[str],
             missing.append(f'{task}: {path} needs --engineering to be read')
         else:
             items[task] = Path(checkout) / path
-    components, problems = read_components(items)
+    inventories, problems = read_inventories(items)
     missing += problems
-    for task, declared in sorted(components.items()):
+    for task, declared in sorted(inventories.items()):
         for entry in declared:
-            branch = BRANCH.match(entry)[1]
+            branch = entry.split(':', 1)[0]
             if branch == RECORDS_BRANCH:
                 pushed = True
                 continue
@@ -559,18 +560,51 @@ def whole_units(header: list[str], data: list[list[str]], wanted: list[str]) -> 
     return found
 
 
+def artifact_links(text: str) -> str:
+    """The Artifact cells from the planning README's Artifacts table."""
+    _, sections = split_sections('\n'.join(rendered_markdown_lines(text)))
+    artifacts = next((lines for heading, lines in sections if heading == 'Artifacts'), [])
+    for index, line in enumerate(artifacts[:-1]):
+        header = cells(line)
+        if not line.startswith('|') or header[0] != 'Artifact':
+            continue
+        separator = artifacts[index + 1]
+        columns = cells(separator)
+        if (not separator.startswith('|') or len(header) != len(columns)
+                or not all(re.fullmatch(r':?-+:?', column) for column in columns)):
+            continue
+        rows = []
+        for row in artifacts[index + 2:]:
+            if not row.startswith('|'):
+                break
+            rows.append(cells(row)[0])
+        return '\n'.join(rows)
+    return ''
+
+
 def record_file(checkout: str, folder: str, task: str) -> str:
     """Why the record the folder URL names, in the checkout, cannot be linked for the task, or ''."""
     found = FOLDER.search(folder)
     if not found:
         return f'{folder} names no path in the records checkout'
     record = Path(checkout) / found[1]
-    name = f'{task.lower()}.md'
-    if not (record / name).is_file():
-        return f'the record {found[1]} holds no {name}'
+    item = record / f'{task.lower()}.md'
     readme = record / 'README.md'
-    if not readme.is_file() or not re.search(rf'\]\((?:\./)?{re.escape(name)}\)', readme.read_text()):
-        return f'the README of {found[1]} does not link {name}'
+    _, problems = read_inventory(item)
+    if problems:
+        return '\n'.join(problems)
+    try:
+        if not S_ISREG(readme.stat().st_mode):
+            return f'the README of {found[1]} is unreadable (expected a regular Markdown file)'
+        text = readme.read_text(encoding='utf-8')
+    except FileNotFoundError:
+        text = ''
+    except (OSError, UnicodeError) as error:
+        return f'the README of {found[1]} is unreadable ({error})'
+    rows = artifact_links(text)
+    for name in (item.name, inventory_path(item).name):
+        if not (linked_record(rows, name) or linked_record(rows, f'./{name}')):
+            return f'the README of {found[1]} does not link {name}'
     return ''
 
 
@@ -650,7 +684,7 @@ def main() -> int:
     parser.add_argument('--reserve', help='task ids to hold, e.g. W01,W02')
     parser.add_argument('--release', help='task ids to free, e.g. W01')
     parser.add_argument('--records', help='the URL of the planning records folder')
-    parser.add_argument('--lane', help='the requested bare decimal lane index; omission admits only unlaned units')
+    parser.add_argument('--lane', help='offer the requested decimal lane and unlaned units, or all free units if omitted')
     parser.add_argument('--date', help='the day the record is opened, today by default')
     parser.add_argument('--project', default='', help='any checkout of the repository whose tooling branch states the long-lived branches in config/branches')
     parser.add_argument('--engineering', default='', help='the checkout holding the planning records each free row or released row links')

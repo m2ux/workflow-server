@@ -20,7 +20,7 @@ The run the user requests for one theme board.
 
 - Record the user's requested board, initiative, epic or unit boundary and requested lane as the [run authorization](../artifacts/dispatch-batch.md#authorization).
 
-- Take the optional lane index afresh from this request, following [Admission](../artifacts/lane.md#admission); a request naming none supplies none.
+- Take this request's optional [lane index](../artifacts/lane.md#requested-index) and apply [Admission](../artifacts/lane.md#admission).
 - An explicit delivery request supplies that authorization; retain any narrower scope already established in this session.
 - Resolve a missing scope decision through the [Interview](../guidelines.md#modes) before starting work.
 - Authorization covers successive eligible units within that boundary. Expanding it requires a new user decision.
@@ -199,13 +199,13 @@ Confirm the supplied reserved folder exists and the unit remains held for this s
 
 #### 3. Plan
 
-- [Populate Work Item](../artifacts/work-item.md#populate-work-item) for each task with its reserved file path, scope, design, declared files, criteria and test requirements from the confirmed delivery brief, so the files the plan was checked against are the ones this file declares.
+- [Populate Work Item](../artifacts/work-item.md#populate-work-item) for each task with its reserved file path, scope, design, declared files, criteria and test requirements from the confirmed delivery brief.
 
 - Add any further file the work needs, as [Layout](../artifacts/planning-record.md#layout) describes.
 
 #### 4. Link the Work Items
 
-- [Populate Planning Record](../artifacts/planning-record.md#populate-planning-record) with each provided work-item file. A reserved row retains its folder link.
+- [Populate Planning Record](../artifacts/planning-record.md#populate-planning-record) with each provided work item and [File Inventory](../artifacts/work-item.md#file-inventory). A reserved row retains its folder link.
 
 - [Publish Planning Record](../artifacts/planning-record.md#publish-planning-record) for the record's folder.
 
@@ -219,9 +219,9 @@ Confirm the supplied reserved folder exists and the unit remains held for this s
 
 - Deliver each task branch in the unit checkout its [Work Identity](../artifacts/delivery-brief.md#work-identity) names, with every test the work item names, as [Tables](../artifacts/issue-body.md#tables) state.
 
-- Group the unit's work items by the files they declare, work items sharing any file in one group, and give each group to the sub-agent dispatch this session provides when the unit has more than one group and [actual free slots](../artifacts/dispatch-batch.md#session-inventory) permit it.
-- Give each sub-agent the unit's worktree, its group's work items, and the criteria those work items cover.
-- A sub-agent writes the files its work items name, runs the tests they name, and commits nothing.
+- Group the unit's work items by their [File Inventories](../artifacts/work-item.md#file-inventory), with work items sharing any file in one group. Give each group to the sub-agent dispatch this session provides when the unit has more than one group and [actual free slots](../artifacts/dispatch-batch.md#session-inventory) permit it.
+- Give each sub-agent the unit's worktree, its group's work items and inventories, and the criteria those work items cover.
+- A sub-agent writes the files its inventories name, runs the tests its work items name, and commits nothing.
 - A plan change a sub-agent meets returns to this session, which holds the allowance the brief names.
 - Write a file two groups reach — a shared test, an index, a manifest — in this session.
 - Stage and commit each returning group's own files, then run the unit's tests once every group has provided.

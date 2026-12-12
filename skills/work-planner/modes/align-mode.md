@@ -104,7 +104,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 - Check them whenever an initiative or epic is aligned.
 
 - [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for the initiative's body and every epic's body.
-- Take each task row's work-item file from the planning record that registered it, which holds one per task whatever that row currently links, so contention is measured rather than reported as unchecked.
+- Take each task row's work item and [File Inventory](../artifacts/work-item.md#file-inventory) from their planning record, whatever the row currently links.
 - [Check Dependencies and Numbering](../artifacts/dependency-graph.md#check-dependencies-and-numbering) for the selected bodies and work-item files, applying confirmed maps only within the explicitly authorized scope.
 - Resume this alignment with its checked bodies or unresolved findings.
 - Put each problem it reports to the user.

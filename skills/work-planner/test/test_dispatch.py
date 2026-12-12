@@ -102,7 +102,7 @@ class Refill(unittest.TestCase):
                        ('W03', 'Unlaned', '', ''))
         content['body'] = assign_lanes(content['body'], {'W01': '02', 'W02': '2', 'W03': None})
         items = staged((content, 'Ready'), (hotfix(2), 'Ready'))
-        for requested, tasks in [(None, ['W03']), ('02', ['W01', 'W03'])]:
+        for requested, tasks in [(None, ['W01', 'W02', 'W03']), ('02', ['W01', 'W03'])]:
             with self.subTest(requested=requested):
                 args = () if requested is None else ('--lane', requested)
                 plan, report = exported(items, *args)
@@ -111,7 +111,7 @@ class Refill(unittest.TestCase):
                 self.assertEqual([unit['report'] for unit in plan],
                                  [line.strip() for line in report.splitlines() if line.startswith('  unit ')])
                 authorization = {**AUTH, 'scope': ['*'], 'lane': requested}
-                selected = batch(authorization, plan, [], 3, BOARD, requested)
+                selected = batch(authorization, plan, [], len(expected), BOARD, requested)
                 self.assertEqual(selected['units'], plan)
                 self.assertIn('unlaned, coverage', plan[-1]['report'])
                 if requested is not None:

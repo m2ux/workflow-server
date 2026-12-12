@@ -86,8 +86,8 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
   - **Unmerged.**
     - [Close](#10-close) opens its review pull request where none exists and carries it through Epic Integration to the user, who merges it.
   - **Target.**
-    - Confirm the base it names against its work item's [Component](../artifacts/work-item.md#component): the confirmed bases are the epic bases of the long-lived branches its declared files name, whether the finding names one of them, another base, or several.
-    - A unit whose work items name several long-lived branches takes each task branch's base from the long-lived branch its last slug word names.
+    - Confirm the base it names against the work item's [File Inventory](../artifacts/work-item.md#file-inventory). The confirmed bases are the epic bases of the long-lived branches its declared files name.
+    - A unit whose inventories name several long-lived branches takes each task branch's base from the long-lived branch its last slug word names.
     - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with an open pull request and the confirmed base.
     - Put a merged one to the user, since its merge cannot be moved.
   - **References.**
