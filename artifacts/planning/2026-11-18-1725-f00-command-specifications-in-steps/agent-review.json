@@ -185,5 +185,55 @@
         "evidence": "https://github.com/m2ux/workflow-server/commit/f37375abe01197ac8ae999d421b0bc9a2edaea31"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1731",
+    "base": "76ee5efb880d44c0509476f692f4b8ab6fa151e4",
+    "base_ref": "workspace",
+    "head": "1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/agent-review.json",
+    "reviewer": "Codex independent F00 checker reviewer",
+    "reviewed_at": "2026-12-12",
+    "scope": "Three non-trial review passes of the follow-up from f37375abe. Checked Work Planner command-result and Fields contracts, Workflow Canon catalog scope, and revision comparisons for parent, file and numbered position. Pass 1 found two edge cases and pass 2 found one. Pass 3 reviewed the corrected checkout and passed all 314 shared tests with no findings.",
+    "criteria": "Checks cover step ownership and position, declared catalog scope, direct operations under Fields and linked command results.",
+    "validation": "314 shared tests; 1279 Work Planner tests with one skip; 69 files checked, 0 findings; Workflow Canon 17 baseline findings, 16 candidate findings, no additions. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/test-results.md#checker-regression-validation",
+    "findings": [
+      {
+        "description": "Section comparison could label a changed procedure as identical when intact steps exchanged parents.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      },
+      {
+        "description": "The shared checker applied the step command rules to Workflow Canon's declared catalogs, adding diagnostics to an unchanged skill.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      },
+      {
+        "description": "The standalone command model missed direct operation calls in Fields and missing linked results.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      },
+      {
+        "description": "An unnumbered action owned by a step could move across files to a differently named procedure without a comparison finding.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      },
+      {
+        "description": "The first linked-result check accepted a negative Return clause and rejected a valid Save result.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      },
+      {
+        "description": "A step-owned action could move across files with identically named parent headings without a comparison finding.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c"
+      }
+    ]
   }
 ]

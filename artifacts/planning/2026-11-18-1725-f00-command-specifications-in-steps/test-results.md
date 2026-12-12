@@ -59,3 +59,13 @@ Reviewed revision [`f37375abe011`](https://github.com/m2ux/workflow-server/commi
 - Shared skill suite passed. The new case accepts a direct operation link and rejects a call to a step’s own command.
 - Work Planner suite passed with one skip. Focused checks cover plan publication, merge boundaries, initiative inputs and dispatch routing.
 - Skill-file check reported zero findings across 69 scoped files. The link and command comparison preserved destinations, order and command text across 38 Work Planner documents.
+
+## Checker Regression Validation
+
+Reviewed revision [`1c8dbba500e0`](https://github.com/m2ux/workflow-server/commit/1c8dbba500e02f29f9e08d016c5e9ed69ec45c8c) against `workspace` at `76ee5efb880d`. The follow-up starts at `f37375abe011`. These checks analyze Markdown, fixtures and revision data without running a live workflow.
+
+Three review passes of the five-pass allowance were used. Pass 1 found two gaps in the initial fixes: nested actions could change owners across files, and negative or valid save wording was misclassified as a result. Pass 2 caught moves between files with identical parent headings. Pass 3 verified those corrections and found no remaining regression.
+
+- Shared suite passed all 314 tests. The comparison detects changed step ownership, procedure order and movement across files with identical headings. The checker rejects direct operation calls in Fields and commands without a linked result.
+- Work Planner suite ran 1279 tests with one skip. The scoped skill check covered 69 files with zero findings.
+- Workflow Canon kept its declared command catalogs. Its checker reported 16 findings, all present among the 17 baseline findings. The removed diagnostic concerns the renamed shared convention.
