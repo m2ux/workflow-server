@@ -30,8 +30,8 @@ def web_url(value):
     return isinstance(value, str) and urlparse(value).scheme == 'https' and bool(urlparse(value).netloc)
 
 
-def linked_record(body, url):
-    """Find a rendered Markdown link outside fenced and inline code examples."""
+def rendered_markdown_lines(body):
+    """The body outside comments and code blocks, with empty lines at block boundaries."""
     fence = None
     body = re.sub(r'<!--.*?-->', '', body or '', flags=re.S)
     for line in body.splitlines():
@@ -39,12 +39,19 @@ def linked_record(body, url):
         if fence:
             if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = None
-            continue
-        if marker:
+            yield ''
+        elif marker:
             fence = marker[1]
-            continue
-        if line.startswith(('    ', '\t')):
-            continue
+            yield ''
+        elif line.startswith(('    ', '\t')):
+            yield ''
+        else:
+            yield line
+
+
+def linked_record(body, url):
+    """Find a rendered Markdown link outside fenced and inline code examples."""
+    for line in rendered_markdown_lines(body):
         line = re.sub(r'(`+).*?\1', '', line)
         if re.search(r'(?<!!)\[[^]\n]+\]\(' + re.escape(url) + r'\)', line):
             return True

@@ -737,6 +737,7 @@ class Reserve(unittest.TestCase):
                 self.assertEqual(body, '')
 
         for apparent in (f'```md\n{table}\n{row}\n```',
+                         f'````md\n```\n{table}\n{row}\n````',
                          table.replace('| --- | --- |', '| --- |') + f'\n{row}'):
             with self.subTest(apparent=apparent):
                 files['README.md'] = apparent

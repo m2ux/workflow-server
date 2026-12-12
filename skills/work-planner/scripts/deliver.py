@@ -97,7 +97,7 @@ inside the folder. Release requires the work item and valid file inventory, both
 record's README. Both write the body to --fix and refuse a row linking a pull request or commit.
 The planning URL comes from --records or an existing planning link in the epic.
 """
-from agent_review import epic_check, linked_record, load_records
+from agent_review import epic_check, linked_record, load_records, rendered_markdown_lines
 
 import argparse
 import json
@@ -118,7 +118,7 @@ from priority import execution_key
 import testplan
 from statuses import DISPATCH, Key, STATUSES, Changes, StatusField, board_items, label, pages, status_of
 from format import AC, hrefs, join_sections, reservation, row, row_id, title_name
-from body_text import cell, cells, id_cell, prose, split_sections
+from body_text import cell, cells, id_cell, split_sections
 from sync import PR_REF, RECORDS_BRANCH, Unreadable, attach_links, issue_key, pull_requests, table
 from tooling import long_lived_names, origin_repository, undeclared
 
@@ -573,8 +573,8 @@ def whole_units(header: list[str], data: list[list[str]], wanted: list[str]) -> 
 
 def artifact_links(text: str) -> str:
     """The Artifact cells from the planning README's Artifacts table."""
-    _, sections = split_sections(re.sub(r'<!--.*?-->', '', text, flags=re.S))
-    artifacts = prose(next((lines for heading, lines in sections if heading == 'Artifacts'), []))
+    _, sections = split_sections('\n'.join(rendered_markdown_lines(text)))
+    artifacts = next((lines for heading, lines in sections if heading == 'Artifacts'), [])
     for index, line in enumerate(artifacts[:-1]):
         header = cells(line)
         if not line.startswith('|') or header[0] != 'Artifact':
