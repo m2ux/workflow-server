@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 from kinds import kind_of
-from lane import is_index
+from lanes import is_index
 
 # A repository-qualified tag: owner/name#tag.
 IDENTITY = re.compile(r'([^/#\s]+/[^/#\s]+)#([^/#\s\[\]]+)')
@@ -43,7 +43,7 @@ def members(identity: str) -> set[str]:
 
 
 def registered(tag: str) -> bool:
-    """Whether a title opening with the tag is an item of a kind the script registry holds."""
+    """Whether a title opening with the tag is an item of a delivery-unit kind the script registry holds."""
     return kind_of({'title': f'[{tag}]'}) is not None
 
 
@@ -57,10 +57,10 @@ def within(identity: str, scope: list[str]) -> bool:
 
 
 def unit_members(identity: str) -> set[str]:
-    """A worker or admitted offer names concrete task rows or one item of a registered kind."""
+    """A worker or admitted offer names concrete task rows or one item of a delivery-unit kind."""
     rows = members(identity)
     if any(ROWS.fullmatch(row.split('#')[1]) and ':W' not in row for row in rows):
-        raise ValueError('a dispatch unit must name task rows or one item of a registered kind')
+        raise ValueError('a dispatch unit must name task rows or one item of a delivery-unit kind')
     return rows
 
 

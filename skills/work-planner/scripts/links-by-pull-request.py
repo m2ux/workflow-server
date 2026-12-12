@@ -17,8 +17,8 @@ import json
 import sys
 from pathlib import Path
 
-from development import PULL_REQUEST, read, records, report
-from sync import pr_repo
+from development import PULL_REQUEST, read, report
+from issue_records import pr_repo, records
 
 
 def main() -> int:

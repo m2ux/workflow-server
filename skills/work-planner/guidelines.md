@@ -32,7 +32,7 @@ The skill is an object model in prose: an artifact owns state and callable capab
 - **Kind extension.**
   A new kind of work has its own artifact and script module. A general file links the kind's operation or definition at the step that uses it, and a general script reaches the kind's module through the script registry.
 - **Interface operations.**
-  An operation several kinds supply under one name, a body's population or validation, lives in [Work Kind](artifacts/work-kind.md), whose step links each supplying kind's operation by name before the general route. An operation one kind alone supplies is linked directly from each step applying it.
+  An operation several kinds supply under one name, such as a body's population, validation or criterion ticks, lives in [Work Kind](artifacts/work-kind.md), whose step links each supplying kind's operation by name before the general route. An operation one kind alone supplies is linked directly from each step applying it.
 
 ### Liskov Substitution
 
@@ -251,7 +251,7 @@ Read this before adding or changing an artifact, applying [SOLID](#solid).
 - **Subject names.**
   Name an artifact for its subject and an operation for its action: `board-queue.md` owns Board Queue, and Plan Board Queue is its operation. A computation script can take the subject name, such as `board-queue.py`.
 - **Common file.**
-  Apply [Open-Closed](#open-closed) to each body family. A kind's table, title and specific checks live in its file; the common file holds the rules every body shares.
+  [Open-Closed](#open-closed) to each body family. A kind's table, title and specific checks live in its file; the common file holds the rules every body shares.
 - **Operations.**
   Every procedural sequence occupies a named `###` subsection under Operations, including a kind's population path. A command specification standing as an operation of its own holds its one command and no steps. Operations itself contains no steps; incorporate any overarching sequence into the named operations that perform its constituent work. Omit Operations when the artifact has no operation. Each subsection uses an [opening](#procedure) and numbered heading steps. A kind step links to the common procedure unit it uses and adds only the further population. It does not copy the shared rules.
 - **Operation steps.**

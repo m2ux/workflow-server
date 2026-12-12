@@ -9,10 +9,10 @@ another. Pull requests are skipped.
 
 An agent-engineering issue is one whose title starts with an [Ixx], [Ixx:Eyy] or [Ixx:Eyy:Wzz]
 prefix. A proposal carries a [P00] prefix and type:proposal, and an issue of a kind of work the
-script registry holds opens with that kind's tag; neither is a hoist candidate, nor an initiative or
+script registry holds as a delivery-unit kind opens with that kind's tag; neither is a hoist candidate, nor an initiative or
 epic a candidate could join. A throwaway is a test fixture declared by a throwaway:* label, a target
 a write check changes; it stays open and belongs in no initiative, so it is not a hoist candidate
-either. An open issue without one of these prefixes, without a registered kind's tag, without
+either. An open issue without one of these prefixes, without a delivery-unit kind's tag, without
 type:proposal and without a throwaway:* label, is standalone, and every standalone issue is a hoist
 candidate.
 An orphan is one that no open agent-engineering issue's body links, by URL or by #n; one that only
@@ -27,28 +27,14 @@ offer. A candidate with planning is subsumed and closed when hoisted into an ini
 comments is not listed.
 """
 import argparse
-import json
 import re
 import sys
-from pathlib import Path
 
-from kinds import kind_of
+from issue_records import records
+from kinds import interface, select
+from title_tags import tags
 
-AGENT_ENGINEERING = re.compile(r'^\[I\d\d(?::E\d\d(?::W\d\d)?)?\] ')
-OPEN_INITIATIVE_OR_EPIC = re.compile(r'^\[I\d\d(?::E\d\d)?\] ')
 PLANNING = re.compile(r'https://github\.com/[^)\s]*/(?:tree|blob)/[^)\s]*planning/[^)\s]*')
-
-
-def pages(text: str) -> list[dict]:
-    """Every issue in a file of concatenated JSON arrays."""
-    decoder, items, i = json.JSONDecoder(), [], 0
-    while i < len(text):
-        if text[i].isspace():
-            i += 1
-            continue
-        page, i = decoder.raw_decode(text, i)
-        items += page if isinstance(page, list) else [page]
-    return items
 
 
 def cited(body: str, repo: str) -> set[int]:
@@ -71,12 +57,12 @@ def main() -> int:
     parser.add_argument('issues', help='every issue, as the paginated REST listing returns them')
     args = parser.parse_args()
 
-    issues = [i for i in pages(Path(args.issues).read_text()) if 'pull_request' not in i]
+    issues = [i for i in records(args.issues) if 'pull_request' not in i]
     if not issues:
         print('no issues')
         return 1
     repo = re.search(r'github\.com/([^/]+/[^/]+)/issues/', issues[0]['html_url'])[1]
-    agent_engineering = [i for i in issues if AGENT_ENGINEERING.match(i['title'])]
+    agent_engineering = [i for i in issues if tags(i['title'])]
     live = set().union(*(cited(i['body'] or '', repo) for i in agent_engineering if i['state'] == 'open'))
     closed_citers: dict[int, list[int]] = {}
     live_citers: dict[int, list[int]] = {}
@@ -85,9 +71,10 @@ def main() -> int:
         for n in cited(i['body'] or '', repo):
             into.setdefault(n, []).append(i['number'])
 
-    standalone = sorted((i for i in issues if i['state'] == 'open' and not AGENT_ENGINEERING.match(i['title'])
-                         and kind_of(i) is None
-                         and 'type:proposal' not in labels(i) and not throwaway(i)),
+    # A standalone issue is of the kind that carries no type label.
+    standalone = sorted((i for i in issues if i['state'] == 'open'
+                         and ((kind := select(i)) is None or interface(kind).type_label() is None)
+                         and not throwaway(i)),
                         key=lambda i: i['number'])
     for heading, group, citers, which in (
             ('orphans', [i for i in standalone if i['number'] not in live], closed_citers, 'closed '),
@@ -102,7 +89,7 @@ def main() -> int:
         print()
 
     print('--- open initiatives and epics')
-    for i in sorted((i for i in agent_engineering if i['state'] == 'open' and OPEN_INITIATIVE_OR_EPIC.match(i['title'])),
+    for i in sorted((i for i in agent_engineering if i['state'] == 'open' and not tags(i['title'])[2]),
                     key=lambda i: i['title']):
         themes = [l for l in labels(i) if l.startswith('theme:')]
         print(f"#{i['number']} {i['title']}  [{', '.join(themes)}]")

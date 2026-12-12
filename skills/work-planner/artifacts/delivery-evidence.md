@@ -20,17 +20,10 @@ The pull requests and issue links that establish current delivery.
 - [Inspect Epic Delivery](epic.md#inspect-epic-delivery) with the epic JSON, the [initiative record](#initiative-record), pull request records and complete issue-link snapshot.
 - Route the provided [Delivery Findings](epic.md#delivery-findings) to matching, verification or user decisions.
 
-#### 3. Repair Missing Delivery Prefix
-
-- Repair each reported missing-prefix title of a merged pull request linked directly by an epic task row, meeting [Named Delivery](#named-delivery).
-- For a title with no prefix or only a matching initiative or task prefix, preserve its purpose and set the row’s owning epic prefix without another confirmation.
-- A correct title requires no repair; a title naming another epic remains a conflict requiring reconciliation.
-- [Publish Pull Request](pull-request.md#publish-pull-request) with the confirmed epic prefix and purpose.
-- [Read Delivery Evidence](#read-delivery-evidence) again after saving the title, retaining the selected scope, [initiative record](#initiative-record) and snapshot destinations; provide its refreshed evidence and findings.
-
-#### 4. Provide Complete Evidence
+#### 3. Provide Complete Evidence
 
 - Provide the current [Pull Request Records](#pull-request-records), [Issue-Link Snapshot](#issue-link-snapshot) and [Delivery Findings](#delivery-findings) to the requester, reporting incomplete evidence as [Failure](#failure).
+- Provide each Retitle finding with its required [Named Delivery](#named-delivery) title, and each Normalized finding with its corrected epic body, for the requester to publish.
 
 - Evidence is complete when every pull request the plan links has a record, whatever its title. Incomplete evidence is a blocker, not a partial result.
 

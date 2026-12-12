@@ -4,7 +4,8 @@ Every declaration lives under config/ on the tooling branch, read at its remote 
 the repository a checkout locates, whatever branch a run evaluates, as Tooling Branch in
 artifacts/delivery-branches.md states: config/branches, the long-lived branch names, and
 config/required-criteria.json, the criteria a project requires of its epics. This module is the one
-home of those reads, and of the checkout's origin repository, for every script that needs them.
+home of those reads, of the checkout's origin repository, of git invocation and of the planning-records
+branch's name, for every script that needs them.
 """
 import json
 import re
@@ -15,6 +16,9 @@ from typing import NamedTuple
 # The tooling branch's remote head, where config/ holds every project's declarations: its long-lived
 # branches and the criteria it requires of its epics.
 TOOLING_BRANCH = 'origin/workspace'
+# The planning-records branch: direct pushes and no epic base, as Planning-Records Branch in
+# artifacts/delivery-branches.md states.
+RECORDS_BRANCH = 'engineering'
 DECLARATION = 'config/required-criteria.json'
 DECLARED_FIELDS = ('branch', 'paths', 'criterion', 'phrase', 'row')
 

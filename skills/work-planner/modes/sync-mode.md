@@ -30,6 +30,10 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 - [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for each issue, including each task issue under an epic being synced, titled as [Titles](../artifacts/task-body.md#titles) states.
 - [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) for the selected repositories and the selected initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), against current issue records.
+- When it provides a Retitle or Normalized [delivery finding](../artifacts/epic.md#delivery-findings):
+  - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with each Retitle finding's pull request and required title.
+  - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with each Normalized finding's corrected epic body.
+  - [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) again with the same scope and [initiative record](../artifacts/delivery-evidence.md#initiative-record), and use its refreshed evidence.
 - Use its provided pull request records, complete issue-link snapshot and findings in the following steps.
 - [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close) for the repository holding the issues, which gates every link, merge and closure this run makes.
 - Capture each issue's Development links.
@@ -45,7 +49,10 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 ### 4. Match Pull Requests to Tasks
 
-- [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery) for each epic with the selected initiative as its [initiative record](../artifacts/epic.md#initiative-record).
+- [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery) for each epic with the selected initiative as its [initiative record](../artifacts/epic.md#initiative-record) and the fetched epic bases.
+- For a Normalized finding:
+  - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided output body.
+  - [Inspect Epic Delivery](../artifacts/epic.md#inspect-epic-delivery) again for the saved epic with the same [initiative record](../artifacts/epic.md#initiative-record) and epic bases.
 
 - Use the unmatched and in-flight results defined in [Delivery Findings](../artifacts/epic.md#delivery-findings).
 - Read its changes and description against the tasks' Descriptions.
@@ -54,10 +61,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 ### 5. Sync Each Task Issue
 
-- For a task with a delivering pull request, open or merged, [Verify Selected Criteria](../artifacts/acceptance-criteria.md#verify-selected-criteria) for the selected criterion ids against current delivery evidence in the project checkout.
-
-- [Sync Task Issue](../artifacts/task-body.md#sync-task-issue) for the selected task and delivering pull request with the verified criterion ids.
-- [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the provided body before closure.
+- For a task with a delivering pull request, open or merged, Follow [Issue Delivery](../protocols/issue-delivery.md) with that pull request, the task's selected criterion ids, the project checkout, the fetched epic bases and the epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 - Once the pull request has merged, [Comment on Issue](../artifacts/issue.md#comment-on-issue) to record it: `Delivered by #950.`
 - Follow [Issue Closure](../protocols/issue-closure.md) for the task issue when it reports closable.
 
@@ -77,7 +81,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
   - **In flight.**
     - Match them as in [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks).
   - **Draft.**
-    - Open it as a draft review pull request.
+    - Follow [Review Pull Request](../protocols/review-pull-request.md) for the epic base it names, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
     - Leave the epic open while its delivery is incomplete.
   - **Unmerged.**
     - [Close](#10-close) opens its review pull request where none exists and carries it through Epic Integration to the user, who merges it.
@@ -151,7 +155,9 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 ### 10. Close
 
 - [Select Project Board](../artifacts/board.md#select-project-board) for the initiative theme when the caller supplied no board identity. Report an absent board; integration still follows its own evidence gates.
-- When the preceding Sync Epic call reports an epic base unmerged and names no open pull request, open it as a draft review pull request and leave the epic open. Epic Integration establishes readiness from the completed delivery evidence.
+- When the preceding Sync Epic call reports an epic base unmerged and names no open pull request:
+  - Follow [Review Pull Request](../protocols/review-pull-request.md) for that base, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and the confirmed auto-close setting, which opens its draft review pull request.
+  - Leave the epic open. Epic Integration establishes readiness from the completed delivery evidence.
 
 - For each open epic pull request:
   - Follow [Epic Integration](../protocols/epic-integration.md) with the epic identity and body, its [initiative record](../artifacts/epic-issue-body.md#initiative-record), review identity, project checkout, current delivery records, complete issue-link snapshot, criterion verification evidence and selected board identity or its confirmed absence.

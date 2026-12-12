@@ -9,7 +9,7 @@ Usage:
 Issue files are as `gh api repos/{owner}/{repo}/issues/943` returns them, and prs.json as sync.py
 reads it. links.json holds the closing issue references GitHub holds for those pull requests, as
 Fetch Pull Request Issue Links writes them, and is where the issue a pull request links is read.
-A board's fields and items are as the REST API returns them, pages concatenated:
+A board's fields and items are as the REST API returns them concatenated:
   gh api --paginate "users/{owner}/projectsV2/9/fields?per_page=100" > fields.json
   gh api --paginate "users/{owner}/projectsV2/9/items?per_page=100&fields=<Status field id>" > items.json
 An organization's board is under orgs/{owner} in place of users/{owner}.
@@ -41,7 +41,7 @@ epic holds In Progress or In Review keeps the Status it holds, In Review becomin
 and one not yet on the board is added at Backlog: Advance mode places and lowers initiatives.
 An epic that has left the initiative's table is not read.
 
-Only an initiative, an epic or an issue of a registered kind stands In Review. A task issue is In
+Only an initiative, an epic or an issue of a delivery-unit kind stands In Review. A task issue is In
 Progress while its pull request is open, and Done once that pull request merges into the epic base
 and the issue closes as completed. An open initiative is In Review when every acceptance criterion is ticked. An epic also
 requires current published agent review evidence from --agent-reviews; a missing or failing review
@@ -67,7 +67,7 @@ Printed: the gh call for each issue to add, item to remove, Status to set and as
 remove, which statuses.py renders within the DELIVERY jurisdiction. Run the calls, fetch the issues
 and items again and re-run: the board is current when nothing is left to do.
 """
-from agent_review import epic_check, load_records
+from review_records import epic_check, load_records
 
 import argparse
 import json
@@ -78,15 +78,13 @@ from enum import Enum
 from pathlib import Path
 from typing import NamedTuple
 
-from format import AC, LINK, TICK, done_mark, hrefs, reservation, row_id
-from body_text import cell, id_cell, split_sections
-from initiative_branch import (EPIC_BASE, INITIATIVE_BRANCH, branches, declarations, epic_base_of, merge_target,
-                               ref_initiative)
-from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, Key, StatusField, board_items, label
-from sync import (PR_REF, RECORDS_BRANCH, TICKED, Unreadable, attach_links, issue_done, issue_key,
-                  links_issue, pull_requests, table)
-from title_tags import is_initiative, tags
-from tooling import git
+from body_text import (LINK, TICK, Unreadable, cell, criteria_met, done_mark, hrefs, id_cell, open_questions,
+                       reservation, row_id, split_sections, table)
+from initiative_branch import branches, declarations, epic_base, landing, merge_target, ref_initiative
+from statuses import DELIVERY, STATUSES, Changes, Jurisdiction, StatusField, board_items, label
+from title_tags import PR_REF, is_initiative, tags
+from tooling import RECORDS_BRANCH, git
+from issue_records import Key, attach_links, issue_done, issue_key, links_issue, records
 
 TASK = re.compile(r'W\d\d')
 ISSUE_URL = re.compile(r'/issues/(\d+)/?(?:[#?].*)?$')
@@ -102,19 +100,6 @@ READY_UNDER = ('Ready', 'In Progress')  # a parent Status under which a child ca
 
 def load(paths: list[str]) -> dict[Key, dict]:
     return {issue_key(i): i for i in (json.loads(Path(p).read_text()) for p in paths)}
-
-
-def criteria_met(issue: dict) -> bool:
-    """Whether the issue has acceptance criteria and every one is ticked."""
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    lines = next((l for h, l in sections if h == 'Acceptance Criteria'), [])
-    found = [TICKED.match(line) for line in lines if AC.match(line)]
-    return bool(found) and all(found)
-
-
-def open_questions(issue: dict) -> bool:
-    _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    return any(l.strip() for h, lines in sections if h == 'Open Questions' for l in lines)
 
 
 def rows(issue: dict) -> tuple[list[str], list[list[str]]]:
@@ -144,7 +129,7 @@ def delivers(pr: dict, tag: str, epic: str) -> bool:
     head is none of the epic's bases, whatever its base, as epic.md's In flight finding reads it."""
     ref = PR_REF.match(pr.get('title') or '')
     return (pr.get('state') == 'open' and bool(ref) and ref.groups() == (tag, epic)
-            and not epic_base_of((pr.get('head') or {}).get('ref') or '', tag, epic))
+            and not epic_base((pr.get('head') or {}).get('ref') or '', tag, epic))
 
 
 class Resolution(Enum):
@@ -180,17 +165,6 @@ class Output(NamedTuple):
     identity: str
     branch: str
     pull: dict | None = None
-
-
-def landing(base: str) -> str:
-    """The long-lived branch a pull request merged into base lands on: the last segment of an epic
-    base or an initiative branch, the base itself outside the initiative namespace, and empty for any
-    other initiative ref."""
-    if lived := EPIC_BASE.match(base):
-        return lived[1]
-    if lived := INITIATIVE_BRANCH.match(base):
-        return lived[2]
-    return '' if ref_initiative(base) else base
 
 
 def off_route(pull: dict) -> str:
@@ -615,7 +589,7 @@ def main() -> int:
     home = root[0]
     epics, tasks = load(args.epics), load(args.tasks)
     issues = {**load(args.others), **tasks, **epics, root: initiative}
-    prs = pull_requests(args.prs)
+    prs = records(args.prs)
     reviews = load_records(args.agent_reviews)
     attach_links(prs, args.links)
     unresolved: list[str] = []

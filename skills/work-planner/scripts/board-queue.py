@@ -1,5 +1,5 @@
 """Decide which initiatives and epics on a theme board are Ready or In Progress, and where each
-issue of a registered kind stands.
+issue of a delivery-unit kind stands.
 
 Usage:
   python3 board-queue.py --items items.json --prs prs.json --links links.json --agent-reviews reviews.json
@@ -10,7 +10,7 @@ items.json is the board's items with the Status field, as board.py reads them. p
 sync.py reads it, and links.json the closing issue references those pull requests hold, as Fetch
 Pull Request Issue Links writes them. fields.json is the board's fields. An issue the rows depend on that is not on
 the board is given with --others. reviews.json is the published agent review records a kind's board_status
-reads, as agent_review.py loads them.
+reads, as review_records.py loads them.
 
 --unplanned names an initiative the user left with no priority.
 
@@ -18,7 +18,7 @@ The moves and printed lines are the Fields of artifacts/board-queue.md, and each
 its Report Lines. Activity is read through board.py. The calls are rendered by statuses.py within
 the QUEUE jurisdiction. Printed: the gh call for each Status and assignee change, each report line,
 and each unresolved issue reference. Ready units carry their task-table lane, read from the supplied
-issue bodies through lane.read_lanes. Lane reports leave placement and assignee calls independent.
+issue bodies through lanes.read_lanes. Lane reports leave placement and assignee calls independent.
 It exits 1 for invalid lane assignments or where an unresolvable dependency stopped it placing a row.
 
 An issue of a kind kinds.py registers, selected by the tag its title opens with, stands where its
@@ -31,16 +31,15 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from agent_review import load_records
-from board import READY_UNDER, Board, Resolution, criteria_met, delivers, epic_state, linked_issue, rows, units
+from review_records import load_records
+from board import READY_UNDER, Board, Resolution, delivers, epic_state, linked_issue, rows, units
 from title_tags import is_initiative, tags
-from lane import check_unit, label as lane_label, read_lanes
+from lanes import check_unit, label as lane_label, read_lanes
 from priority import rank
-from format import row_id
-from body_text import cell, id_cell
+from body_text import Unreadable, cell, criteria_met, id_cell, row_id
 from kinds import OFF_BOARD, interface, kind_of
 from statuses import PLACED, QUEUE, Changes, Jurisdiction, StatusField, board_items, label
-from sync import PULL_REF, Unreadable, attach_links, issue_key, pull_requests
+from issue_records import PULL_REF, attach_links, issue_key, records
 
 
 def pending(prs: list[dict], tag: str, epics: set[str], repos: set[str]) -> list[str]:
@@ -325,7 +324,7 @@ class Queue:
                 self.shelve(key)
 
     def kinded(self) -> None:
-        """Place each issue of a registered kind on the board where its kind's board_status puts it."""
+        """Place each issue of a delivery-unit kind on the board where its kind's board_status puts it."""
         for key, issue in self.issues.items():
             if (kind := kind_of(issue)) is None or key not in self.status:
                 continue
@@ -412,7 +411,7 @@ def main() -> int:
         status[key] = held
         item_ids[key] = item_id
     home = Counter(key[0] for key in issues).most_common(1)[0][0] if issues else ''
-    prs = pull_requests(args.prs)
+    prs = records(args.prs)
     attach_links(prs, args.links)
     queue = Queue(issues, status, prs, load_records(args.agent_reviews), home,
                   named_keys(args.unplanned, issues, status, 'unplanned'))

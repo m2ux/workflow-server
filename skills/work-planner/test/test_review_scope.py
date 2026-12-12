@@ -4,7 +4,7 @@ import unittest
 
 from fixtures import SCRIPTS
 sys.path.insert(0, str(SCRIPTS))
-from agent_review import check
+from review_records import check
 from test_agent_review import hotfix_pr, reviewed_pr
 
 SEVERITIES = ('blocking', 'nonblocking')

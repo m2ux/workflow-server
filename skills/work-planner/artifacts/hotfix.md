@@ -4,52 +4,6 @@ A hot-fix's board status, delivery unit and branch, delivering pull requests, ho
 
 ## Operations
 
-### Review Hot-fix Before Merge
-
-One hot-fix's draft [delivering pull request](#delivering-pull-request) taken through the review cycle it waits on, under its [Review Rule](#review-rule), to a ready pull request or a held draft.
-
-#### 1. Review the Head
-
-- [Produce Agent Review](agent-review.md#produce-agent-review) for the resulting head with fresh metadata and updated validation evidence.
-- [Populate Planning Record](planning-record.md#populate-planning-record) with its provided record, then [Publish Planning Record](planning-record.md#publish-planning-record) with that record.
-- [Publish Pull Request](pull-request.md#publish-pull-request) to link that published record from the pull request body.
-
-#### 2. Verify Readiness
-
-- Use the pull request and published review records.
-
-- [Read Pull Request State](pull-request.md#read-pull-request-state) for its full metadata.
-- If metadata is unreadable or the pull request is closed, provide [Failure](pull-request.md#failure) with the unresolved current state and stop before repair.
-
-- [Validate Agent Review](agent-review.md#validate-agent-review) with that metadata and [Published Reviews](pull-request.md#published-reviews).
-- On a finding, continue directly to Restore Draft below.
-
-- With passing evidence, [Verify Selected Criteria](acceptance-criteria.md#verify-selected-criteria) for every criterion the hot-fix carries against the pull request's head, [Sync Hot-fix Issue](#sync-hot-fix-issue) with the pull request and the verified criterion ids, [Save Tracker Issue](issue.md#save-tracker-issue) with the provided body, and [Settle Hot-fix Board Status](#settle-hot-fix-board-status).
-- On a criterion left unverified, or a settled Status other than In Review, retain it as a finding and continue directly to Restore Draft below.
-- For a draft whose hot-fix stands In Review, [Mark Review Ready](pull-request.md#mark-review-ready) with the node id its metadata names.
-- On a failed ready write, retain its failure and continue directly to Restore Draft below.
-
-- [Read Pull Request State](pull-request.md#read-pull-request-state) again with the same identity.
-- On an unreadable or closed result, provide the unresolved current-state failure and stop before repair.
-- [Validate Agent Review](agent-review.md#validate-agent-review) again with that fresh metadata and the same published records.
-- On a finding or a draft readback, retain the changed revision or readiness failure and continue directly to Restore Draft below.
-- Only a confirmed open, ready pull request with passing current review evidence provides [Review State](pull-request.md#review-state), with its published review record, ready for merge.
-
-#### 3. Restore Draft
-
-- Retain every review or readiness finding.
-- [Read Pull Request State](pull-request.md#read-pull-request-state) with the same identity before selecting restoration.
-- If metadata is unreadable or the pull request is closed, provide the unresolved restoration discrepancy as [Failure](pull-request.md#failure) and stop before repair.
-- For an open, ready pull request, [Mark Review Draft](pull-request.md#mark-review-draft) with its identity.
-- After a selected restoration write, including a failed write, [Read Pull Request State](pull-request.md#read-pull-request-state) with the same identity.
-- If the restoration write failed, metadata is unreadable, or the readback is closed or ready, provide the unresolved restoration discrepancy as [Failure](pull-request.md#failure) and stop before repair. Report draft state only when the readback confirms it.
-- With a successful selected write and confirmed open draft, or a confirmed open draft requiring no write, [Settle Hot-fix Board Status](#settle-hot-fix-board-status) and continue to Repair Findings below.
-
-#### 4. Repair Findings
-
-- For each retained finding, fix it on the task branch and repeat this operation from Review the Head, until review validation and ready-state readback provide no finding.
-- A finding unfixable within the session's allowance stops the operation. Provide the hold, the confirmed draft readback and each open finding.
-
 ### Settle Hot-fix Board Status
 
 One hot-fix's board item set where [Board Status](#board-status) places it.
@@ -125,7 +79,7 @@ A repository-qualified reference to the hot-fix's delivering pull request.
 
 - A pull request delivers a hot-fix when its title opens with the hot-fix's prefix, `[F00] Purpose`, it lives in the hot-fix's repository, its base is the hot-fix's [target](hotfix-body.md#target), and its Development field links the hot-fix.
 - It is opened from the hot-fix's [branch](#branch), as a draft.
-- [Review Hot-fix Before Merge](#review-hot-fix-before-merge) marks it ready when its current [agent review](agent-review.md#review-record) meets the [Review Rule](#review-rule) and the hot-fix stands In Review, as [State](pull-request.md#state) requires.
+- Its [State](pull-request.md#state) is ready for review when the current [agent review](agent-review.md#review-record) meets the [Review Rule](#review-rule) and the hot-fix stands In Review.
 - A reopened hot-fix still counts a delivering pull request merged before it reopened, since the issue records no reopen time.
 - A pull request into a branch the body named as its target before an edit stops counting, since the body names the current target.
 

@@ -8,13 +8,14 @@ from unittest.mock import patch
 from fixtures import SCRIPTS
 
 sys.path.insert(0, str(SCRIPTS))
-from format import BODY_ARTIFACTS, Template, template_body  # noqa: E402
+from kinds import KINDS  # noqa: E402
+from templates import Template, template_body  # noqa: E402
 
 
 class ArtifactTemplates(unittest.TestCase):
     def test_every_issue_kind_reads_only_its_body_sections(self):
         common = ['Overview', 'Problem', 'Proposal']
-        for kind in BODY_ARTIFACTS:
+        for kind in KINDS:
             with self.subTest(kind=kind):
                 template = Template(kind)
                 expected = common.copy()
@@ -42,7 +43,7 @@ class ArtifactTemplates(unittest.TestCase):
     def read_specimen(self, text):
         with tempfile.TemporaryDirectory() as directory:
             Path(directory, 'epic-issue-body.md').write_text(text)
-            with patch('format.ARTIFACTS', Path(directory)):
+            with patch('templates.ARTIFACTS', Path(directory)):
                 return template_body('epic')
 
     def test_a_shorter_or_different_fence_inside_a_template_is_content(self):

@@ -61,10 +61,10 @@ import re
 import sys
 from pathlib import Path
 
-from lane import check_unit, read_lanes
+from body_text import LINK
+from lanes import check_unit, read_lanes
 from work_item_files import read_inventories
 
-LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
 NUMBERED = re.compile(r'\[#(\d+)\]\(([^)]*)\)')
 ISSUE_LINK = re.compile(r'github\.com/[^/]+/[^/]+/issues/(\d+)/?(?:[#?].*)?$')
 RANGE = re.compile(r'W(\d\d)[–-]W(\d\d)')

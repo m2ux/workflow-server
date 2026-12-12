@@ -19,6 +19,10 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 ### 2. Read and Record
 
 - [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) with the fetched initiative, epic and task issue JSON. The fetched initiative is the epic's [initiative record](../artifacts/epic-issue-body.md#initiative-record) every later step supplies.
+- When it provides a Retitle or Normalized [delivery finding](../artifacts/epic.md#delivery-findings):
+  - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with each Retitle finding's pull request and required title.
+  - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with each Normalized finding's corrected epic body.
+  - [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) again with the same scope and [initiative record](../artifacts/delivery-evidence.md#initiative-record), and use its refreshed evidence.
 - Follow [Issue Delivery](issue-delivery.md) for the delivered unit, with the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 - Follow [Issue Closure](issue-closure.md) for an eligible task issue.
 

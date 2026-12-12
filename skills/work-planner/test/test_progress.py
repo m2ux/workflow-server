@@ -17,11 +17,10 @@ from fixtures import (SCRIPTS, epic_body, hotfix, initiative_body, issue, item, 
 sys.path.insert(0, str(SCRIPTS))
 import board  # noqa: E402
 import title_tags  # noqa: E402
-import format  # noqa: E402
 import kinds  # noqa: E402
 import priority  # noqa: E402
 import progress as summarised  # noqa: E402
-import sync  # noqa: E402
+import issue_records  # noqa: E402
 from progress import week_before  # noqa: E402
 
 SINCE = '2026-09-25'
@@ -620,9 +619,9 @@ class KindRegistry(unittest.TestCase):
 class SharedRules(unittest.TestCase):
     def test_tags_identity_priority_and_untagging_come_from_their_single_homes(self):
         self.assertIs(summarised.tags, title_tags.tags)
-        self.assertIs(summarised.issue_key, sync.issue_key)
+        self.assertIs(summarised.issue_key, issue_records.issue_key)
         self.assertIs(summarised.execution_key, priority.execution_key)
-        self.assertIs(summarised.untagged, format.untagged)
+        self.assertIs(summarised.untagged, title_tags.untagged)
         for copy in ('key_of', 'HOTFIX', 'KEY'):
             with self.subTest(copy=copy):
                 self.assertFalse(hasattr(summarised, copy))

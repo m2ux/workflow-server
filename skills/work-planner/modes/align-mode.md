@@ -114,6 +114,10 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 - For a pull request explicitly selected for alignment, [Read Pull Request State](../artifacts/pull-request.md#read-pull-request-state) for it, then [Check Test Plan](../artifacts/test-plan.md#check-test-plan) with its saved record and report each [Plan Finding](../artifacts/test-plan.md#plan-finding). When no initiative or epic is selected, continue at [Re-Run](#13-re-run).
 
 - For initiative or epic scope, [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) with the fetched initiative as its [initiative record](../artifacts/delivery-evidence.md#initiative-record), and the epic and task issue JSON.
+- When it provides a Retitle or Normalized [delivery finding](../artifacts/epic.md#delivery-findings):
+  - [Publish Pull Request](../artifacts/pull-request.md#publish-pull-request) with each Retitle finding's pull request and required title.
+  - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with each Normalized finding's corrected epic body.
+  - [Read Delivery Evidence](../artifacts/delivery-evidence.md#read-delivery-evidence) again with the same scope and [initiative record](../artifacts/delivery-evidence.md#initiative-record), and use its refreshed evidence.
 - Continue with its provided records.
 - For each task pull request in those records, [Check Test Plan](../artifacts/test-plan.md#check-test-plan) with its own record, saved from the collection as one [Pull Request Record](../artifacts/test-plan.md#pull-request-record), and report each [Plan Finding](../artifacts/test-plan.md#plan-finding). An epic review carries no Test Plan, as [Review Body](../artifacts/pull-request-body.md#review-body) states.
 - An unreadable plan stays a finding until its pull request's Test Plan is written as [Plan Table](../artifacts/test-plan.md#plan-table) defines, from the checks the work ran.
@@ -175,7 +179,9 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 - [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) for each open epic, with the project checkout and its fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record).
 
-- Open a reported base as a draft review pull request.
+- For each epic base it reports with no open review pull request:
+  - [Confirm Repository Auto-Close](../artifacts/issue.md#confirm-repository-auto-close) for the repository, where the session holds no confirmed setting.
+  - Follow [Review Pull Request](../protocols/review-pull-request.md) for that base, with the epic's issue, the task pull requests merged into that base, the project checkout, the fetched epic bases, the [initiative record](../artifacts/epic-issue-body.md#initiative-record) and that setting, which opens its draft review pull request.
 - Leave the epic open. A subsequent delivery or sync run establishes readiness from the completed delivery evidence.
 
 ### 13. Re-Run

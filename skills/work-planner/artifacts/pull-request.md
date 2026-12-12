@@ -267,7 +267,7 @@ Command values follow [owner](#repository), [task branch](#head-branch), [base](
 `gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/pulls -f title='[<title>](#title)' -f head='[<task-branch>](#head-branch)' -f base='[<base>](#base-branch)' -F 'body=@[<body-file>](#body-file)' --jq .html_url`
 
 - Supply the [title](#title), the task branch as head, the base [Task Branches](delivery-branches.md#task-branches) names as base, and the [complete body file](#body-file).
-- A title opening with a hot-fix prefix, `[F00]`, always adds `-F draft=true`, as a [delivering pull request](hotfix.md#delivering-pull-request) opens; Review Hot-fix Before Merge marks it ready.
+- A title opening with a hot-fix prefix, `[F00]`, adds `-F draft=true`. The [delivering pull request](hotfix.md#delivering-pull-request) stands ready when its [State](#state) requirements hold.
 
 **Open Review Pull Request.**  Create the draft pull request from an epic base to its [merge target](delivery-branches.md#merge-target) or from an [initiative branch](delivery-branches.md#initiative-branches) to its long-lived branch, and provide [Identity](#identity) to the requester, or [Failure](#failure) if the operation fails.
 
@@ -307,31 +307,6 @@ Command values follow [owner](#repository), [body file](#body-file).
 #### 5. Provide Saved Pull Record
 
 Provide the saved [Pull Request Record](#pull-request-record) or [Failure](#failure) with the discrepancy.
-
-### Merge Task Pull Requests
-
-Merges each open task pull request whose [test plan has passed](test-plan.md#passed-plan).
-
-#### 1. Confirm Repository and Base
-
-[Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close) for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
-
-#### 2. Merge Verified Task Pull
-
-- Where its base is an epic base, [Update Epic Base](delivery-branches.md#update-epic-base) with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
-- [Fetch Merge Readiness](#fetch-merge-readiness) for the task pull request and its base.
-- [Merge Delivery Pull Request](#merge-delivery-pull-request) with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
-- Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
-
-- Only for `github-refusal`, refresh once:
-  - [Update Task Branch](delivery-branches.md#update-task-branch) with the [unit checkout](#unit-checkout), the task branch and its base.
-  - [Fetch Merge Readiness](#fetch-merge-readiness) again for the updated task head.
-  - [Merge Delivery Pull Request](#merge-delivery-pull-request) once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
-
-#### 3. Confirm Task Merge Result
-
-- Only for `confirmed-merge`, [Read Pull Request State](#read-pull-request-state) to confirm the merged state, head, base and merge commit.
-- Provide [Merge Result](#merge-result), or [Failure](#failure) with the unresolved conflict, refusal or handoff.
 
 ### Fetch Merge Readiness
 
@@ -563,10 +538,6 @@ The fetched plan issues supplied as issue files, or board items containing their
 
 The JSON-lines pull request collection destination. It is absent before a fresh fetch creates it; an append receives the existing collection.
 
-### Initiative Record
-
-The supplied current issue JSON of the initiative of the epic a task pull request delivers to, as [Initiative Record](initiative.md#initiative-record) defines it.
-
 ### Initiative Prefix
 
 The opening bracket and initiative id matched against task and epic titles. eg `[I07`
@@ -650,14 +621,6 @@ The checkout holding the installed skill, its scripts and tests.
 ### Repository
 
 The owner and repository addressed by the operation, written as `owner/repo`.
-
-### Project Checkout
-
-The project repository checkout supplied for branch and delivery reads or writes.
-
-### Unit Checkout
-
-The task branch checkout supplied for this unit.
 
 ### Authenticated Access
 

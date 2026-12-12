@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT.parent / 'scripts'))
 import check_skill_files as checker
 
 PULL = ROOT / 'artifacts' / 'pull-request.md'
+TASK_MERGE = ROOT / 'protocols' / 'task-pull-request-merge.md'
 EPIC = ROOT / 'protocols' / 'epic-integration.md'
 HEAD = '1' * 40
 NEW_HEAD = '2' * 40
@@ -131,7 +132,7 @@ print(json.dumps({'merged': True, 'message': 'merged', 'sha': os.environ['MERGE_
 
 class MergeOutcomes(unittest.TestCase):
     def test_task_caller_verifies_before_its_first_mutation(self):
-        operation = section(PULL.read_text(), 'Merge Task Pull Requests')
+        operation = TASK_MERGE.read_text()
         first_attempt = section(operation, '2. Merge Verified Task Pull').split('- Stop on', 1)[0]
         selected = []
         for line in first_attempt.splitlines():

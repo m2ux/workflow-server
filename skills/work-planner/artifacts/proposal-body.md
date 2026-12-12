@@ -4,6 +4,24 @@ Populates one proposal body.
 
 ## Operations
 
+### Populate Proposal Body
+
+One proposal body populated from its confirmed context, providing the [Output Body](#output-body).
+
+#### 1. Populate Proposal Template
+
+- Populate the [Template](#template) from [Proposal Context](#proposal-context) at the destination in [Output Body](#output-body).
+- The complete body must meet the shared [Body](issue-body.md#body) conditions, and its labels must meet [Labels](issue-body.md#labels).
+- The title must meet the shared [Titles](issue-body.md#titles) conditions and the proposal [Titles](#titles).
+- The Problem must meet the shared [Problem and Proposal](issue-body.md#problem-and-proposal) conditions.
+- All populated fields must meet [Fields](#fields).
+- The goal clauses are the clauses the user confirmed. The Non-Goals are the boundary.
+- The design, the acceptance criteria, and the breakdown belong to a later goal.
+
+#### 2. Provide Populated Proposal Body
+
+Provide the populated [Output Body](#output-body) for publication. The local file is the source for the issue.
+
 ### Validate Proposal Body
 
 The body's local format and field findings.

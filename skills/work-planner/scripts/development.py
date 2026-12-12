@@ -20,11 +20,10 @@ import tempfile
 from pathlib import Path
 from typing import Callable, NamedTuple
 
+from issue_records import Key
+
 BATCH = 50
 PAGE = 100
-
-Key = tuple[str, int]
-
 
 class End(NamedTuple):
     """One end of the relation: the subject field, the connection it holds and the fields of each
@@ -40,19 +39,6 @@ PULL_REQUEST = End('p', 'pullRequest', 'closingIssuesReferences', '',
                    'number repository { nameWithOwner }')
 ISSUE = End('i', 'issue', 'closedByPullRequestsReferences', 'includeClosedPrs: true',
             'number state repository { nameWithOwner }')
-
-
-def records(path: str) -> list[dict]:
-    """Every record in a file of JSON values written one after another: JSON lines, concatenated
-    REST pages, or a single object."""
-    text, decoder, items, i = Path(path).read_text(), json.JSONDecoder(), [], 0
-    while True:
-        while i < len(text) and text[i].isspace():
-            i += 1
-        if i >= len(text):
-            return items
-        value, i = decoder.raw_decode(text, i)
-        items += value if isinstance(value, list) else [value]
 
 
 def query(end: End, subjects: dict[Key, str | None]) -> str:

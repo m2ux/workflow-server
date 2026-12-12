@@ -3,8 +3,9 @@
 Initiative Branch in artifacts/initiative-issue-body.md states the declaration's form and validity, and
 Initiative Branches and Merge Target in artifacts/delivery-branches.md where the branch lives and how an
 epic base uses it. This module reads the declarations (branches, declarations), checks them (faults),
-names the repositories an initiative changes (repositories), and gives an epic base's merge target
-(merge_target), for every script that needs them.
+names the repositories an initiative changes (repositories), recognises an epic base (epic_base) and the
+long-lived branch a merge lands on (landing), and gives an epic base's merge target (merge_target), for
+every script that needs them.
 """
 import re
 
@@ -69,17 +70,36 @@ def ref_initiative(ref: str) -> str:
     return named[1] if named else ''
 
 
-def epic_base_of(ref: str, initiative: str, epic: str) -> bool:
-    """Whether ref is an epic base of epic I<initiative>:E<epic>, i<initiative>/e<epic>/<long-lived>."""
-    return bool(EPIC_BASE.match(ref)) and ref.startswith(f'i{initiative}/e{epic}/')
+def epic_base(ref: str, initiative: str = '', epic: str = '', names: tuple[str, ...] | None = None) -> str | None:
+    """The long-lived branch an epic base names, its last segment, when ref is an epic base,
+    i<NN>/e<YY>/<long-lived>, of initiative and epic where each is given, and its last segment is one of
+    names, the long-lived branches config/branches declares, where they are given; else None. A task
+    branch, i07/e00/w01-<slug>, is none. Every script recognises an epic base through this function."""
+    lived = EPIC_BASE.match(ref)
+    if not lived or (initiative and ref_initiative(ref) != initiative):
+        return None
+    if epic and not ref.startswith(f'i{ref_initiative(ref)}/e{epic}/'):
+        return None
+    return lived[1] if names is None or lived[1] in names else None
+
+
+def landing(base: str) -> str:
+    """The long-lived branch a pull request merged into base lands on: the last segment of an epic
+    base or an initiative branch, the base itself outside the initiative namespace, and empty for any
+    other initiative ref, such as a task branch."""
+    if lived := epic_base(base):
+        return lived
+    if lived := INITIATIVE_BRANCH.match(base):
+        return lived[2]
+    return '' if ref_initiative(base) else base
 
 
 def merge_target(base: str, declared: dict[str, str]) -> str:
     """The branch an epic base, i<NN>/e<YY>/<long-lived>, is cut from and merges into: the initiative branch
     its initiative declares for that long-lived branch, given as declared, or that long-lived branch while
     it declares none. A ref that is no epic base is its own target."""
-    lived = EPIC_BASE.match(base)
-    return declared.get(lived[1], lived[1]) if lived else base
+    lived = epic_base(base)
+    return declared.get(lived, lived) if lived else base
 
 
 def repositories(initiative: dict) -> set[str]:

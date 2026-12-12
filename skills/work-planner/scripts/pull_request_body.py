@@ -7,13 +7,13 @@ The body holds the template's sections, each once and in template order, every s
 does not mark optional among them, and no other: no text before the first section and no section the
 template does not carry. A task body's Test Plan is readable as testplan.py reads it. An epic or
 initiative review holds Overview, Changes and References, each required. No section holds a line of a field only a
-registered kind's issue carries, as that kind's interface reads it. Each finding prints on its own
+delivery-unit kind's issue carries, as that kind's interface reads it. Each finding prints on its own
 line, naming its section; any finding exits 1.
 """
 import argparse
 from pathlib import Path
 
-from format import Template
+from templates import Template
 from body_text import split_sections
 from kinds import KINDS, interface
 from testplan import rows

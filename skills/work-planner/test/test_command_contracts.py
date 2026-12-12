@@ -141,8 +141,8 @@ class DocumentedCommandBehavior(unittest.TestCase):
             'initiative-json-file': self.snapshot('initiative.json', record),
             'epic-json-file': self.snapshot('epic.json', issue(2, '[I01:E00] First: Epic', 'closed')),
             'pull-request-records-file': str(pulls),
-            'output-body-file': str(output),
-        })
+            'criterion-ids': '', 'output-body-file': str(output),
+        }, omit=('--tick',))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertTrue(output.is_file(), 'the requested body is absent')
         self.assertIn(f'| [E00]({url("issues", 2)}) | Work | AC1 | | ✓ |', output.read_text())
@@ -247,8 +247,8 @@ class DocumentedCommandBehavior(unittest.TestCase):
                                                                            body=initiative_body())),
             'checkout': str(checkout),
             'epic-base-revision': ['i07/e00/main', 'i07/e00/workflows'],
-            'output-body-file': str(self.root / 'synced epic.md'),
-        }, omit=('--tasks',))
+            'criterion-ids': '', 'output-body-file': str(self.root / 'synced epic.md'),
+        }, omit=('--tasks', '--tick'))
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertNotIn('no --revision names it', done.stdout)
         self.assertIn('draft: i07/e00/main', done.stdout)

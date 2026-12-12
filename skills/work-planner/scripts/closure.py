@@ -22,9 +22,9 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from issue_records import issue_key
+from body_text import criteria_met
 
-from board import criteria_met
-from sync import issue_key
 
 UNCAPTURED = 'Development links not captured'
 

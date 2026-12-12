@@ -138,9 +138,8 @@ Command values follow [workspace](#workspace), [issue json file](#body-record), 
 - Validate the body against [Kind Conditions](#kind-conditions).
 
 - The format reader takes the template fence from the body artifact and its table columns where present. A body with a Work Breakdown table requires coverage for every criterion.
-- `--initiative`, `--epic`, `--prs`, `--files` and `--project` carry a kind's own evidence, supplied as that kind's validation states: an initiative's [Epic Records](initiative-issue-body.md#epic-records) and [Project Checkout](initiative-issue-body.md#project-checkout), and an epic's [Initiative Context](epic-issue-body.md#initiative-context), [Pull Request Records](epic-issue-body.md#pull-request-records) and [Project Checkout](epic-issue-body.md#project-checkout). Omit them for any other kind.
-- `--epic` and `--files` repeat, once per value.
-- `--project` repeats for an initiative alone, once per [Project Checkout](initiative-issue-body.md#project-checkout). Any other kind takes at most one, and a second is refused.
+- `--initiative`, `--epic`, `--prs`, `--files` and `--project` carry a kind's own evidence, supplied as that kind's [Validate Body](work-kind.md#validate-body) route states. Omit them for a kind whose validation supplies none.
+- `--epic`, `--files` and `--project` repeat once per value, where that route repeats them. A second `--project` is refused for a kind whose route supplies one.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before a run with `--project`.
 - Omit optional flags whose corresponding evidence is not applicable; retain all evidence required by the selected kind. Omit `--fix` when no corrected body is requested.
 

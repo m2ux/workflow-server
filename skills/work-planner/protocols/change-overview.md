@@ -37,28 +37,23 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 ### 2. Write the Overview
 
 - Locate any existing overview record for this pull request number before creating a record.
-- Reuse its folder identity when one exists; otherwise choose a planning-folder identity whose reference is the pull request number and whose slug comes from its title.
-- [Populate Planning Record](../artifacts/planning-record.md#populate-planning-record) to prepare that folder.
-- Take the graph [measurements](../artifacts/architecture-overview.md#measurements) from [Prepare the Evidence](#1-prepare-the-evidence) and check the proposed diagrams.
-- The diagrams must meet [Diagrams](../artifacts/architecture-overview.md#diagrams).
 
-- Populate the overview from the [Template](../artifacts/architecture-overview.md#template) at the destination in [Overview File](../artifacts/architecture-overview.md#overview-file).
-- All populated fields must meet [Fields](../artifacts/architecture-overview.md#fields).
+#### Existing Record
 
-- Pin each code reference to the [Pull Request Head](../artifacts/architecture-overview.md#pull-request-head).
-- Each reference must meet [Code References](../artifacts/architecture-overview.md#code-references).
+- When one exists:
+  - Reuse its folder identity.
+  - [Populate Architecture Overview](../artifacts/architecture-overview.md#populate-architecture-overview) with the graph measurements from [Prepare the Evidence](#1-prepare-the-evidence), the verified head and the record's overview file, which replaces its overview while preserving the record's other content.
 
-- Retain the completed [Overview File](../artifacts/architecture-overview.md#overview-file) for registration in its planning record.
+#### New Record
 
-- A repeat replaces its overview while preserving the record’s other content.
+- When none exists:
+  - Choose a planning-folder identity whose reference is the pull request number and whose slug comes from its title.
+  - [Populate Planning Record](../artifacts/planning-record.md#populate-planning-record) to prepare that folder.
+  - [Populate Architecture Overview](../artifacts/architecture-overview.md#populate-architecture-overview) with the graph measurements from [Prepare the Evidence](#1-prepare-the-evidence), the verified head and an overview file in that folder.
 
-- The reader is an engineer meeting this codebase for the first time. A component, type or function carries the name the diff carries, so the document and the diff name one thing once. A term the codebase coins is defined where it first appears.
+#### Overview Result
 
-- A component diagram's areas and edges, and a sequence's step order, are the ones measured over the graph. A boundary taken from the directory layout, and a call order traced by hand, are each a defect.
-
-- Items of one kind go in a bulleted list, never packed into a paragraph. Each opens with a bold lead naming the item, and its body is the line beneath.
-
-- About two hundred lines, diagrams counted.
+- Retain the provided [Overview File](../artifacts/architecture-overview.md#overview-file) for registration in its planning record.
 
 ### 3. Register the Overview
 
