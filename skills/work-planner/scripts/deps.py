@@ -4,14 +4,8 @@ Usage:
   python3 deps.py [I=bodies/initiative.md] E00=bodies/epic-00.md E01=bodies/epic-01.md
                   [E00:W01=records/e00/w01.md ...] [R=records/joins.md ...]
 
-An argument naming a row is that row's work item, a file whose declaration line names each file
-its implementation changes, separated by commas:
-  **Component:** main:src/bundle/assembly.ts, main:src/bundle/emit.ts
-Each entry is a branch:path holding no whitespace, whose branch opens with a letter, and any other
-entry is a problem. Each declared file is read without its link, a wrapping code span or a
-trailing full stop, so two spellings of one path are one file. A value still carrying the template's
-{{…}} placeholder declares none. Each entry is one file: an entry ending in /, carrying a glob, or
-naming a directory under the working directory declares a directory, which is a problem.
+An argument naming a row links that row's work item. Its adjacent .files.json inventory contains the
+exact branch:path entries for the implementation, as work_item_files.py reads them.
 
 Each remaining file is an epic issue body holding the agent-engineering Work Breakdown table:
   | Task | Description | Coverage | Depends on | Joins | Lane | Done |
@@ -34,9 +28,9 @@ A linked #750 names the issue its link names, so an entry whose #750 text and is
 different numbers is a problem: a dependency on another repository's issue is a link to that issue.
 
 Problems (exit status 1): a Task cell naming a malformed or a second, different task id,
-unknown references, a #750 entry whose link names no issue or another issue number, a work item
-declaring no file, an entry that is no branch:path or naming no row,
-an unreadable work item, a task row naming an epic rather than the rows it consumes,
+unknown references, a #750 entry whose link names no issue or another issue number, an unreadable
+work item, a missing or invalid file inventory, a work item naming no row, a task row naming an
+epic rather than the rows it consumes,
 a task depending on itself or a later task in its epic,
 an epic depending on a later epic, cycles, a dependency listed twice, and a dependency that another
 in the same cell already implies. A named epic still reaches the rows it stands for, so one body
@@ -55,7 +49,7 @@ Another initiative's epic (I05:E00) or an issue (#750) may also be named, its li
 task row's is.
 Advisory: task numbers that do not follow the order tasks can start.
 Also printed: each pair of rows in different epics whose work items share a declared file, every
-row no file was read for, whether its work item was absent, unreadable or undeclared, so a
+row no file was read for, whether its work item or inventory was absent, unreadable or invalid, so a
 partial contention report names what it passed over, each
 task's level (0 = can start now), the longest chains, and the proposed priority of each epic.
 Epics sharing a priority number start together, so prerequisite depth sets the number and
@@ -68,6 +62,7 @@ import sys
 from pathlib import Path
 
 from lane import check_unit, read_lanes
+from work_item_files import read_inventories
 
 LINK = re.compile(r'\[([^\]]*)\]\([^)]*\)')
 NUMBERED = re.compile(r'\[#(\d+)\]\(([^)]*)\)')
@@ -77,12 +72,9 @@ TASK = re.compile(r'E\d\d:W\d\d')
 EPIC = re.compile(r'E\d\d')
 WID = re.compile(r'W\d\d')
 WID_SHAPED = re.compile(r'W\d+')
-COMPONENT = re.compile(r'\*\*Component:\*\*\s*(.+?)\s*$')
-PLACEHOLDER = re.compile(r'\{\{.*\}\}')
 EXTERNAL = re.compile(r'#\d+|I\d\d:E\d\d(?::W\d\d)?')
 INITIATIVE_EPIC = re.compile(r'#\d+|I\d\d:E\d\d')
 CRITERION = re.compile(r'AC\d+')
-BRANCH = re.compile(r'^([^:/\s]+):(?=\S)')
 MAX_CHAINS = 10
 UNIT_BOUND = 6
 
@@ -173,56 +165,6 @@ def parse(epics: dict[str, Path]) -> tuple[dict, list[str], dict[str, set[str]],
             acc.append(a if a.startswith('E') else f'{epic}:{a}')
         tasks[key] = (description, dep_list, acc)
     return tasks, problems, expanded, criteria, delivered
-
-
-def normalise(entry: str) -> str:
-    """One spelling of a declared file: the link text, without a wrapping code span or a trailing
-    full stop, so two spellings of one path are one file."""
-    text = LINK.sub(r'\1', entry).strip()
-    if text.endswith('.'):
-        text = text[:-1].strip()
-    return text.strip('`').strip()
-
-
-def read_components(items: dict[str, Path]) -> tuple[dict[str, tuple[str, ...]], list[str]]:
-    """The files each work item's Component line declares, keyed by its row, and the items declaring
-    none, an entry that is no branch:path, or a directory."""
-    components, problems = {}, []
-    for key, path in items.items():
-        try:
-            lines = path.read_text().splitlines()
-        except OSError as error:
-            problems.append(f'{key}: work item {path} is unreadable ({error.strerror})')
-            continue
-        value = next((found[1] for found in map(COMPONENT.match, map(str.strip, lines)) if found), '')
-        declared = tuple(dict.fromkeys(
-            entry for entry in map(normalise, LINK.sub(r'\1', value).split(',')) if entry))
-        unbranched = [entry for entry in declared if not on_branch(entry)]
-        directories = [entry for entry in declared if is_directory(entry)]
-        if not declared or PLACEHOLDER.search(value):
-            problems.append(f'{key}: work item declares no file')
-        elif unbranched:
-            problems += [f'{key}: file {entry} is no branch:path entry' for entry in unbranched]
-        elif directories:
-            problems.append(f'{key}: work item declares directory {", ".join(directories)}; '
-                            'each entry is one file')
-        else:
-            components[key] = declared
-    return components, problems
-
-
-def on_branch(word: str) -> bool:
-    """Whether a word is a `branch:path` entry holding no whitespace, its branch opening with a letter,
-    so a ratio such as `3:1` or a path followed by prose is none."""
-    branch = BRANCH.match(word)
-    return bool(branch) and branch[1][0].isalpha() and not any(char.isspace() for char in word)
-
-
-def is_directory(entry: str) -> bool:
-    """Whether a declared entry names a directory: its path ends in `/`, carries a glob, or is a
-    directory under the working directory, where the command runs."""
-    path = BRANCH.sub('', entry, count=1)
-    return path.endswith('/') or '*' in path or Path(path or '.').is_dir()
 
 
 def common_files(components: dict[str, tuple[str, ...]], left: str, right: str) -> list[str]:
@@ -453,7 +395,7 @@ def main(argv: list[str]) -> int:
                 problems.append(finding)
     recorded, unreadable = recorded_units(records)
     problems += unreadable
-    components, missing = read_components(items)
+    components, missing = read_inventories(items)
     problems += missing
     for key in sorted(components):
         if key not in tasks:

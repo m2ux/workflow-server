@@ -125,6 +125,7 @@ One row per script in `../scripts`, then one per document the tests read. The ta
 | [testplan](../scripts/testplan.py) | [test_align](test_align.py), [test_testplan](test_testplan.py) |
 | [title_tags](../scripts/title_tags.py) | [test_board_queue](test_board_queue.py), [test_deliver](test_deliver.py), [test_progress](test_progress.py), [test_shared](test_shared.py) |
 | [tooling](../scripts/tooling.py) | [test_format](test_format.py), [test_sync](test_sync.py) |
+| [work_item_files](../scripts/work_item_files.py) | [test_deps](test_deps.py) |
 
 ### Documents
 

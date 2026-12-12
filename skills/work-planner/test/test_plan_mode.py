@@ -101,12 +101,14 @@ class DraftsInTheRecord(unittest.TestCase):
                     self.assertIn(IN_RECORD, line)
 
     def test_the_record_registers_each_draft(self):
-        self.assertIn('Register each draft body and provided work-item file in the planning record.',
+        self.assertIn('Register every draft body, work item and '
+                      '[File Inventory](../artifacts/work-item.md#file-inventory) in the planning record.',
                       steps()['populate the epics'])
 
     def test_the_record_layout_holds_the_drafts(self):
         layout = section((ROOT / 'artifacts' / 'planning-record.md').read_text(), '### Layout')
-        self.assertIn("A plan's draft issue bodies and its work items are files of its record.", layout)
+        self.assertIn("A plan's draft issue bodies, work items and their "
+                      "[File Inventories](work-item.md#file-inventory) are files of its record.", layout)
 
 
 class PublishedOnEngineering(unittest.TestCase):

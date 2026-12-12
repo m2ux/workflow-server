@@ -29,6 +29,7 @@
   "prose/contextual-contracts": ["duplicate command parameter prose", "command contract links", "operation link role", "review"],
   "prose/rule-homes": ["review"],
   "prose/scheme": ["review"],
+  "prose/work-item-narrative": ["review"],
   "prose/examples": ["review"],
   "prose/consumers": ["review"],
   "prose/measured-claims": ["review"],

@@ -117,6 +117,8 @@ These rules apply to mode and protocol procedures and artifact operations.
 - **Rule homes.**
   [Rule ownership](#single-responsibility) places a rule in the field or outcome it constrains, the procedure step it binds, or the applicable file-type section below. Operation inputs name the evidence that the caller must supply for those preconditions.
 - **Scheme.**  The scheme is agent-engineering: an agent-engineering prefix, title, issue or table.
+- **Work-item narrative.**
+  [Work items](artifacts/work-item.md#sections) lead with the task's purpose and design. Exact implementation paths belong to the [File Inventory](artifacts/work-item.md#file-inventory).
 - **Examples.**
   A name, label, branch, path or board that belongs to one project is an example. The rule states what holds for every project.
 - **Consumers.**
