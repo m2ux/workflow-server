@@ -6,51 +6,30 @@ The Status and membership each board item takes from supplied issue, delivery an
 
 ### Compute Board Changes
 
-Derive each initiative, epic and task item's Status from supplied delivery evidence under [Item Status](#item-status) and [Closure](#closure), within the delivery jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester.
+Derive each initiative, epic and task item's Status from supplied delivery evidence under [Item Status](#item-status) and [Closure](#closure), within the delivery jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/board.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
-  --tasks '[**&lt;task-json-file&gt;**](#task-records "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-link-snapshot "○")' &#92;
-  --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")' &#92;
-  --board [**&lt;board-identity&gt;**](#board-identity "○") &#92;
-  --fields '[**&lt;board-fields-file&gt;**](#board-fields "○")' &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --out '[**&lt;output-directory&gt;**](#output-directory "○")' &#92;
-  --assignee '[**&lt;assignee-login&gt;**](#assignee-login "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [initiative json file](#initiative-record), [epic json file](#epic-records), [task json file](#task-records), [pull request records file](#pull-request-records), [review records file](#published-reviews), [board identity](#board-identity), [board fields file](#board-fields), [board items file](#board-items), [output directory](#output-directory), [assignee login](#assignee-login).
 
-- Include each supplied [Resolved Issues](#resolved-issues "○") file with `--others`.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/board.py '[<initiative-json-file>](#initiative-record)' --epics '[<epic-json-file>](#epic-records)' --tasks '[<task-json-file>](#task-records)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-link-snapshot)' --agent-reviews '[<review-records-file>](#published-reviews)' --board [<board-identity>](#board-identity) --fields '[<board-fields-file>](#board-fields)' --items '[<board-items-file>](#board-items)' --out '[<output-directory>](#output-directory)' --assignee '[<assignee-login>](#assignee-login)'`
+
+- Include each supplied [Resolved Issues](#resolved-issues) file with `--others`.
 
 - Pass each epic or task JSON file as a separate argument after its corresponding flag.
 
-- Require the complete [Issue Link Snapshot](#issue-link-snapshot "○"); refuse the computation without it.
+- Require the complete [Issue Link Snapshot](#issue-link-snapshot); refuse the computation without it.
 - Supply published review records linked from each open epic integration pull request; missing published agent-review evidence holds the epic In Progress and is retained as a handoff blocker.
 
 - Assignee changes must follow [Assignees](board.md#assignees). A newly added issue receives its Status on a subsequent pass using refreshed items.
 
 ### Compute Dispatch Status
 
-Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes "●") to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. An epic whose [initiative branches](delivery-branches.md#initiative-branches) are unread, as `initiative_branch.declared_for` reads them, blocks the handoff naming its initiative; supply its initiative with `--others`. Assignee changes must follow [Assignees](board.md#assignees).
+Render the In Progress a dispatch holds and the In Review a completed epic takes, within the dispatch jurisdiction of [Write Jurisdiction](#write-jurisdiction), and provide [Board Changes](#board-changes) to the requester. A missing or failing agent review refuses the In Review write, and an issue not on the board refuses the computation. An epic whose [initiative branches](delivery-branches.md#initiative-branches) are unread, as `initiative_branch.declared_for` reads them, blocks the handoff naming its initiative; supply its initiative with `--others`. Assignee changes must follow [Assignees](board.md#assignees).
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/deliver.py &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --board [**&lt;board-identity&gt;**](#board-identity "○") &#92;
-  --fields '[**&lt;board-fields-file&gt;**](#board-fields "○")' &#92;
-  --out '[**&lt;output-directory&gt;**](#output-directory "○")' &#92;
-  --assignee '[**&lt;assignee-login&gt;**](#assignee-login "○")' &#92;
-  --progress '[**&lt;held-issue-numbers&gt;**](#dispatch-selection "○")' &#92;
-  --review '[**&lt;complete-epic-numbers&gt;**](#dispatch-selection "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [board items file](#board-items), [board identity](#board-identity), [board fields file](#board-fields), [output directory](#output-directory), [assignee login](#assignee-login), [held issue numbers](#dispatch-selection), [pull request records file](#pull-request-records), [review records file](#published-reviews).
 
-- Include each supplied [Resolved Issues](#resolved-issues "○") file with `--others`, the epics' initiatives off the board among them.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --items '[<board-items-file>](#board-items)' --board [<board-identity>](#board-identity) --fields '[<board-fields-file>](#board-fields)' --out '[<output-directory>](#output-directory)' --assignee '[<assignee-login>](#assignee-login)' --progress '[<held-issue-numbers>](#dispatch-selection)' --review '[<complete-epic-numbers>](#dispatch-selection)' --prs '[<pull-request-records-file>](#pull-request-records)' --agent-reviews '[<review-records-file>](#published-reviews)'`
+
+- Include each supplied [Resolved Issues](#resolved-issues) file with `--others`, the epics' initiatives off the board among them.
 
 ## Fields
 

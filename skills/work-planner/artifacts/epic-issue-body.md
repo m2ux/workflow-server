@@ -16,21 +16,21 @@ One epic body and its local validation findings.
 
 #### 2. Populate Shared Table
 
-Apply [Write Issue Table](issue-body.md#write-issue-table "ƒ") with [Task Rows](#task-rows).
+Apply [Write Issue Table](issue-body.md#write-issue-table) with [Task Rows](#task-rows).
 
 #### 3. Fill Epic Cells
 
 - Fill the epic-specific cells.
 - Each row must meet [Work Breakdown](#work-breakdown).
-- Apply [Write Lane Assignments](lane.md#write-lane-assignments "ƒ") with the populated body, confirmed task-to-index map and output path.
+- Apply [Write Lane Assignments](lane.md#write-lane-assignments) with the populated body, confirmed task-to-index map and output path.
 
 #### 4. Build Draft Snapshot
 
-Apply [Build Body Snapshot](issue-body.md#build-body-snapshot "ƒ") with the draft body, title, labels and existing issue JSON when present.
+Apply [Build Body Snapshot](issue-body.md#build-body-snapshot) with the draft body, title, labels and existing issue JSON when present.
 
 #### 5. Validate Draft Body
 
-Apply [Validate Epic Body](#validate-epic-body "ƒ") to the resulting snapshot.
+Apply [Validate Epic Body](#validate-epic-body) to the resulting snapshot.
 
 #### 6. Identify Pending Links
 
@@ -51,11 +51,11 @@ The body's local format and field findings.
 
 #### 2. Read Changed Paths
 
-For each epic pull request reaching a branch the declaration names, Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") to read its changed paths.
+For each epic pull request reaching a branch the declaration names, Apply [Read Pull Request State](pull-request.md#read-pull-request-state) to read its changed paths.
 
 #### 3. Validate Kind Conditions
 
-- Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and initiative context, including each changed-path record.
+- Apply [Validate Issue Body](issue-body.md#validate-issue-body) against local [Fields](#fields) and initiative context, including each changed-path record.
 - Supply the parent initiative of the [initiative context](#initiative-context) with `--initiative`, its [pull request records](#pull-request-records) with `--prs`, each changed-path record by repeating `--files`, and its [project checkout](#project-checkout) with `--project` for the [Required Criteria](#required-criteria) declaration.
 
 #### 4. Read Delivery Reach
@@ -79,7 +79,7 @@ One epic body with confirmed task-grain and coverage corrections.
 
 #### 1. Apply Confirmed Changes
 
-- Apply [Populate Epic Issue Body](#populate-epic-issue-body "ƒ") with the confirmed task-row changes, preserving unrelated content.
+- Apply [Populate Epic Issue Body](#populate-epic-issue-body) with the confirmed task-row changes, preserving unrelated content.
 - Description, Coverage, Depends on, Joins, Lane and task grain must meet [Work Breakdown](#work-breakdown).
 - Split a task exceeding the allowed criterion grain into the confirmed tasks.
 
@@ -103,33 +103,24 @@ The agreed disposition of criteria a delivered row left unmet.
 
 - Draft a further task for the [Criterion Selection](#criterion-selection) requiring further work, starting from the delivered [Task Rows](#task-rows) and meeting [Work Breakdown](#work-breakdown).
 - Confirm the draft with the user.
-- On acceptance, Apply [Revise Epic Rows](#revise-epic-rows "ƒ") with the further row and the criteria it adopts from the delivered task's Coverage.
+- On acceptance, Apply [Revise Epic Rows](#revise-epic-rows) with the further row and the criteria it adopts from the delivered task's Coverage.
 - Provide an unanswered draft as pending without continuing to [Reconcile Revised Delivery](#3-reconcile-revised-delivery).
 
 #### 3. Reconcile Revised Delivery
 
-- Apply [Sync Epic](#sync-epic "ƒ") for the revised epic in the project checkout with the same fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
-- Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") with the provided body.
+- Apply [Sync Epic](#sync-epic) for the revised epic in the project checkout with the same fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
+- Apply [Save Tracker Issue](issue.md#save-tracker-issue) with the provided body.
 - Provide [Row Result](#row-result) with the saved row and criterion disposition.
 
 ### Sync Epic
 
-Link each named task id to the open or merged pull requests naming the epic it is delivered through, tick Done on completed rows, and provide [Output Body](#output-body "●") and [Delivery Findings](epic.md#delivery-findings "●") to the requester.
+Link each named task id to the open or merged pull requests naming the epic it is delivered through, tick Done on completed rows, and provide [Output Body](#output-body) and [Delivery Findings](epic.md#delivery-findings) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --tasks '[**&lt;task-json-file&gt;**](#task-records "○")' &#92;
-  --link '[**&lt;task-pull-request-map&gt;**](#delivery-matches "○")' &#92;
-  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
-  --revision '[**&lt;epic-base-revision&gt;**](#epic-bases "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic json file](#epic-record), [pull request records file](#pull-request-records), [task json file](#task-records), [task pull request map](#delivery-matches), [checkout](#project-checkout), [epic base revision](#epic-bases).
 
-- A row whose id links its task [issue links](#issue-links "○") the pull request instead.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<epic-json-file>](#epic-record)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-links)' --tasks '[<task-json-file>](#task-records)' --link '[<task-pull-request-map>](#delivery-matches)' --initiative '[<initiative-json-file>](#initiative-record)' --project '[<checkout>](#project-checkout)' --revision '[<epic-base-revision>](#epic-bases)' --fix '[<output-body-file>](#output-body)'`
+
+- A row whose id links its task [issue links](#issue-links) the pull request instead.
 - A pull request whose head is an epic base is the pull request that merges that base, and is not matched to a task.
 - An unmerged epic base keeps the epic open, even when every row is delivered and every criterion is ticked.
 - `--initiative` is required: without it a declared initiative branch would read as none. Each base is read against its [merge target](delivery-branches.md#merge-target), which that [initiative record](#initiative-record) declares, and has merged as Merge Target counts a merge.
@@ -147,34 +138,21 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Tick Epic Criteria
 
-Tick confirmed epic criteria and completed rows, refusing criteria not ready to verify, and provide [Output Body](#output-body "●") and [Criterion Selection](#criterion-selection "●") to the requester.
+Tick confirmed epic criteria and completed rows, refusing criteria not ready to verify, and provide [Output Body](#output-body) and [Criterion Selection](#criterion-selection) to the requester.
 
-`<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○").
+`<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection).
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic json file](#epic-record), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-links), [initiative json file](#initiative-record).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<epic-json-file>](#epic-record)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-links)' --initiative '[<initiative-json-file>](#initiative-record)' --tick '[<criterion-ids>](#criterion-selection)' --fix '[<output-body-file>](#output-body)'`
 
 ### Reserve Row
 
-Hold each named unit for one session by setting its record folder as the single link of every row in it, and provide [Output Body](#output-body "●") and [Row Result](#row-result "●") to the requester.
+Hold each named unit for one session by setting its record folder as the single link of every row in it, and provide [Output Body](#output-body) and [Row Result](#row-result) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/deliver.py &#92;
-  --epic '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --reserve [**&lt;task-ids&gt;**](#task-selection "○") &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --records '[**&lt;records-base-url&gt;**](#planning-folder "○")' &#92;
-  --date [**&lt;record-date&gt;**](#planning-folder "○") &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic json file](#epic-record), [board items file](#board-items).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --epic '[<epic-json-file>](#epic-record)' --reserve [<task-ids>](#task-selection) --items '[<board-items-file>](#board-items)' --records '[<records-base-url>](#planning-folder)' --date [<record-date>](#planning-folder) --fix '[<output-body-file>](#output-body)'`
 
 - Supply the planning-records base URL when no epic row links a record.
 - The caller supplies the planned folder identity; `--date` is the day it is opened.
@@ -182,20 +160,15 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 - `<task-ids>` is a comma-separated list of task ids; `<records-base-url>` identifies the planning records folder.
 
-- Require a confirmed [Task Selection](#task-selection "○") and existing [Planning Folder](#planning-folder "○"). Refuse a row already held or linked to a pull request or commit, and a unit [Work Units](delivery-plan.md#work-units) does not admit.
+- Require a confirmed [Task Selection](#task-selection) and existing [Planning Folder](#planning-folder). Refuse a row already held or linked to a pull request or commit, and a unit [Work Units](delivery-plan.md#work-units) does not admit.
 
 ### Release Row
 
-Free each named task row by replacing the planning-folder link with its work-item file link, and provide [Output Body](#output-body "●") and [Row Result](#row-result "●") to the requester.
+Free each named task row by replacing the planning-folder link with its work-item file link, and provide [Output Body](#output-body) and [Row Result](#row-result) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/deliver.py &#92;
-  --epic '[**&lt;epic-json-file&gt;**](#epic-record "○")' &#92;
-  --release [**&lt;task-ids&gt;**](#task-selection "○") &#92;
-  --engineering '[**&lt;engineering-worktree&gt;**](#engineering-worktree "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [epic json file](#epic-record), [task ids](#task-selection), [engineering worktree](#engineering-worktree).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deliver.py --epic '[<epic-json-file>](#epic-record)' --release [<task-ids>](#task-selection) --engineering '[<engineering-worktree>](#engineering-worktree)' --fix '[<output-body-file>](#output-body)'`
 
 - The file is the task id in lowercase within that folder, as [Task ids](#task-delivery) defines.
 - Refuse a row when its planning folder contains no matching work-item file or its README does not link that file.

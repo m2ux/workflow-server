@@ -10,27 +10,27 @@ The current issue, its saved body and discussion.
 
 #### 1. Select Issue Response
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue "ƒ") for the complete JSON, or Fetch Issue Body for its body.
+Apply [Fetch Tracker Issue](#fetch-tracker-issue) for the complete JSON, or Fetch Issue Body for its body.
 
-Save an issue's body alone and provide [Issue Body](#issue-body "●") to the requester.
+Save an issue's body alone and provide [Issue Body](#issue-body) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") --jq .body &gt; '[**&lt;output-body-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository), [issue number](#identity), [output body file](#output-files).
+
+`gh api repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) --jq .body > '[<output-body-file>](#output-files)'`
 
 #### 2. Read Requested Discussion
 
 Fetch Issue Comments when [Discussion Selection](#discussion-selection) requires the discussion.
 
-Print an issue's comments and provide [Discussion](#discussion "●") to the requester.
+Print an issue's comments and provide [Discussion](#discussion) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api --paginate repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/comments
-</pre></big>
+Command values follow [owner](#repository), [issue number](#identity).
+
+`gh api --paginate repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/comments`
 
 #### 3. Provide Read Tracker Issue
 
@@ -52,16 +52,11 @@ Check the assignments against [Label Names](#label-names); provide a missing-lab
 
 For a new issue, Create Tracker Issue with the body's file, title and labels.
 
-Create an issue from a body file with its title and labels, print its number, and provide [Identity](#identity "●") to the requester.
+Create an issue from a body file with its title and labels, print its number, and provide [Identity](#identity) to the requester.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues &#92;
-  -f title='[**&lt;title&gt;**](#issue-changes "○")' &#92;
-  -F 'body=@[**&lt;body-file&gt;**](#issue-changes "○")' &#92;
-  -f 'labels&#91;&#93;=[**&lt;label&gt;**](#label-names "○")' &#92;
-  --jq .number
-</pre></big>
+Command values follow [owner](#repository), [title](#issue-changes), [label](#label-names).
+
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/issues -f title='[<title>](#issue-changes)' -F 'body=@[<body-file>](#issue-changes)' -f 'labels[]=[<label>](#label-names)' --jq .number`
 
 - Run in the repository checkout.
 
@@ -71,58 +66,47 @@ gh api &#92;
 
 For an existing issue, Patch Issue Body, Retitle Tracker Issue, Add Issue Labels, Remove Issue Label or Add Issue Assignee for the fields being changed.
 
-**Patch Issue Body.**  Replace an issue's body from a file and provide [Identity](#identity "●") and [Content](#content "●") to the requester.
+**Patch Issue Body.**  Replace an issue's body from a file and provide [Identity](#identity) and [Content](#content) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") -F 'body=@[**&lt;body-file&gt;**](#issue-changes "○")' --jq .number
-</pre></big>
+Command values follow [owner](#repository), [body file](#issue-changes).
 
-**Retitle Tracker Issue.**  Replace an issue's title and provide [Content](#content "●") to the requester.
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) -F 'body=@[<body-file>](#issue-changes)' --jq .number`
+
+**Retitle Tracker Issue.**  Replace an issue's title and provide [Content](#content) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") -f title='[**&lt;title&gt;**](#issue-changes "○")' --jq .title
-</pre></big>
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) -f title='[<title>](#issue-changes)' --jq .title`
 
-**Add Issue Labels.**  Add labels to an issue and provide [Label Names](#label-names "●") to the requester.
+**Add Issue Labels.**  Add labels to an issue and provide [Label Names](#label-names) to the requester.
 
-<big><pre>
-gh api --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/labels -f 'labels&#91;&#93;=[**&lt;label&gt;**](#label-names "○")' --jq '.&#91;&#93;.name'
-</pre></big>
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/labels -f 'labels[]=[<label>](#label-names)' --jq '.[].name'`
 
 - Run in the repository checkout.
 
 - Repeat `-f 'labels[]=<label>'` for each supplied label.
 
-**Remove Issue Label.**  Remove one label from an issue and provide [Label Names](#label-names "●") to the requester.
+**Remove Issue Label.**  Remove one label from an issue and provide [Label Names](#label-names) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api --method DELETE 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/labels/[**&lt;label&gt;**](#label-names "○")' --jq '.&#91;&#93;.name'
-</pre></big>
+`gh api --method DELETE 'repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/labels/[<label>](#label-names)' --jq '.[].name'`
 
-**Add Issue Assignee.**  Assign a login to an issue and provide [Assignee](#assignee "●") to the requester.
+**Add Issue Assignee.**  Assign a login to an issue and provide [Assignee](#assignee) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/assignees &#92;
-  -f 'assignees&#91;&#93;=[**&lt;login&gt;**](#assignee "○")' &#92;
-  --jq '.assignees&#91;&#93;.login'
-</pre></big>
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/assignees -f 'assignees[]=[<login>](#assignee)' --jq '.assignees[].login'`
 
 #### 5. Publish Required Comment
 
-Apply [Comment on Issue](#comment-on-issue "ƒ") with [Comment](#comment) when the requester requires an answer, using the issue number and supplied text or file.
+Apply [Comment on Issue](#comment-on-issue) with [Comment](#comment) when the requester requires an answer, using the issue number and supplied text or file.
 
 #### 6. Read Saved Issue
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue "ƒ").
+Apply [Fetch Tracker Issue](#fetch-tracker-issue).
 
 #### 7. Compare Saved Fields
 
@@ -146,27 +130,17 @@ When replying to feedback already folded into the body, compose a precise, factu
   - For a one-line comment, Post Inline Comment with the exact text.
   - For a longer comment, Post Comment File with the complete file.
 
-**Post Inline Comment.**  Post one line of exact comment text, capture its URL, and provide [Comment](#comment "●") to the requester.
+**Post Inline Comment.**  Post one line of exact comment text, capture its URL, and provide [Comment](#comment) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/comments &#92;
-  -f body='[**&lt;comment-text&gt;**](#comment "○")' &#92;
-  --jq .html_url
-</pre></big>
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/comments -f body='[<comment-text>](#comment)' --jq .html_url`
 
-**Post Comment File.**  Post a complete comment file, capture its URL, and provide [Comment](#comment "●") to the requester.
+**Post Comment File.**  Post a complete comment file, capture its URL, and provide [Comment](#comment) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○")/comments &#92;
-  -F 'body=@[**&lt;comment-file&gt;**](#comment "○")' &#92;
-  --jq .html_url
-</pre></big>
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity)/comments -F 'body=@[<comment-file>](#comment)' --jq .html_url`
 
 #### 3. Provide Comment URL
 
@@ -178,11 +152,11 @@ The issue's current content and its Development pull requests, as GitHub exposes
 
 #### 1. Fetch Current Issue
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue "ƒ") for the selected issue.
+Apply [Fetch Tracker Issue](#fetch-tracker-issue) for the selected issue.
 
 #### 2. Read Development Links
 
-Apply [Capture Issue Links](#capture-issue-links "ƒ") with that file, saving `links-943.json` or the supplied path. An unreadable relation writes no snapshot, which blocks the caller; an empty array means the field was read and is empty.
+Apply [Capture Issue Links](#capture-issue-links) with that file, saving `links-943.json` or the supplied path. An unreadable relation writes no snapshot, which blocks the caller; an empty array means the field was read and is empty.
 
 #### 3. Provide Captured Files
 
@@ -219,15 +193,11 @@ The next unused number for one prefixed issue kind in the repository.
 
 List Prefixed Titles for the supplied [Repository](#repository) and [Tracker Prefix](#tracker-prefix), covering all issue states.
 
-List titles carrying one kind's prefix letter in all states and provide [Tracker Prefix](#tracker-prefix "●") to the requester.
+List titles carrying one kind's prefix letter in all states and provide [Tracker Prefix](#tracker-prefix) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api &#92;
-  --paginate 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repository&gt;**](#repository "○")/issues?state=all&per_page=100' &#92;
-  --jq '.&#91;&#93; | select(.title | test("^\\&#91;[**&lt;prefix-letter&gt;**](#tracker-prefix "○")&#91;0-9&#93;{2}\\&#93;")) | .title'
-</pre></big>
+`gh api --paginate 'repos/[<owner>](#repository)/[<repository>](#repository)/issues?state=all&per_page=100' --jq '.[] | select(.title | test("^\\[[<prefix-letter>](#tracker-prefix)[0-9]{2}\\]")) | .title'`
 
 #### 2. Read Highest Prefix
 
@@ -243,25 +213,22 @@ Provide the confirmed [Tracker Number](#tracker-number).
 
 ### Fetch Tracker Issue
 
-Save one complete issue as JSON for the issue-reading scripts and provide [Issue Record](#issue-record "●") to the requester.
+Save one complete issue as JSON for the issue-reading scripts and provide [Issue Record](#issue-record) to the requester.
 
-<big><pre>
-gh api repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") &gt; '[**&lt;issue-json-file&gt;**](#issue-record "○")'
-</pre></big>
+Command values follow [owner](#repository), [issue number](#identity).
+
+`gh api repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) > '[<issue-json-file>](#issue-record)'`
 
 - Run in the repository checkout.
-- Use [Output Files](#output-files "○") to select the destination.
+- Use [Output Files](#output-files) to select the destination.
 
 ### Check Issue Closure
 
-Check the issue's criteria and the state of every pull request its Development field holds and provide [Closure Findings](#closure-findings "●") to the requester.
+Check the issue's criteria and the state of every pull request its Development field holds and provide [Closure Findings](#closure-findings) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/closure.py &#92;
-  --issue '[**&lt;issue-json-file&gt;**](#issue-record "○")' &#92;
-  --development '[**&lt;issue-links-file&gt;**](#development-snapshot "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issue json file](#issue-record), [issue links file](#development-snapshot).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/closure.py --issue '[<issue-json-file>](#issue-record)' --development '[<issue-links-file>](#development-snapshot)'`
 
 - The gate reads only those two files, each a field GitHub exposes.
 - An issue the snapshot maps to an empty array adds no pull request requirement. An issue the snapshot holds no entry for, a missing or unreadable snapshot, or a snapshot of another repository's issues blocks as missing evidence.
@@ -269,16 +236,13 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Sweep Closure Evidence
 
-List each closed issue with missing or unticked acceptance criteria or an unmerged Development pull request, include its state reason, and provide [Closure Findings](#closure-findings "●") to the requester.
+List each closed issue with missing or unticked acceptance criteria or an unmerged Development pull request, include its state reason, and provide [Closure Findings](#closure-findings) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/closure-sweep.py &#92;
-  --issues '[**&lt;issues-json-file&gt;**](#issue-collection "○")' &#92;
-  --issue-links '[**&lt;issue-links-file&gt;**](#development-snapshot "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issues json file](#issue-collection), [issue links file](#development-snapshot).
 
-- The sweep audits every closed issue in the collection, so the collection sets its scope. Apply [Check Issue Closure](#check-issue-closure "ƒ") to each issue. Open issues and pull requests in the collection are skipped.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/closure-sweep.py --issues '[<issues-json-file>](#issue-collection)' --issue-links '[<issue-links-file>](#development-snapshot)'`
+
+- The sweep audits every closed issue in the collection, so the collection sets its scope. Apply [Check Issue Closure](#check-issue-closure) to each issue. Open issues and pull requests in the collection are skipped.
 - `--issue-links` takes the issue-links file of the collection's repository alone; any other shape, or another repository's file, is refused as unreadable evidence.
 - Each line names the issue, its state reason (`completed`, `not_planned`, or `unknown` when none is recorded) and its findings, under one of three labels:
   - `unsupported:` for an issue closed for any reason but `not_planned` whose evidence does not support it.
@@ -289,50 +253,39 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Close as Not Planned
 
-Close an issue whose work another issue tracks and provide [State](#state "●") to the requester.
+Close an issue whose work another issue tracks and provide [State](#state) to the requester.
 
-<big><pre>
-gh api &#92;
-  --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") &#92;
-  -f state=closed &#92;
-  -f state_reason=not_planned &#92;
-  --jq .state
-</pre></big>
+Command values follow [owner](#repository), [issue number](#identity).
+
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) -f state=closed -f state_reason=not_planned --jq .state`
 
 - Run in the repository checkout.
-- Base the transfer pointer on [Transfer Evidence](#transfer-evidence "○").
+- Base the transfer pointer on [Transfer Evidence](#transfer-evidence).
 
 ### Set Completed State
 
-Close an issue with the completed reason, read its state, and provide [State](#state "●") to the requester.
+Close an issue with the completed reason, read its state, and provide [State](#state) to the requester.
 
-<big><pre>
-gh api &#92;
-  --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues/[**&lt;issue-number&gt;**](#identity "○") &#92;
-  -f state=closed &#92;
-  -f state_reason=completed &#92;
-  --jq .state
-</pre></big>
+Command values follow [owner](#repository), [issue number](#identity).
+
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/issues/[<issue-number>](#identity) -f state=closed -f state_reason=completed --jq .state`
 
 - Run in the repository checkout.
-- Require [Closure Findings](#closure-findings "○"), [Delivery Evidence](#delivery-evidence "○") before executing the command.
+- Require [Closure Findings](#closure-findings), [Delivery Evidence](#delivery-evidence) before executing the command.
 
 ### Capture Issue Links
 
-Write each issue's Development pull requests from the issue end of the relation, keyed by issue number, and provide [Development Snapshot](#development-snapshot "●") to the requester.
+Write each issue's Development pull requests from the issue end of the relation, keyed by issue number, and provide [Development Snapshot](#development-snapshot) to the requester.
 
 **REST gap:** REST exposes no read of the pull requests an issue's Development field holds.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  python3 skills/work-planner/scripts/links-by-issue.py &#92;
-  --issues '[**&lt;issues-json-file&gt;**](#issue-collection "○")' &#92;
-  --out '[**&lt;issue-links-file&gt;**](#development-snapshot "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issues json file](#issue-collection).
+
+`cd "[<workspace>](#workspace)" && python3 skills/work-planner/scripts/links-by-issue.py --issues '[<issues-json-file>](#issue-collection)' --out '[<issue-links-file>](#development-snapshot)'`
 
 - Run in the repository checkout.
-- Require [Authenticated Access](#authenticated-access "○") before executing the command.
-- Use [Output Files](#output-files "○") to select the destination.
+- Require [Authenticated Access](#authenticated-access) before executing the command.
+- Use [Output Files](#output-files) to select the destination.
 
 - The snapshot names the repository its issues belong to. Each issue maps to every pull request its Development field holds, open, closed and merged, as repository, number and state, or to an empty array. Pull requests in the collection are skipped.
 - Each batch of issues costs one `gh api graphql` call from a generated query file, so the command runs outside `sbx`, where `gh` reaches the tracker.
@@ -342,49 +295,44 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Fetch All Issues
 
-Save every issue in the repository and provide [Issue Collection](#issue-collection "●") to the requester. The scripts skip any pull requests among them.
+Save every issue in the repository and provide [Issue Collection](#issue-collection) to the requester. The scripts skip any pull requests among them.
 
-<big><pre>
-gh api --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues?state=all&per_page=100" &gt; '[**&lt;issues-json-file&gt;**](#issue-collection "○")'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/issues?state=all&per_page=100" > '[<issues-json-file>](#issue-collection)'`
 
 - Run in the repository checkout.
-- Use [Output Files](#output-files "○") to select the destination.
+- Use [Output Files](#output-files) to select the destination.
 
 ### Fetch Closed Issues
 
-Save every closed issue in the repository and provide [Issue Collection](#issue-collection "●") to the requester. The scripts skip any pull requests among them.
+Save every closed issue in the repository and provide [Issue Collection](#issue-collection) to the requester. The scripts skip any pull requests among them.
 
-<big><pre>
-gh api --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues?state=closed&per_page=100" &gt; '[**&lt;issues-json-file&gt;**](#issue-collection "○")'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/issues?state=closed&per_page=100" > '[<issues-json-file>](#issue-collection)'`
 
 - Run in the repository checkout.
-- Use [Output Files](#output-files "○") to select the destination.
+- Use [Output Files](#output-files) to select the destination.
 
 ### Fetch Selected Closed Issues
 
-Save the named closed issues with one issue per line and provide [Issue Collection](#issue-collection "●") to the requester. Leave out any issue that is open or absent.
+Save the named closed issues with one issue per line and provide [Issue Collection](#issue-collection) to the requester. Leave out any issue that is open or absent.
 
-<big><pre>
-gh api &#92;
-  --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues?state=closed&per_page=100" &#92;
-  --jq '.&#91;&#93; | select(&#91;.number&#93; | inside(&#91;[**&lt;issue-numbers&gt;**](#audit-selection "○")&#93;))' &#92;
-  &gt; '[**&lt;issues-json-file&gt;**](#issue-collection "○")'
-</pre></big>
+Command values follow [owner](#repository), [issue numbers](#audit-selection).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/issues?state=closed&per_page=100" --jq '.[] | select([.number] | inside([[<issue-numbers>](#audit-selection)]))' > '[<issues-json-file>](#issue-collection)'`
 
 - Run in the repository checkout.
-- Use [Output Files](#output-files "○") to select the destination.
+- Use [Output Files](#output-files) to select the destination.
 
 ### Find Initiative Issue
 
-Find an initiative by its title prefix, print its issue number, and provide [Identity](#identity "●") and [Tracker Number](#tracker-number "●") to the requester.
+Find an initiative by its title prefix, print its issue number, and provide [Identity](#identity) and [Tracker Number](#tracker-number) to the requester.
 
-<big><pre>
-gh api &#92;
-  --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/issues?state=all&per_page=100" &#92;
-  --jq '.&#91;&#93; | select(.pull_request == null) | select(.title | startswith("[**&lt;initiative-prefix&gt;**](#tracker-prefix "○")")) | .number'
-</pre></big>
+Command values follow [owner](#repository), [initiative prefix](#tracker-prefix).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/issues?state=all&per_page=100" --jq '.[] | select(.pull_request == null) | select(.title | startswith("[<initiative-prefix>](#tracker-prefix)")) | .number'`
 
 - Run in the repository checkout.
 
@@ -410,7 +358,7 @@ The issue is open or closed with its recorded completion reason. Completed work 
 
 ### Auto-Close Setting
 
-The repository's boolean **Auto-close issues with merged linked pull requests** setting, recorded as enabled or disabled with its repository identity and session confirmation evidence; an unknown value is unconfirmed. [Confirm Repository Auto-Close](#confirm-repository-auto-close "ƒ") establishes the value and the delivery gate.
+The repository's boolean **Auto-close issues with merged linked pull requests** setting, recorded as enabled or disabled with its repository identity and session confirmation evidence; an unknown value is unconfirmed. [Confirm Repository Auto-Close](#confirm-repository-auto-close) establishes the value and the delivery gate.
 
 ### Repository
 

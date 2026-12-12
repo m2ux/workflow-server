@@ -22,19 +22,15 @@ One delivery pull request's confirmed merge, human handoff or classified refusal
 
 - Merge Pull Request with the current [Readiness Evidence](#readiness-evidence), authorization, target requirements and exact verified head SHA.
 
-Merge the task pull request at the supplied verified head and provide [Merge Response](#merge-response "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Merge the task pull request at the supplied verified head and provide [Merge Response](#merge-response) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api &#92;
-  --method PUT repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○")/merge &#92;
-  -f merge_method=merge &#92;
-  -f sha=[**&lt;head-sha&gt;**](#verified-head "○") &#92;
-  --jq '{merged, message, sha}'
-</pre></big>
+Command values follow [owner](#repository), [pull request number](#identity), [head sha](#verified-head).
 
-- Require [Merge Authorization](#merge-authorization "○") before executing the command.
+`gh api --method PUT repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity)/merge -f merge_method=merge -f sha=[<head-sha>](#verified-head) --jq '{merged, message, sha}'`
 
-- Require the supplied [readiness evidence](#readiness-evidence "○") and authorization before issuing the merge.
+- Require [Merge Authorization](#merge-authorization) before executing the command.
+
+- Require the supplied [readiness evidence](#readiness-evidence) and authorization before issuing the merge.
 - The merge method is a merge commit. The endpoint refuses a different head; the refusal is evidence for fresh verification, never confirmation of a merge.
 
 ##### Mutation Outcome
@@ -49,12 +45,11 @@ gh api &#92;
 
 - Read Merge Result for the same [Identity](#identity).
 
-Read the merge state, merge commit, head and base of a pull request and provide [Merge State](#merge-state "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Read the merge state, merge commit, head and base of a pull request and provide [Merge State](#merge-state) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○") &#92;
-  --jq '{merged, merge_commit_sha, head: .head.sha, base: .base.ref}'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity) --jq '{merged, merge_commit_sha, head: .head.sha, base: .base.ref}'`
 
 - Compare its [Merge State](#merge-state) with the verified head, target and mutation's merge commit.
 - On a missing merge, changed head or target, absent merge commit or disagreeing commit, provide [Failure](#failure) with the discrepancy and return.
@@ -67,8 +62,8 @@ The observed or updated Development relation for a pull request.
 #### 1. Read Complete Development Relation
 
 - For a read-only [Link Request](#link-request), use [Authenticated Access](#authenticated-access):
-  - Apply [Read Pull Request State](#read-pull-request-state "ƒ") for the [pull request](#identity)'s metadata, which carries the `html_url` the capture keys it by.
-  - Apply [Capture Pull Request Links](#capture-pull-request-links "ƒ") with that record and provide its entry, every page read. An unreadable relation is a blocker, not an empty link set.
+  - Apply [Read Pull Request State](#read-pull-request-state) for the [pull request](#identity)'s metadata, which carries the `html_url` the capture keys it by.
+  - Apply [Capture Pull Request Links](#capture-pull-request-links) with that record and provide its entry, every page read. An unreadable relation is a blocker, not an empty link set.
 
 #### 2. Edit Authorized Development Relation
 
@@ -79,36 +74,28 @@ The observed or updated Development relation for a pull request.
     - Require [Removal Decision](#removal-decision).
     - Remove Development Link with those identities.
 
-**Set Development Link.**  Add one pull request to an issue's Development relation, read the relation back from both ends, and provide [Development Relation](#development-relation "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Set Development Link.**  Add one pull request to an issue's Development relation, read the relation back from both ends, and provide [Development Relation](#development-relation) to the requester, or [Failure](#failure) if the operation fails.
 
 **REST gap:** REST exposes no write to the Development relation; `addCloseIssueReferences` is a GraphQL mutation alone.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  python3 skills/work-planner/scripts/development-link.py add &#92;
-  --issue [**&lt;issue-owner&gt;**](#issue-identity "○")/[**&lt;issue-repo&gt;**](#issue-identity "○")#[**&lt;issue-number&gt;**](#issue-identity "○") &#92;
-  --pull [**&lt;pr-owner&gt;**](#identity "○")/[**&lt;pr-repo&gt;**](#identity "○")#[**&lt;pull-request-number&gt;**](#identity "○")
-</pre></big>
+Command values follow [workspace](#workspace).
 
-- Require [Authenticated Access](#authenticated-access "○"), [Repository Prerequisite](#repository-prerequisite "○") before executing the command.
+`cd "[<workspace>](#workspace)" && python3 skills/work-planner/scripts/development-link.py add --issue [<issue-owner>](#issue-identity)/[<issue-repo>](#issue-identity)#[<issue-number>](#issue-identity) --pull [<pr-owner>](#identity)/[<pr-repo>](#identity)#[<pull-request-number>](#identity)`
 
-- The issue and [pull request](#identity "○") may sit in different repositories, and the pull request may be a draft on any base branch.
+- Require [Authenticated Access](#authenticated-access), [Repository Prerequisite](#repository-prerequisite) before executing the command.
+
+- The issue and [pull request](#identity) may sit in different repositories, and the pull request may be a draft on any base branch.
 - The script reads both node ids through REST and sends `addCloseIssueReferences` from a generated query file, so the command runs outside `sbx`, where `gh` reaches the tracker.
 - Exit 0 means the issue holds the pull request exactly once, the pull request holds the issue, and every other link on the issue stands. Running it again for a linked pair holds the same relation.
 - Exit 1 prints `failed:` with the operation, the step and the tracker's error, or `discrepancy:` with the relation read back.
 
-**Remove Development Link.**  Remove one pull request from an issue's Development relation, read the relation back from both ends, and provide [Development Relation](#development-relation "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Remove Development Link.**  Remove one pull request from an issue's Development relation, read the relation back from both ends, and provide [Development Relation](#development-relation) to the requester, or [Failure](#failure) if the operation fails.
 
 **REST gap:** REST exposes no write to the Development relation; `removeCloseIssueReferences` is a GraphQL mutation alone.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  python3 skills/work-planner/scripts/development-link.py remove &#92;
-  --issue [**&lt;issue-owner&gt;**](#issue-identity "○")/[**&lt;issue-repo&gt;**](#issue-identity "○")#[**&lt;issue-number&gt;**](#issue-identity "○") &#92;
-  --pull [**&lt;pr-owner&gt;**](#identity "○")/[**&lt;pr-repo&gt;**](#identity "○")#[**&lt;pull-request-number&gt;**](#identity "○")
-</pre></big>
+`cd "[<workspace>](#workspace)" && python3 skills/work-planner/scripts/development-link.py remove --issue [<issue-owner>](#issue-identity)/[<issue-repo>](#issue-identity)#[<issue-number>](#issue-identity) --pull [<pr-owner>](#identity)/[<pr-repo>](#identity)#[<pull-request-number>](#identity)`
 
-- Require [Authenticated Access](#authenticated-access "○"), [Removal Decision](#removal-decision "○") before executing the command.
+- Require [Authenticated Access](#authenticated-access), [Removal Decision](#removal-decision) before executing the command.
 
 - The script sends `removeCloseIssueReferences` from a generated query file, so the command runs outside `sbx`.
 - Exit 0 means neither end holds the other and every other link on the issue stands.
@@ -124,7 +111,7 @@ The complete issue-link snapshot for a supplied set of pull requests.
 
 #### 1. Capture Complete Issue Links
 
-Apply [Capture Pull Request Links](#capture-pull-request-links "ƒ") with the supplied [Pull Request Records](#pull-request-records), saving at [Link-Snapshot Path](#link-snapshot-path), such as `links.json`.
+Apply [Capture Pull Request Links](#capture-pull-request-links) with the supplied [Pull Request Records](#pull-request-records), saving at [Link-Snapshot Path](#link-snapshot-path), such as `links.json`.
 
 #### 2. Require Complete Relation Evidence
 
@@ -132,7 +119,7 @@ If it names an unreadable relation, stop and provide each one named as a blocker
 
 #### 3. Refresh Changed Link Snapshot
 
-After a link changes, Apply [Capture Pull Request Links](#capture-pull-request-links "ƒ") again with the refreshed [pull request records](#pull-request-records), the same [authenticated access](#authenticated-access) and destination.
+After a link changes, Apply [Capture Pull Request Links](#capture-pull-request-links) again with the refreshed [pull request records](#pull-request-records), the same [authenticated access](#authenticated-access) and destination.
 
 #### 4. Provide Complete Snapshot
 
@@ -144,7 +131,7 @@ The verified delivery-issue relation for a pull request.
 
 #### 1. Add Development Relation
 
-Apply [Access Development Links](#access-development-links "ƒ") to add the selected issue to the pull request.
+Apply [Access Development Links](#access-development-links) to add the selected issue to the pull request.
 
 #### 2. Require Verified Edit
 
@@ -152,7 +139,7 @@ Stop on a blocker or an unverified edit.
 
 #### 3. Refresh Issue-Link Snapshot
 
-Apply [Fetch Pull Request Issue Links](#fetch-pull-request-issue-links "ƒ") with [Pull Request Records](#pull-request-records) and [Link-Snapshot Path](#link-snapshot-path) after the edit.
+Apply [Fetch Pull Request Issue Links](#fetch-pull-request-issue-links) with [Pull Request Records](#pull-request-records) and [Link-Snapshot Path](#link-snapshot-path) after the edit.
 
 #### 4. Provide Relation Evidence
 
@@ -166,16 +153,13 @@ The pull request collection covering every supplied board repository and every p
 
 Fetch Repository Delivery Pull Requests for the first entry in [Repository List](#repository-list), saving at [Collection Path](#collection-path), such as `prs.json`. This replaces the destination with a fresh collection.
 
-Start a collection with all pull requests from one repository whose title opens with a bracketed tag, as an initiative's id and a hot-fix's [prefix](hotfix-body.md#titles) do, and provide [Pull Request Records](#pull-request-records "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Start a collection with all pull requests from one repository whose title opens with a bracketed tag, as an initiative's id and a hot-fix's [prefix](hotfix-body.md#titles) do, and provide [Pull Request Records](#pull-request-records) to the requester, or [Failure](#failure) if the operation fails.
 
-Use [Collection Path](#collection-path "○") for the saved collection.
+Use [Collection Path](#collection-path) for the saved collection.
 
-<big><pre>
-gh api &#92;
-  --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=all&per_page=100" &#92;
-  --jq '.[] | select(.title | startswith("["))' &#92;
-  &gt; '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/pulls?state=all&per_page=100" --jq '.[] | select(.title | startswith("["))' > '[<pull-request-records-file>](#pull-request-records)'`
 
 #### 2. Stop on Initial Failure
 
@@ -185,20 +169,17 @@ Stop on failure.
 
 Append Repository Delivery Pull Requests for each further repository, passing the same destination.
 
-Append all pull requests from one further repository whose title opens with a bracketed tag, as an initiative's id and a hot-fix's [prefix](hotfix-body.md#titles) do, and provide [Pull Request Records](#pull-request-records "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Append all pull requests from one further repository whose title opens with a bracketed tag, as an initiative's id and a hot-fix's [prefix](hotfix-body.md#titles) do, and provide [Pull Request Records](#pull-request-records) to the requester, or [Failure](#failure) if the operation fails.
 
-Use [Collection Path](#collection-path "○") for the saved collection.
+Use [Collection Path](#collection-path) for the saved collection.
 
-<big><pre>
-gh api &#92;
-  --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=all&per_page=100" &#92;
-  --jq '.[] | select(.title | startswith("["))' &#92;
-  &gt;&gt; '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/pulls?state=all&per_page=100" --jq '.[] | select(.title | startswith("["))' >> '[<pull-request-records-file>](#pull-request-records)'`
 
 #### 4. Fetch Plan-Linked Pull Requests
 
-Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests "ƒ") with that destination and the board issue entries in [Issue Records](#issue-records).
+Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that destination and the board issue entries in [Issue Records](#issue-records).
 
 #### 5. Report Incomplete Fetch
 
@@ -214,11 +195,11 @@ The current delivery pull requests for one initiative: each one whose title name
 
 #### 1. Fetch Initiative-Prefixed Pull Requests
 
-Apply [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests "ƒ") for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
+Apply [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests) for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
 
 #### 2. Fetch All Plan-Linked Pull Requests
 
-Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests "ƒ") with that collection and [Issue Records](#issue-records).
+Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that collection and [Issue Records](#issue-records).
 
 #### 3. Provide Initiative Pull Collection
 
@@ -226,16 +207,13 @@ Provide [Pull Request Records](#pull-request-records), or [Failure](#failure) na
 
 ### Fetch Initiative Pull Requests
 
-Save the task and epic pull requests that name one initiative's epics and provide [Pull Request Records](#pull-request-records "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Save the task and epic pull requests that name one initiative's epics and provide [Pull Request Records](#pull-request-records) to the requester, or [Failure](#failure) if the operation fails.
 
-Use [Collection Path](#collection-path "○") for the saved collection.
+Use [Collection Path](#collection-path) for the saved collection.
 
-<big><pre>
-gh api &#92;
-  --paginate "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=all&per_page=100" &#92;
-  --jq '.[] | select(.title | startswith("[**&lt;initiative-prefix&gt;**](#initiative-prefix "○")"))' &#92;
-  &gt; '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")'
-</pre></big>
+Command values follow [owner](#repository), [initiative prefix](#initiative-prefix).
+
+`gh api --paginate "repos/[<owner>](#repository)/[<repo>](#repository)/pulls?state=all&per_page=100" --jq '.[] | select(.title | startswith("[<initiative-prefix>](#initiative-prefix)"))' > '[<pull-request-records-file>](#pull-request-records)'`
 
 ### Read Pull Request State
 
@@ -245,30 +223,25 @@ One current pull request and its requested supporting records.
 
 Save Pull Request Snapshot with [Identity](#identity), saving JSON at [Output Files](#output-files).
 
-Replace the destination file with one complete pull request response and provide [Pull Request Record](#pull-request-record "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Replace the destination file with one complete pull request response and provide [Pull Request Record](#pull-request-record) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○") &gt; '[**&lt;pull-request-json-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity) > '[<pull-request-json-file>](#output-files)'`
 
 #### 2. Fetch Requested Supporting Records
 
 Fetch Pull Request Files or Fetch Pull Request Reviews when [Record Selection](#record-selection) requests those records.
 
-**Fetch Pull Request Files.**  Save the paths a pull request changes and provide [Changed Paths](#changed-paths "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Fetch Pull Request Files.**  Save the paths a pull request changes and provide [Changed Paths](#changed-paths) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api &#92;
-  --paginate repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○")/files &#92;
-  --jq '.[].filename' &#92;
-  &gt; '[**&lt;changed-paths-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository), [pull request number](#identity), [changed paths file](#output-files).
 
-**Fetch Pull Request Reviews.**  Save every review on one pull request and provide [Reviews](#reviews "●") to the requester, or [Failure](#failure "●") if the operation fails.
+`gh api --paginate repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity)/files --jq '.[].filename' > '[<changed-paths-file>](#output-files)'`
 
-<big><pre>
-gh api --paginate 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○")/reviews?per_page=100' &gt; '[**&lt;reviews-file&gt;**](#output-files "○")'
-</pre></big>
+**Fetch Pull Request Reviews.**  Save every review on one pull request and provide [Reviews](#reviews) to the requester, or [Failure](#failure) if the operation fails.
+
+`gh api --paginate 'repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity)/reviews?per_page=100' > '[<reviews-file>](#output-files)'`
 
 #### 3. Provide Requested Pull Records
 
@@ -280,45 +253,30 @@ One pull request created or updated from supplied content and metadata.
 
 #### 1. Validate Supplied Body
 
-- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body "ƒ") to the [Body File](#body-file), as a review body when the [Kind](#kind) is an epic or initiative review.
+- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body) to the [Body File](#body-file), as a review body when the [Kind](#kind) is an epic or initiative review.
 - On a finding, provide [Failure](#failure) with its [Body Findings](pull-request-body.md#body-findings), publishing nothing.
 
 #### 2. Create Delivery Pull Request
 
 - For creation, Open Task Pull Request or Open Review Pull Request as the selected kind requires.
 
-**Open Task Pull Request.**  Create a pull request from a unit's branch to its base and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Open Task Pull Request.**  Create a pull request from a unit's branch to its base and provide [Identity](#identity) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls &#92;
-  -f title='[**&lt;title&gt;**](#title "○")' &#92;
-  -f head='[**&lt;task-branch&gt;**](#head-branch "○")' &#92;
-  -f base='[**&lt;base&gt;**](#base-branch "○")' &#92;
-  -F 'body=@[**&lt;body-file&gt;**](#body-file "○")' &#92;
-  --jq .html_url
-</pre></big>
+Command values follow [owner](#repository), [task branch](#head-branch), [base](#base-branch).
 
-- Supply the [title](#title "○"), the task branch as head, the base [Task Branches](delivery-branches.md#task-branches) names as base, and the [complete body file](#body-file "○").
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/pulls -f title='[<title>](#title)' -f head='[<task-branch>](#head-branch)' -f base='[<base>](#base-branch)' -F 'body=@[<body-file>](#body-file)' --jq .html_url`
+
+- Supply the [title](#title), the task branch as head, the base [Task Branches](delivery-branches.md#task-branches) names as base, and the [complete body file](#body-file).
 - A title opening with a hot-fix prefix, `[F00]`, always adds `-F draft=true`, as a [delivering pull request](hotfix.md#delivering-pull-request) opens; Review Hot-fix Before Merge marks it ready.
 
-**Open Review Pull Request.**  Create the draft pull request from an epic base to its merge target or from an initiative branch to its long-lived branch and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Open Review Pull Request.**  Create the draft pull request from an epic base to its [merge target](delivery-branches.md#merge-target) or from an [initiative branch](delivery-branches.md#initiative-branches) to its long-lived branch, and provide [Identity](#identity) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls &#92;
-  -f title='[**&lt;title&gt;**](#title "○")' &#92;
-  -f head='[**&lt;review-head&gt;**](#head-branch "○")' &#92;
-  -f base='[**&lt;review-base&gt;**](#base-branch "○")' &#92;
-  -F draft=true &#92;
-  -F 'body=@[**&lt;body-file&gt;**](#body-file "○")' &#92;
-  --jq .html_url
-</pre></big>
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/pulls -f title='[<title>](#title)' -f head='[<review-head>](#head-branch)' -f base='[<review-base>](#base-branch)' -F draft=true -F 'body=@[<body-file>](#body-file)' --jq .html_url`
 
-- Supply the review's prefix and name as [title](#title "○"), its review branch as head, its merge target as base, and the populated review [body file](#body-file "○").
+- Supply the review's prefix and name as [title](#title), its review branch as head, its merge target as base, and the populated review [body file](#body-file).
 - `draft` is true, including when the work is already complete.
 
-- For a task, epic or initiative review pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue "ƒ"), meeting [Issue Links](#issue-links).
+- For a task, epic or initiative review pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue), meeting [Issue Links](#issue-links).
 
 - A pull request outside epic delivery targets a long-lived branch. An open stacked pull request targets its long-lived branch once its base merges.
 
@@ -326,32 +284,25 @@ gh api &#92;
 
 For an existing [Identity](#identity), Patch Pull Request Body, Retitle Pull Request or Retarget Pull Request for the selected changes, preserving other fields.
 
-**Patch Pull Request Body.**  Replace a pull request's body and provide [Identity](#identity "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Patch Pull Request Body.**  Replace a pull request's body and provide [Identity](#identity) to the requester, or [Failure](#failure) if the operation fails.
 
 The file is the whole body. The issue a pull request delivers is linked on the pull request itself, so this call leaves that link standing.
 
-<big><pre>
-gh api --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○") -F 'body=@[**&lt;body-file&gt;**](#body-file "○")' --jq .html_url
-</pre></big>
+Command values follow [owner](#repository), [body file](#body-file).
 
-**Retitle Pull Request.**  Replace a pull request's title and provide [Title](#title "●") to the requester, or [Failure](#failure "●") if the operation fails.
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity) -F 'body=@[<body-file>](#body-file)' --jq .html_url`
 
-<big><pre>
-gh api --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○") -f title='[**&lt;title&gt;**](#title "○")' --jq .title
-</pre></big>
+**Retitle Pull Request.**  Replace a pull request's title and provide [Title](#title) to the requester, or [Failure](#failure) if the operation fails.
 
-**Retarget Pull Request.**  Point a pull request at another base branch, such as its epic's base branch, and provide [Base Branch](#base-branch "●") to the requester, or [Failure](#failure "●") if the operation fails.
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity) -f title='[<title>](#title)' --jq .title`
 
-<big><pre>
-gh api &#92;
-  --method PATCH repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls/[**&lt;pull-request-number&gt;**](#identity "○") &#92;
-  -f base='[**&lt;target-branch&gt;**](#base-branch "○")' &#92;
-  --jq .base.ref
-</pre></big>
+**Retarget Pull Request.**  Point a pull request at another base branch, such as its epic's base branch, and provide [Base Branch](#base-branch) to the requester, or [Failure](#failure) if the operation fails.
+
+`gh api --method PATCH repos/[<owner>](#repository)/[<repo>](#repository)/pulls/[<pull-request-number>](#identity) -f base='[<target-branch>](#base-branch)' --jq .base.ref`
 
 #### 4. Read Saved Pull State
 
-Apply [Read Pull Request State](#read-pull-request-state "ƒ") again.
+Apply [Read Pull Request State](#read-pull-request-state) again.
 
 #### 5. Provide Saved Pull Record
 
@@ -363,23 +314,23 @@ Merges each open task pull request whose [test plan has passed](test-plan.md#pas
 
 #### 1. Confirm Repository and Base
 
-Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close "ƒ") for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
+Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close) for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
 
 #### 2. Merge Verified Task Pull
 
-- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base "ƒ") with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
-- Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") for the task pull request and its base.
-- Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
+- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base) with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
+- Apply [Fetch Merge Readiness](#fetch-merge-readiness) for the task pull request and its base.
+- Apply [Merge Delivery Pull Request](#merge-delivery-pull-request) with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
 - Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
 
 - Only for `github-refusal`, refresh once:
-  - Apply [Update Task Branch](delivery-branches.md#update-task-branch "ƒ") with the [unit checkout](#unit-checkout), the task branch and its base.
-  - Apply [Fetch Merge Readiness](#fetch-merge-readiness "ƒ") again for the updated task head.
-  - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request "ƒ") once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
+  - Apply [Update Task Branch](delivery-branches.md#update-task-branch) with the [unit checkout](#unit-checkout), the task branch and its base.
+  - Apply [Fetch Merge Readiness](#fetch-merge-readiness) again for the updated task head.
+  - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request) once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
 
 #### 3. Confirm Task Merge Result
 
-- Only for `confirmed-merge`, Apply [Read Pull Request State](#read-pull-request-state "ƒ") to confirm the merged state, head, base and merge commit.
+- Only for `confirmed-merge`, Apply [Read Pull Request State](#read-pull-request-state) to confirm the merged state, head, base and merge commit.
 - Provide [Merge Result](#merge-result), or [Failure](#failure) with the unresolved conflict, refusal or handoff.
 
 ### Fetch Merge Readiness
@@ -388,16 +339,16 @@ The current pull request's readiness against its target requirements and head ch
 
 #### 1. Read Current Pull Head
 
-- Apply [Read Pull Request State](#read-pull-request-state "ƒ") with the [pull request identity](#identity) and destination `epic-pr.json`.
+- Apply [Read Pull Request State](#read-pull-request-state) with the [pull request identity](#identity) and destination `epic-pr.json`.
 - Retain the literal head SHA and target branch for the evidence calls.
 
 #### 2. Read Current Target Requirements
 
 - For the repository, use [Base Branch](#base-branch) as the [target branch](delivery-branches.md#target-branch), saving protection/rules evidence at [Output Files](#output-files).
 
-- Apply [Fetch Branch Protection](delivery-branches.md#fetch-branch-protection "ƒ") for [Target Branch](delivery-branches.md#target-branch) in [Repository](delivery-branches.md#repository), using [Output Files](delivery-branches.md#output-files) for the evidence destinations.
+- Apply [Fetch Branch Protection](delivery-branches.md#fetch-branch-protection) for [Target Branch](delivery-branches.md#target-branch) in [Repository](delivery-branches.md#repository), using [Output Files](delivery-branches.md#output-files) for the evidence destinations.
 
-- Apply [Fetch Active Branch Rules](delivery-branches.md#fetch-active-branch-rules "ƒ") for the same target.
+- Apply [Fetch Active Branch Rules](delivery-branches.md#fetch-active-branch-rules) for the same target.
 
 - Retain [Target Requirements](delivery-branches.md#target-requirements) with both records, or [Failure](delivery-branches.md#failure) when a requirement is unreadable. A protection 404 does not establish the absence of active rules.
 - Carry any unresolved requirement into the readiness result.
@@ -409,27 +360,25 @@ The current pull request's readiness against its target requirements and head ch
 
 - Fetch Head Check Runs for the verified head.
 
-**Fetch Head Check Runs.**  Save every check run for one exact commit and provide [Head Checks](#head-checks "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Fetch Head Check Runs.**  Save every check run for one exact commit and provide [Head Checks](#head-checks) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api --paginate 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/commits/[**&lt;head-sha&gt;**](#verified-head "○")/check-runs?per_page=100' &gt; '[**&lt;check-runs-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#repository), [head sha](#verified-head), [check runs file](#output-files).
+
+`gh api --paginate 'repos/[<owner>](#repository)/[<repo>](#repository)/commits/[<head-sha>](#verified-head)/check-runs?per_page=100' > '[<check-runs-file>](#output-files)'`
 
 - Fetch Head Status for the same SHA.
 
-**Fetch Head Status.**  Save commit status evidence for one exact commit and provide [Head Status](#head-status "●") to the requester, or [Failure](#failure "●") if the operation fails.
+**Fetch Head Status.**  Save commit status evidence for one exact commit and provide [Head Status](#head-status) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh api --paginate 'repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/commits/[**&lt;head-sha&gt;**](#verified-head "○")/status?per_page=100' &gt; '[**&lt;commit-status-file&gt;**](#output-files "○")'
-</pre></big>
+`gh api --paginate 'repos/[<owner>](#repository)/[<repo>](#repository)/commits/[<head-sha>](#verified-head)/status?per_page=100' > '[<commit-status-file>](#output-files)'`
 
 - Retain [Head Checks](#head-checks) and [Head Status](#head-status), retaining missing or pending evidence as unresolved [Failure](#failure).
-- Apply [Read Pull Request State](#read-pull-request-state "ƒ") for reviews with the pull request identity and reviews output path.
+- Apply [Read Pull Request State](#read-pull-request-state) for reviews with the pull request identity and reviews output path.
 - Compare the check-run and status evidence with the target requirements and current reviews. A missing or pending check, blocked merge state or unmet required review leaves readiness unresolved.
 
 #### 4. Confirm Stable Pull Head
 
-- Apply [Read Pull Request State](#read-pull-request-state "ƒ") again with the same identity and destination.
+- Apply [Read Pull Request State](#read-pull-request-state) again with the same identity and destination.
 - Compare its head with the retained SHA; a changed head requires fresh evidence.
 - Provide [Verified Head](#verified-head), [Target Requirements](#target-requirements) and [Readiness Evidence](#readiness-evidence), retaining unresolved conditions as [Failure](#failure).
 
@@ -439,55 +388,49 @@ An open epic review held in draft while its handoff evidence is unresolved.
 
 #### 1. Mark Open Review Draft
 
-Apply [Read Pull Request State](#read-pull-request-state "ƒ") for full metadata. For an open ready [pull request](#identity), Apply [Mark Review Draft](#mark-review-draft "ƒ").
+Apply [Read Pull Request State](#read-pull-request-state) for full metadata. For an open ready [pull request](#identity), Apply [Mark Review Draft](#mark-review-draft).
 
 #### 2. Confirm Review Draft State
 
-Apply [Read Pull Request State](#read-pull-request-state "ƒ") again with the same identity and provide [Review State](#review-state) with the confirmed draft state, or [Failure](#failure) with the discrepancy.
+Apply [Read Pull Request State](#read-pull-request-state) again with the same identity and provide [Review State](#review-state) with the confirmed draft state, or [Failure](#failure) with the discrepancy.
 
 ### Find Review Pull Request
 
-Find the open pull request whose head is the supplied epic base or initiative branch and provide [Review Number](#review-number "●") to the requester, or [Failure](#failure "●") if the operation fails. If none exists, provide no result.
+Find the open pull request whose head is the supplied epic base or initiative branch and provide [Review Number](#review-number) to the requester, or [Failure](#failure) if the operation fails. If none exists, provide no result.
 
-<big><pre>
-gh api "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/pulls?state=open&head=[**&lt;owner&gt;**](#repository "○"):[**&lt;review-head&gt;**](#head-branch "○")" --jq '.[0].number'
-</pre></big>
+Command values follow [owner](#repository), [review head](#head-branch).
+
+`gh api "repos/[<owner>](#repository)/[<repo>](#repository)/pulls?state=open&head=[<owner>](#repository):[<review-head>](#head-branch)" --jq '.[0].number'`
 
 ### Capture Pull Request Links
 
-Write the complete issue-link snapshot for a pull request collection from the pull-request end of the Development relation and provide [Issue-Link Snapshot](#issue-link-snapshot "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Write the complete issue-link snapshot for a pull request collection from the pull-request end of the Development relation and provide [Issue-Link Snapshot](#issue-link-snapshot) to the requester, or [Failure](#failure) if the operation fails.
 
 **REST gap:** REST exposes no read of a pull request's closing issue references.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  python3 skills/work-planner/scripts/links-by-pull-request.py &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --out '[**&lt;issue-link-snapshot-file&gt;**](#link-snapshot-path "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issue link snapshot file](#link-snapshot-path).
 
-- Require [Authenticated Access](#authenticated-access "○") before executing the command.
+`cd "[<workspace>](#workspace)" && python3 skills/work-planner/scripts/links-by-pull-request.py --prs '[<pull-request-records-file>](#pull-request-records)' --out '[<issue-link-snapshot-file>](#link-snapshot-path)'`
 
-- The snapshot should meet [Issue-Link Snapshot](#issue-link-snapshot "●").
-- Each batch of [pull requests](#pull-request-records "○") costs one `gh api graphql` call from a generated query file, so the command runs outside `sbx`, where `gh` reaches the tracker.
+- Require [Authenticated Access](#authenticated-access) before executing the command.
+
+- The snapshot should meet [Issue-Link Snapshot](#issue-link-snapshot).
+- Each batch of [pull requests](#pull-request-records) costs one `gh api graphql` call from a generated query file, so the command runs outside `sbx`, where `gh` reaches the tracker.
 - A relation is unreadable when any page of it does not arrive whole: the tracker returns no node for its subject, names the subject in an error, or reports a further page it does not supply.
 - Exit 0 means the snapshot is complete. Exit 1 names each unreadable relation with the tracker's reason and writes no snapshot; the caller treats it as a blocker.
 - A call the tracker refuses outright, such as a rejected credential, exits 1 with `GraphQL read failed:` and what `gh` reported, and writes nothing.
 
 ### Fetch Linked Pull Requests
 
-Append each pull request linked by the plan but missing from the collection, regardless of its title, and provide [Pull Request Records](#pull-request-records "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Append each pull request linked by the plan but missing from the collection, regardless of its title, and provide [Pull Request Records](#pull-request-records) to the requester, or [Failure](#failure) if the operation fails.
 
 **REST gap:** REST exposes no read of the pull requests an issue's Development field holds.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  python3 skills/work-planner/scripts/linked-pull-requests.py &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --issues '[**&lt;issue-file&gt;**](#issue-records "○")' ...
-</pre></big>
+Command values follow [workspace](#workspace), [issue file](#issue-records).
 
-- Use [Collection Path](#collection-path "○") for the saved collection.
+`cd "[<workspace>](#workspace)" && python3 skills/work-planner/scripts/linked-pull-requests.py --prs '[<pull-request-records-file>](#pull-request-records)' --issues '[<issue-file>](#issue-records)' ...`
+
+- Use [Collection Path](#collection-path) for the saved collection.
 
 - A pull request is linked when a Work Breakdown row's id cell links it or an issue's Development field names it, open, closed or merged, in whichever repository it lives.
 - A pull request no row or Development link names is found by its title alone, through the title-matched fetch this command follows.
@@ -496,17 +439,15 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Mark Review Ready
 
-Mark a draft pull request ready for review and provide [Review State](#review-state "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Mark a draft pull request ready for review and provide [Review State](#review-state) to the requester, or [Failure](#failure) if the operation fails.
 
 **REST gap:** REST has no endpoint that marks a draft ready for review.
 
-<big><pre>
-gh api graphql -F query=@'[**&lt;query-file&gt;**](#query-file "○")' --jq .data.markPullRequestReadyForReview.pullRequest.isDraft
-</pre></big>
+`gh api graphql -F query=@'[<query-file>](#query-file)' --jq .data.markPullRequestReadyForReview.pullRequest.isDraft`
 
-- Build the selected GraphQL mutation from [Node Metadata](#node-metadata "○") before running it.
+- Build the selected GraphQL mutation from [Node Metadata](#node-metadata) before running it.
 
-- The [query file](#query-file "○") holds the mutation with the node id inlined, since a GraphQL variable is a literal `$`:
+- The [query file](#query-file) holds the mutation with the node id inlined, since a GraphQL variable is a literal `$`:
 
   ```graphql
   mutation { markPullRequestReadyForReview(input: {pullRequestId: "<pull-request-node-id>"}) { pullRequest { isDraft } } }
@@ -514,11 +455,11 @@ gh api graphql -F query=@'[**&lt;query-file&gt;**](#query-file "○")' --jq .dat
 
 ### Mark Review Draft
 
-Mark an open pull request with blocked readiness evidence as draft and provide [Review State](#review-state "●") to the requester, or [Failure](#failure "●") if the operation fails.
+Mark an open pull request with blocked readiness evidence as draft and provide [Review State](#review-state) to the requester, or [Failure](#failure) if the operation fails.
 
-<big><pre>
-gh pr ready [**&lt;pull-request-number&gt;**](#identity "○") --undo --repo [**&lt;owner&gt;**](#repository "○")/[**&lt;repository&gt;**](#repository "○")
-</pre></big>
+Command values follow [pull request number](#identity), [owner](#repository).
+
+`gh pr ready [<pull-request-number>](#identity) --undo --repo [<owner>](#repository)/[<repository>](#repository)`
 
 ## Fields
 

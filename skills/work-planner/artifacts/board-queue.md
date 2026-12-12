@@ -6,26 +6,17 @@ The queue for one theme board: the statuses [Priority Sets](work-priority.md#pri
 
 ### Compute Board Queue
 
-Print proposed Status and assignee calls, [report lines](#report-lines) and unresolved issue references for one board queue and provide [Queue Result](#queue-result "●") to the requester. It exits nonzero for invalid task-table lane assignments or where an [unresolvable dependency](#unresolvable-dependencies) stopped it placing a row.
+Print proposed Status and assignee calls, [report lines](#report-lines) and unresolved issue references for one board queue and provide [Queue Result](#queue-result) to the requester. It exits nonzero for invalid task-table lane assignments or where an [unresolvable dependency](#unresolvable-dependencies) stopped it placing a row.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/board-queue.py &#92;
-  --items '[**&lt;board-items-file&gt;**](#board-items "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-link-snapshot "○")' &#92;
-  --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")' &#92;
-  --board [**&lt;board-identity&gt;**](#board-identity "○") &#92;
-  --fields '[**&lt;board-fields-file&gt;**](#board-fields "○")' &#92;
-  --out '[**&lt;output-directory&gt;**](#output-directory "○")' &#92;
-  --assignee '[**&lt;assignee-login&gt;**](#assignee-login "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [board items file](#board-items), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-link-snapshot), [review records file](#published-reviews), [board identity](#board-identity), [board fields file](#board-fields), [output directory](#output-directory), [assignee login](#assignee-login).
 
-- Include each supplied [Resolved Issues](#resolved-issues "○") file with `--others`.
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/board-queue.py --items '[<board-items-file>](#board-items)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-link-snapshot)' --agent-reviews '[<review-records-file>](#published-reviews)' --board [<board-identity>](#board-identity) --fields '[<board-fields-file>](#board-fields)' --out '[<output-directory>](#output-directory)' --assignee '[<assignee-login>](#assignee-login)'`
 
-- Repeat `--unplanned` for each supplied [Unplanned Initiative](#unplanned-initiatives "○").
+- Include each supplied [Resolved Issues](#resolved-issues) file with `--others`.
 
-- The computation reads [Read Lane Assignments](lane.md#read-lane-assignments "ƒ") and runs [Validate Lane Unit](lane.md#validate-lane-unit "ƒ") internally with each complete free unit derived after queue placement.
+- Repeat `--unplanned` for each supplied [Unplanned Initiative](#unplanned-initiatives).
+
+- The computation reads [Read Lane Assignments](lane.md#read-lane-assignments) and runs [Validate Lane Unit](lane.md#validate-lane-unit) internally with each complete free unit derived after queue placement.
 - Refuse a Status change outside the queue's [write jurisdiction](board-status.md#write-jurisdiction), identifying the issue.
 - Distinguish pending decisions and missing evidence under [Completeness](#completeness). The requester supplies further evidence and confirmed decisions for another pass and applies the proposed changes.
 

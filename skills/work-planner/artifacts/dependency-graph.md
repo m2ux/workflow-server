@@ -11,12 +11,12 @@ The task graph and the row numbers it permits, checked and renumbered across the
 #### 1. Check Supplied Task Graph
 
 - Use local drafts from [Graph Inputs](#graph-inputs) when reviewing unpublished work.
-- For published issues, Apply [Read Tracker Issue](issue.md#read-tracker-issue "ƒ") for the initiative and each epic body.
-- Apply [Check Dependencies](#check-dependencies "ƒ") with the initiative body, every epic body and every supplied work-item file.
+- For published issues, Apply [Read Tracker Issue](issue.md#read-tracker-issue) for the initiative and each epic body.
+- Apply [Check Dependencies](#check-dependencies) with the initiative body, every epic body and every supplied work-item file.
 
 #### 2. Resolve Graph Findings
 
-- For each finding, Apply [Check Plan Change Autonomy](plan-change.md#check-plan-change-autonomy "ƒ") with the supplied allowance.
+- For each finding, Apply [Check Plan Change Autonomy](plan-change.md#check-plan-change-autonomy) with the supplied allowance.
 - Take an automatic correction.
 - Settle a held finding as [Held Change](plan-change.md#held-change) states.
 - Name the producing row for each consumed output, meeting [Edges](#edges), replacing an epic a task row names with the rows the task consumes.
@@ -30,31 +30,22 @@ The task graph and the row numbers it permits, checked and renumbered across the
 - Renumber the confirmed maps, preserving the numbers [Numbering Map](#numbering-map) protects.
 - For a confirmed epic map, Renumber Epics with current pull request records and every affected body.
 
-**Renumber Epics.**  Renumber an initiative's epics across supplied body files and provide [Rewritten Bodies](#rewritten-bodies "●") to the requester.
+**Renumber Epics.**  Renumber an initiative's epics across supplied body files and provide [Rewritten Bodies](#rewritten-bodies) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/renumber.py &#92;
-  --initiative [**&lt;initiative-number&gt;**](#renumber-inputs "○") &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --map [**&lt;epic-number-map&gt;**](#renumber-inputs "○") '[**&lt;body-file&gt;**](#renumber-inputs "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [initiative number](#renumber-inputs), [pull request records file](#pull-request-records).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/renumber.py --initiative [<initiative-number>](#renumber-inputs) --prs '[<pull-request-records-file>](#pull-request-records)' --map [<epic-number-map>](#renumber-inputs) '[<body-file>](#renumber-inputs)'`
 
 - The map is a comma-separated list of `<old-number>:<new-number>` pairs. Pass each body file as a separate argument; append `--outside` followed by each outside-initiative file when supplied.
 - Files are rewritten in place. Outside files change only references carrying this initiative's prefix; links retain their targets. A source absent from the files, a collision or a number already named by a pull request is refused.
 
 - For a confirmed task map, Renumber Tasks with the initiative and epic identities, owning epic body, confirmed old-to-new task-number map and every affected body file.
 
-**Renumber Tasks.**  Renumber one epic's tasks in the supplied files according to the given map and provide [Rewritten Bodies](#rewritten-bodies "●") to the requester.
+**Renumber Tasks.**  Renumber one epic's tasks in the supplied files according to the given map and provide [Rewritten Bodies](#rewritten-bodies) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/renumber.py &#92;
-  --initiative [**&lt;initiative-number&gt;**](#renumber-inputs "○") &#92;
-  --epic [**&lt;epic-number&gt;**](#renumber-inputs "○") &#92;
-  --own '[**&lt;epic-body-file&gt;**](#dependency-files "○")' &#92;
-  --tasks [**&lt;task-number-map&gt;**](#renumber-inputs "○") '[**&lt;affected-body-file&gt;**](#renumber-inputs "○")'
-</pre></big>
+Command values follow [epic body file](#dependency-files).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/renumber.py --initiative [<initiative-number>](#renumber-inputs) --epic [<epic-number>](#renumber-inputs) --own '[<epic-body-file>](#dependency-files)' --tasks [<task-number-map>](#renumber-inputs) '[<affected-body-file>](#renumber-inputs)'`
 
 - `<task-number-map>` is a comma-separated list of `<old-number>:<new-number>` pairs. Pass each affected body file as a separate argument.
 
@@ -66,26 +57,24 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 - Re-sort rewritten tables.
 - Inspect every reported range.
 - Search prose for references the script cannot see.
-- After each edge or numbering change, Apply [Check Dependencies](#check-dependencies "ƒ") with the refreshed initiative and epic bodies and every supplied work-item and split-unit record file. Repeat that operation until it reports no problem.
+- After each edge or numbering change, Apply [Check Dependencies](#check-dependencies) with the refreshed initiative and epic bodies and every supplied work-item and split-unit record file. Repeat that operation until it reports no problem.
 - Record the printed longest chains and each printed contending pair in the planning record.
 - Provide [Graph Result](#graph-result) with the checked bodies, proposed [Epic Priority](work-priority.md#epic-priority) map and unresolved findings; do not publish a failed renumbering.
 
 ### Check Dependencies
 
-Check the task dependency graph across the supplied epics, include the initiative's Depends on cells when `I=` is supplied, and provide [Graph Result](#graph-result "●") to the requester.
+Check the task dependency graph across the supplied epics, include the initiative's Depends on cells when `I=` is supplied, and provide [Graph Result](#graph-result) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/deps.py 'I=[**&lt;initiative-body-file&gt;**](#dependency-files "○")' &#92;
-  '[**&lt;epic-id&gt;**](#dependency-files "○")=[**&lt;epic-body-file&gt;**](#dependency-files "○")' '[**&lt;epic-id&gt;**](#dependency-files "○"):[**&lt;task-id&gt;**](#dependency-files "○")=[**&lt;work-item-file&gt;**](#dependency-files "○")' 'R=[**&lt;record-file&gt;**](#dependency-files "○")'
-</pre></big>
+Command values follow [workspace](#workspace).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/deps.py 'I=[<initiative-body-file>](#dependency-files)' '[<epic-id>](#dependency-files)=[<epic-body-file>](#dependency-files)' '[<epic-id>](#dependency-files):[<task-id>](#dependency-files)=[<work-item-file>](#dependency-files)' 'R=[<record-file>](#dependency-files)'`
 
 - Keep `I=` for the initiative. Repeat the `<epic-id>=<epic-body-file>` argument once per epic, the `<epic-id>:<task-id>=<work-item-file>` argument once per work item, and `R=<record-file>` once per record.
-- The command runs in `<workspace>`, and each file sits in a planning record or a working directory beyond it. Supply the paths as [Dependency Files](#dependency-files "○") defines them.
+- The command runs in `<workspace>`, and each file sits in a planning record or a working directory beyond it. Supply the paths as [Dependency Files](#dependency-files) defines them.
 
 - Initiative edges must follow the [whole-epic prerequisite rule](initiative-issue-body.md#work-breakdown); narrower dependencies stay in the task graph.
 - It also reports dependencies listed twice or already implied, Joins pairs that do not name each other or that a dependency links, and a joined unit covering more than six criteria.
-- It refuses a joined unit that fails the [lane condition](#joins), naming each row and its lane, and exits nonzero. The computation invokes [Validate Lane Unit](lane.md#validate-lane-unit "ƒ") internally with each derived unit’s epic body and complete ids.
+- It refuses a joined unit that fails the [lane condition](#joins), naming each row and its lane, and exits nonzero. The computation invokes [Validate Lane Unit](lane.md#validate-lane-unit) internally with each derived unit’s epic body and complete ids.
 - It prints each open [candidate unit](#joins), one its rows do not join and no `R=` record line names exactly, with both resolutions, so neither is the cheaper answer, and each direct edge a join drops. An `R=` file it cannot read is a problem.
 - It prints each candidate split by rule with its reason, and asks no record line for it.
 - An entry that [cannot resolve](#edges) is a problem naming the entry as written, and the run exits nonzero. Its second clause says what this run could not find, which is the epics it was given.
@@ -196,6 +185,6 @@ Two task rows in different epics whose work items share any declared [file](work
 
 Each reader of a `Depends on` cell names an [entry that cannot resolve](#edges) as written, keeps the row it gates where it stands rather than placing it as work still to come, and exits nonzero. Each states that outcome in its own contract:
 
-- [Check Dependencies](#check-dependencies "ƒ") reports it as a problem.
-- [Compute Board Queue](board-queue.md#compute-board-queue "ƒ") proposes no move for the row, as [Unresolvable Dependencies](board-queue.md#unresolvable-dependencies) states.
-- [Compute Available Work](delivery-plan.md#compute-available-work "ƒ") prints it on an `unresolvable` [report line](delivery-plan.md#report-lines).
+- [Check Dependencies](#check-dependencies) reports it as a problem.
+- [Compute Board Queue](board-queue.md#compute-board-queue) proposes no move for the row, as [Unresolvable Dependencies](board-queue.md#unresolvable-dependencies) states.
+- [Compute Available Work](delivery-plan.md#compute-available-work) prints it on an `unresolvable` [report line](delivery-plan.md#report-lines).

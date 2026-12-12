@@ -12,11 +12,10 @@ Each file kind's sections, in order, and the options the shared check reads for 
 | `required` |  | Procedure, Outcomes | Procedure | Fields |
 | `procedures` |  | Procedure | Procedure | Operations |
 | `steps` |  | headings | headings | headings |
-| `commands` |  | html | html | html |
+| `commands` |  | span | span | span |
 | `contracts` |  | Fields | Fields | Fields |
 | `preamble` |  | ../rules.md, ../conventions.md, #outcomes | ../rules.md, ../conventions.md |  |
 | `calls` |  | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply |
-| `link_roles` | yes | yes | yes | yes |
 
 ## SOLID
 
@@ -114,7 +113,7 @@ These rules apply to mode and protocol procedures and artifact operations.
   Use explicit lowercase modals for conformance expectations: must for obligations, should for recommendations and may for permission. Use must not for prohibitions and should not for discouraged behavior. Preserve mandatory gates and keep factual descriptions and conditional eligibility tests declarative. Name actual validation with an explicit action such as Check or Validate, or invoke a linked validator; a conformance expectation alone performs no validation.
 
 - **Contextual contracts.**
-  Use [Link Roles](rules.md#link-roles) on command inputs, command outputs and every called command, operation, protocol or procedure. Define the command’s complete, derivable I/O contract through Field links at actual use in prose or the enriched invocation, without separate Inputs or Outputs inventories. An annotated argument establishes its binding once; prose adds only meaningful usage or conditions. Nested calls retain the transformation link and any selection, condition, retry or result handling; the callee owns its contract. Preserve preconditions, execution location, authorization, optional and repeated arguments. After drafting, independently check parameters, prose, conditions and provided results for consumed inputs or outputs with no explicit Field link; implied values are contract gaps.
+  Link command inputs and outputs to their Fields and calls to the operations or procedures they run. The surrounding prose links the definitions referenced by command arguments so Prosiform can include them in the bundle. Each call states its selections, conditions, retries and result handling. The called operation defines its inputs and outputs.
 
 - **Rule homes.**
   [Rule ownership](#single-responsibility) places a rule in the field or outcome it constrains, the procedure step it binds, or the applicable file-type section below. Operation inputs name the evidence that the caller must supply for those preconditions.
@@ -134,7 +133,7 @@ These rules apply to mode and protocol procedures and artifact operations.
 These rules govern named command and access specifications. Procedural operations follow Procedure and Artifacts below.
 
 - **Spec layout.**
-  A step writes each specification it runs with one raw HTML `<big><pre>…</pre></big>` invocation, and a specification standing as an operation owns one. Open with an imperative instruction combining the action, each linked provided output and its recipient. A single prose condition or detail item accompanies the preamble as unbulleted text before the invocation; related sentences may qualify one action. Multi-item detail lists follow the invocation box. Other unbulleted context and the REST gap for GraphQL precede the invocation. Long shell invocations use token-boundary continuations and readable option/value groups, preserving required quoting, operators and argument order. Encode terminal backslashes as `&#92;` so rendering preserves the literal continuation and one line break.
+  Open with an imperative instruction naming the action, each linked result and its recipient. Put preconditions, input links and any REST gap before the standalone command. Put multi-item details after the command. Preserve literal shell quoting, operators and argument order on the command line.
 
 - **One command.**
   Each invocation exposes one command or access action. Put sequencing, branching, repetition and readback in the governing procedure. A working-directory prefix and output-filter pipeline belong to the command they serve. Optional flags for one command share its invocation.
@@ -150,7 +149,7 @@ These rules govern named command and access specifications. Procedural operation
   A command that creates a worktree or other lasting location takes a path its caller composes. Its specification cites the field that places that kind and states that the path resolves against the directory the command runs in.
 
 - **Parameter placeholders.**
-  Command templates use descriptive `<input-name>` placeholders for variable identities, branches, paths, dates, filters and values, aligned with their contextual Field references. Contract-backed argument names are bold Markdown links with their [role title](rules.md#link-roles), `[**&lt;input-name&gt;**](#input-contract "○")`, inside the HTML block. Encode literal angle brackets in invocation payloads as `&lt;` and `&gt;`, including placeholder labels and shell operators, so they render as visible text. Other literal syntax remains literal. Quote variable paths, free text, refs, query strings, values that may contain shell metacharacters and values that may be empty; leave nonempty validated shell-safe numeric values and identifiers unquoted. An absent optional input omits its whole flag/value pair. Escape substituted values for their shell, URL, query or payload context. Keep required literals, enum values, field names and installed script paths literal. State optional and repeated-argument usage beside the command. JSON templates preserve the required value types.
+  Link each descriptive placeholder to its Field as `[<input-name>](#input-contract)`. Quote paths, free text, refs, query strings and values that can contain shell metacharacters or be empty. Leave validated shell-safe numeric values and identifiers unquoted. An absent optional input omits its flag and value. Escape substituted values for their shell, URL, query or payload context. Keep required literals, enum values, field names and installed script paths literal. State optional and repeated-argument usage beside the command. JSON templates preserve the required value types.
 - **Concrete examples.**
   Fields contracts own value formats and examples of values, payloads and outputs. Each command specification carries its generic linked invocation; its Fields supply the format examples. Write field examples on the same source line as their description, as `eg` followed by an inline code span, using separate spans for multiple values and compact JSON for payloads. Structural templates, formatting specimens and diagrams use fenced blocks. Deduplicate examples of the same format. Examples illustrate shape, not defaults or the current target.
 

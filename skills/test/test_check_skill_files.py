@@ -2087,6 +2087,25 @@ Keep the refreshed inventory.
                 self.inventory.write_text(self.INVENTORY.replace('<big><pre>', FENCE + language).replace('</pre></big>', FENCE))
                 self.assertIn('fenced invocation in HTML model', self.kinds())
 
+    def test_standalone_command_binds_fields_and_rejects_wrappers_and_role_titles(self):
+        model = json.loads(json.dumps(self.MODEL))
+        model['artifacts']['commands'] = 'span'
+        del model['artifacts']['link_roles']
+        self.declare(model)
+        old = '<big><pre>\ninventory_fetch { [**limit**](#limit "○"), offset }\n</pre></big>'
+        command = '`inventory_fetch { [<limit>](#limit), offset }`'
+        document = self.INVENTORY.replace(old, command).replace(' "○"', '').replace(' "●"', '')
+        self.inventory.write_text(document)
+        self.assertEqual(self.findings(), [])
+        self.inventory.write_text(document.replace('using [Limit](#limit)', 'with the supplied limit'))
+        self.assertIn('uncited command argument', self.kinds())
+        self.inventory.write_text(document.replace('[<limit>](#limit)', '[<limit>](#limit "○")'))
+        self.assertIn('command link title', self.kinds())
+        for wrapper in (old, FENCE + 'bash\ninventory_fetch\n' + FENCE):
+            with self.subTest(wrapper=wrapper):
+                self.inventory.write_text(document.replace(command, wrapper))
+                self.assertIn('command span required', self.kinds())
+
     def test_a_fenced_markdown_template_is_specimen_text(self):
         self.replace(self.inventory, 'Fetch the requested page using [Limit](#limit "○").',
                      'Fetch the requested page using [Limit](#limit "○").\n\n' + FENCE + 'markdown\n<big><pre>\n[**missing**](#absent)\n' + FENCE)

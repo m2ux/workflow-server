@@ -61,8 +61,14 @@ class Document:
         """Input names and owning Fields in this command specification."""
         _, end, _, _ = self.spans[start]
         contracts = []
-        for index, target, role, _ in checker.role_links(self.lines, self.fenced):
-            if not (start < index < end) or role != 'input':
+        if self.entry.get('commands') == 'span':
+            links = [(index, target) for index, target, _ in checker.citation_kinds(self.path, self.entry)
+                     if index in self.blocks.spans or self.lines[index].lstrip('- ').startswith(('Run in ', 'Run from ', 'Use ', 'Command values follow '))]
+        else:
+            links = [(index, target) for index, target, role, _ in checker.role_links(self.lines, self.fenced)
+                     if role == 'input']
+        for index, target in links:
+            if not start < index < end:
                 continue
             if index not in self.blocks.html_lines and checker.HEADING.match(self.lines[index]):
                 continue
@@ -90,17 +96,22 @@ class Document:
 
     def commands(self):
         """Named command specifications and their linked checkout inputs."""
-        if self.entry.get('commands') != 'html':
+        model = self.entry.get('commands')
+        if model not in ('html', 'span'):
             return
         operations = {}
         specifications = {start for start, _, _ in checker.specifications(self.lines, self.headings, self.entry)
                           if (section := self.section(start, 2)) is not None
                           and self.spans[section][3] == self.entry.get('procedures')}
-        for first, last in self.blocks.invocations:
+        if model == 'span':
+            payloads = self.blocks.spans.items()
+        else:
+            payloads = ((first, '\n'.join(self.lines[first:last + 1]).strip()
+                         .removeprefix('<big><pre>').removesuffix('</pre></big>'))
+                        for first, last in self.blocks.invocations)
+        for first, payload in payloads:
             start = next(iter(self.enclosing(first)), None)
             if start in specifications:
-                payload = '\n'.join(self.lines[first:last + 1]).strip()
-                payload = payload.removeprefix('<big><pre>').removesuffix('</pre></big>')
                 operations.setdefault(start, []).extend(checker.logical_command_lines(payload))
         for start, payload in operations.items():
             _, end, _, title = self.spans[start]

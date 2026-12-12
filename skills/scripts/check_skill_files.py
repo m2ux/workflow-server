@@ -4,19 +4,16 @@ Resolution and layout are checked together because a reader meets them
 together: a link that resolves to nothing and a bullet that swallowed its
 code fence both cost the reader the content they were promised.
 
-Fenced blocks and code spans hold specimen text, so a link inside one is a
-placeholder rather than a reference, and a heading inside one belongs to the
-template it illustrates rather than to the document. HTML invocations hold
-executable command text: their payload is opaque to Markdown headings and
-fences, while bold argument links are actual contract references. A
-template's `{{...}}` stands for text the author supplies, so it is measured where it lands rather
-than here.
+Fenced specimens are opaque to headings and links. A declared standalone
+command span holds executable text whose argument links reference Fields.
+HTML invocations also hold executable text and use bold argument links.
+A template's `{{...}}` stands for text the author supplies.
 
 A command specification is written in the procedure step that runs it, or
 stands as an operation of its own that several steps apply. A
 specification is a heading whose own text, ahead of its first sub-heading,
-holds a flush invocation: an HTML invocation where the file's entry
-declares `commands` html, and a shell block otherwise; a heading carrying
+holds a flush invocation in the format declared by the file's entry: a
+standalone code span, an HTML invocation, or a shell block. A heading carrying
 numbered steps is a procedure instead. A file's top-level Commands section
 is a second home for those specifications, so one is reported in every file
 but a skill's guide, whose Commands rules state how specifications are
@@ -31,7 +28,7 @@ step is the author stating what the reader performs and in which order.
 A file is a caller where a procedure of it carries the citation. Reach is a
 second relation over the same citations. A citation is required where the
 reader must load its target to carry on: a procedure's step, an operation
-specification's own text, an HTML argument, a linked operation contract,
+specification's own text, a command argument, a linked operation contract,
 and a prerequisite, whether a canonical prerequisite sentence or a file's
 Prerequisites section. Reach decides what a scenario reads, which a
 retrieval walk measures.
@@ -55,8 +52,8 @@ section_level; an absent level means two. An entry states the sections those
 files may take, in order, and which of them are required. The `*` entry is
 the set for any other file carrying a procedure; a file carrying one that no
 entry covers is reported. Heading-based entries declare `steps` headings and
-their `procedures` section. `commands` html selects enriched HTML
-invocations in the command specifications those procedures hold.
+their `procedures` section. `commands` selects standalone code spans or
+HTML invocations in those procedures' command specifications.
 `contracts` Fields selects command input/output
 links whose targets are third-level Fields contracts. Procedures route calls
 and results; each command specification owns its complete contextual I/O
@@ -64,8 +61,8 @@ contract. `link_roles` yes checks the ○, ● and ƒ link titles.
 `preamble` lists required intro link targets; `calls` maps target directory
 names to Apply or Follow. Malformed and unknown options fail declaration
 validation before a partial model can run.
-Each declared option has one validator; the parser preserves invocation
-payload and reads its bold argument links as required contract citations.
+The parser preserves invocation payloads and reads their argument links as
+required contract citations.
 
 A prerequisite citation is recognised by the canonical form the guidelines
 state, `Read [Name](target) first.`, which separates it from a selection
@@ -128,6 +125,7 @@ LINK_DESTINATION = r'([^)]+?)(?:\s+"(?:\\.|[^"\\])*")?'
 LINK = re.compile(r'\[[^\]]*\]\(' + LINK_DESTINATION + r'\)')
 ROLE_TITLES = {'○': 'input', '●': 'output', 'ƒ': 'operation'}
 CODE_SPAN = re.compile(r'`[^`]*`')
+STANDALONE_SPAN = re.compile(r'^\s*`([^`\n]+)`\s*$')
 PLACEHOLDER = re.compile(r'\{\{.*\}\}|\{[a-z_]+\}|^[.…\s]*$')
 PREREQUISITE = re.compile(r'Read ((?:\[[^\]]+\]\([^)]+\)(?:,\s*)?)+) first\.')
 STEP_HEADING = re.compile(r'^(\d+)\.\s+(.*)$')
@@ -212,6 +210,7 @@ KINDS = (
     'invocation outside a procedure', 'invocation outside command specification', 'invocation argument contract', 'unescaped HTML in invocation', 'operation call verb',
     'unwrapped shell invocation', 'duplicate command parameter prose', 'repeated procedure title',
     'executable step in Fields',
+    'command span required', 'command link title', 'uncited command argument',
     'link to the entry point',
 )
 OPERATIONS = KINDS + ('review',)
@@ -241,6 +240,7 @@ class BlockSpans:
     invocations: list[tuple[int, int]]
     errors: list[tuple[int, str]]
     openings: list[tuple[int, str]]
+    spans: dict[int, str]
 
     @property
     def html_lines(self):
@@ -250,6 +250,7 @@ class BlockSpans:
 def scan_blocks(lines):
     """Fence and HTML boundaries from one lexical state, preserving every input line."""
     fenced, invocations, errors, openings = [], [], [], []
+    spans = {}
     fence = None
     invocation = None
     for index, line in enumerate(lines):
@@ -284,10 +285,12 @@ def scan_blocks(lines):
             errors.append((index, 'closing invocation wrapper has no opening'))
         elif re.match(r'^\s*<(?:big|pre)(?:\s[^>]*)?>', line, re.I):
             errors.append((index, 'expected <big><pre>'))
+        elif match := STANDALONE_SPAN.fullmatch(line):
+            spans[index] = match[1]
     if invocation is not None:
         errors.append((invocation, 'invocation wrapper is not closed'))
         invocations.append((invocation, len(lines) - 1))
-    return BlockSpans(fenced, invocations, errors, openings)
+    return BlockSpans(fenced, invocations, errors, openings, spans)
 
 
 def parse(text):
@@ -312,13 +315,18 @@ def frontmatter(lines):
 
 
 def targets(path, lines, fenced):
-    """Ordinary Markdown links and bold HTML argument targets, with their source lines."""
-    commands = scan_blocks(lines).html_lines
+    """Markdown links and argument bindings, with their source lines."""
+    blocks = scan_blocks(lines)
+    commands = blocks.html_lines
     for index, line in enumerate(lines):
         if fenced[index]:
             continue
-        found = ([match[2] for match in ARGUMENT_LINK.finditer(line)] if index in commands
-                 else LINK.findall(CODE_SPAN.sub('', line)))
+        if index in commands:
+            found = [match[2] for match in ARGUMENT_LINK.finditer(line)]
+        elif index in blocks.spans:
+            found = [match[2] for match in SPAN_ARGUMENT.finditer(blocks.spans[index])]
+        else:
+            found = LINK.findall(CODE_SPAN.sub('', line))
         for target in found:
             if '://' in target or target.startswith('mailto:') or PLACEHOLDER.search(target):
                 continue
@@ -434,9 +442,10 @@ def validate_structure_entry(path, key, entry):
             raise ValueError(f'{path}: {key} {field} must name a declared section')
     if 'link_roles' in entry and not isinstance(entry['link_roles'], bool):
         raise ValueError(f'{path}: {key} link_roles must be boolean')
-    for field, value in (('steps', 'headings'), ('commands', 'html')):
-        if field in entry and entry[field] != value:
-            raise ValueError(f'{path}: {key} {field} must be {value}')
+    if 'steps' in entry and entry['steps'] != 'headings':
+        raise ValueError(f'{path}: {key} steps must be headings')
+    if 'commands' in entry and entry['commands'] not in ('html', 'span'):
+        raise ValueError(f'{path}: {key} commands must be html or span')
     if entry.get('steps') == 'headings' and not entry.get('procedures'):
         raise ValueError(f'{path}: {key} heading steps need a procedure section')
     if any(field in entry for field in ('commands', 'contracts', 'preamble', 'calls')) and entry.get('steps') != 'headings':
@@ -467,9 +476,9 @@ def contract(path, cache):
 
 def specifications(lines, headings, entry=None):
     """Each command specification: a heading whose own text, ahead of its
-    first sub-heading, holds a flush invocation. The HTML model's invocation
-    is its `<big><pre>` block, and any other model's is a shell block; one
-    indented into a list item belongs to that item. A numbered step holding
+    first sub-heading, holds a flush invocation in the file's declared
+    format. An invocation indented into a list item belongs to that item.
+    A numbered step holding
     its command is one: the step that runs the command writes it. A heading
     carrying numbered steps, as numbered headings beneath it or a numbered
     list in its own text, is a procedure, so an invocation it holds directly
@@ -479,6 +488,8 @@ def specifications(lines, headings, entry=None):
     fenced = blocks.fenced
     if (entry or {}).get('commands') == 'html':
         starts = [start for start, _ in blocks.invocations]
+    elif (entry or {}).get('commands') == 'span':
+        starts = list(blocks.spans)
     else:
         starts = [index for index, language in blocks.openings if language in SHELL]
     starts = [start for start in starts if lines[start] == lines[start].lstrip()]
@@ -581,6 +592,7 @@ def citations(paths, structures=None):
 
 HEADING_STEP = re.compile(r'^(\d+)\.\s+\S')
 ARGUMENT_LINK = re.compile(r'\[\*\*([^*\]\n]+)\*\*\]\(' + LINK_DESTINATION + r'\)')
+SPAN_ARGUMENT = re.compile(r'\[(<[^>\]\n]+>)\]\(' + LINK_DESTINATION + r'\)')
 
 
 def heading_end(headings, start, level, total):
@@ -693,7 +705,7 @@ def step_command(path, target):
 
 def link_roles(path, lines, fenced, entry):
     """Role titles select Field contracts or callable operations."""
-    if not entry or not (entry.get('link_roles') or entry.get('contracts')):
+    if not entry or entry.get('commands') == 'span' or not (entry.get('link_roles') or entry.get('contracts')):
         return
     for index, target, role, source in role_links(lines, fenced):
         callable_target = operation_target(path, target)
@@ -806,9 +818,43 @@ def heading_model(path, lines, fenced, headings, entry):
                         if role not in roles:
                             yield start, 'command contract links', f'{label}: contextual {role} link required'
         yield from html_commands(path, lines, fenced, headings, entry, specs, inside)
+    elif entry.get('commands') == 'span':
+        yield from span_commands(path, lines, fenced, headings, entry, inside)
     if entry.get('calls'):
         yield from operation_calls(path, lines, fenced, headings, entry,
                                    procedure_spans(lines, fenced, headings, entry))
+
+
+def span_commands(path, lines, fenced, headings, entry, inside):
+    """Standalone commands bind arguments through ordinary field links."""
+    blocks = scan_blocks(lines)
+    for index, language in blocks.openings:
+        if language in SHELL or language == 'tool':
+            yield index, 'command span required', 'write the command between single backticks on one line'
+    for index in sorted({start for start, _ in blocks.invocations} | {start for start, _ in blocks.errors}):
+        yield index, 'command span required', 'write the command between single backticks on one line'
+    for index, line in enumerate(lines):
+        if not fenced[index] and any(link_role(match) for match in LINK.finditer(line)):
+            yield index, 'command link title', 'link the field or operation without a role title'
+    specs = [(start, heading_end(headings, start, level, len(lines)))
+             for start, level, _ in specifications(lines, headings, entry)]
+    for index in blocks.spans:
+        if index not in inside:
+            yield index, 'invocation outside a procedure', 'place the specification in the step that runs it'
+        elif not any(start < index < end for start, end in specs):
+            yield index, 'invocation outside command specification', 'write the command in the step that runs it'
+    for start, end in specs:
+        commands = [index for index in blocks.spans if start < index < end]
+        if not in_step(headings, start) and len(commands) != 1:
+            yield start, 'command span required', 'an operation owns one command'
+        prose = {target for index in range(start + 1, end) if not fenced[index] and index not in blocks.spans
+                 for target in LINK.findall(CODE_SPAN.sub('', lines[index]))}
+        for index in commands:
+            for match in SPAN_ARGUMENT.finditer(blocks.spans[index]):
+                if not field_contract(path, match[2], entry.get('contracts', 'Fields')):
+                    yield index, 'invocation argument contract', match[2]
+                if match[2] not in prose:
+                    yield index, 'uncited command argument', match[2]
 
 
 def html_commands(path, lines, fenced, headings, entry, specs, inside):
@@ -894,23 +940,30 @@ def operation_calls(path, lines, fenced, headings, entry, inside):
         for match in LINK.finditer(text):
             name, _, fragment = match[1].partition('#')
             destination = (path.parent / name).resolve() if name else path
-            verb = 'Apply' if command_target(path, match[1]) else entry['calls'].get(destination.parent.name)
+            command = command_target(path, match[1])
+            before = text[:match.start()]
+            if (entry.get('commands') == 'span' and command and re.search(r'\b(?:Apply|Follow|Run)\s+$', before)
+                    and step_command(path, match[1])):
+                yield index, 'operation call verb', f'{match[0]} names a step command; give shared commands an operation'
+                continue
+            verb = 'Apply' if command else entry['calls'].get(destination.parent.name)
             if not verb or not destination.is_file():
                 continue
-            if operation_target(path, match[1]) and not re.search(r'\b' + re.escape(verb) + r'\s+$', text[:match.start()]):
+            if operation_target(path, match[1]) and not re.search(r'\b' + re.escape(verb) + r'\s+$', before):
                 yield index, 'operation call verb', f'{verb} {match[0]}'
 
 
-def html_interfaces(path, root, lines, fenced, headings, entry):
+def command_interfaces(path, root, lines, fenced, headings, entry):
     """Interface evidence belongs to the specification containing an invocation."""
-    if not entry or entry.get('commands') != 'html':
+    if not entry or entry.get('commands') not in ('html', 'span'):
         return []
-    blocks = scan_blocks(lines).invocations
+    blocks = scan_blocks(lines)
+    spans = ([(index, index) for index in blocks.spans] if entry['commands'] == 'span' else blocks.invocations)
     specs = [(start, title, heading_end(headings, start, level, len(lines)))
              for start, level, title in specifications(lines, headings, entry)]
     found = []
     for start, title, end in specs:
-        command_lines = [index for first, last in blocks if start < first and last < end
+        command_lines = [index for first, last in spans if start < first and last < end
                          for index in range(first, last + 1)]
         graphql = any(GRAPHQL.search(lines[index]) or any(
             GRAPHQL.search(script.read_text()) for script in script_of(path, lines[index]))
@@ -925,7 +978,8 @@ def html_interfaces(path, root, lines, fenced, headings, entry):
 def check(path, root, cache, structures=None, cited=None):
     lines, fenced, headings = scan(path)
     skip = frontmatter(lines)
-    commands = scan_blocks(lines).html_lines
+    blocks = scan_blocks(lines)
+    commands = blocks.html_lines | blocks.spans.keys()
     specimens = [fenced[index] or index in commands for index in range(len(lines))]
     found = []
 
@@ -969,6 +1023,8 @@ def check(path, root, cache, structures=None, cited=None):
                 report(index, 'command specification in the entry point', lines[index].strip())
         for start, _ in scan_blocks(lines).invocations:
             report(start, 'command specification in the entry point', lines[start].strip())
+        for index in blocks.spans:
+            report(index, 'command specification in the entry point', lines[index].strip())
     for index, _, title in specifications(lines, headings, effective):
         if path.name == 'SKILL.md':
             continue
@@ -1277,15 +1333,16 @@ def interfaces(path, root, structures):
              for index, line in enumerate(lines) if (match := CLASSIC.search(line))]
     if path.suffix != '.md':
         return found
-    commands = scan_blocks(lines).html_lines
+    blocks = scan_blocks(lines)
+    entry = contract(path, structures)
+    commands = blocks.html_lines | (blocks.spans.keys() if (entry or {}).get('commands') == 'span' else set())
     found += [finding(path, root, index, 'file value sent as text', match[0].strip())
               for index, line in enumerate(lines)
               if (fenced[index] or index in commands) and (match := TEXT_FILE_VALUE.search(line))]
-    entry = contract(path, structures)
-    found += html_interfaces(path, root, lines, fenced, headings, entry)
+    found += command_interfaces(path, root, lines, fenced, headings, entry)
     total = len(lines)
     entry = entry or structure_at(path.parent, structures).get('*')
-    if (entry or {}).get('commands') == 'html':
+    if (entry or {}).get('commands') in ('html', 'span'):
         return found
     for start, level, title in specifications(lines, headings, entry):
         span = range(start, heading_end(headings, start, level, total))
@@ -1679,7 +1736,8 @@ def citation_kinds(path, entry=None):
     lines, fenced, headings = scan(path)
     section_level = (entry or {}).get('section_level', 2)
     steps = procedure_spans(lines, fenced, headings, entry)
-    commands = scan_blocks(lines).html_lines
+    blocks = scan_blocks(lines)
+    commands = blocks.html_lines | blocks.spans.keys()
     held = specification_spans(lines, headings, entry)
     stepped = (entry or {}).get('steps') == 'headings'
     listed = set()

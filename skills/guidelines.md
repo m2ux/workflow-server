@@ -133,7 +133,7 @@ How a skill's own files are written: SKILL.md, the references, the templates, an
   - A step running one command names it in its line by its plain title; a step running several opens each command's text with its bold title.
   - A script used several ways has a spec for each use.
 - **In the step that runs it.**
-  - A specification one step runs is written in that step: its description, template and detail, with its `○` inputs and `●` output, and no link to it. No file takes a Commands section.
+  - A specification one step runs is written in that step with its description, template, input links, output links and details. No file takes a Commands section.
   - A specification several steps run, a step of another file runs, or text outside its step links to, is an operation of its own in the procedure section of the file owning its subject, and those steps Apply it. An operation holding one command takes no numbered step heading.
   - A caller is a procedure that runs the command. A specification standing outside any step, and any passage of prose naming a command, does not make the file holding it a caller.
   - Reach is what a reader must load: a step's citation, a specification's citation, and a prerequisite. A specification standing outside any step reaches a command it cites without calling it, so reach measures retrieval and leaves placement to callers.
@@ -144,7 +144,7 @@ How a skill's own files are written: SKILL.md, the references, the templates, an
   - A specification with two owners has one home and a link from the other. A count of those links that keeps growing says the split is in the wrong place.
 - **Spec layout.**
   - Each spec opens with a one-line, succinct description of what the command does.
-  - Detail a caller needs, such as flags, inputs or refusals, follows as bullets, then the command block.
+  - Write the command on a standalone line between single backticks. Keep Markdown argument links in the command and link their definitions in the surrounding prose.
 - **Named by link.**
   - Prose names a specification standing as an operation by linking to its section, mid-sentence: "apply [Check Body Format](work-planner/artifacts/issue-body.md#check-body-format) to each epic".
   - A command body is inlined only in the file that owns the spec.

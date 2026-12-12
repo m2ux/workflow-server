@@ -253,10 +253,13 @@ class BoardStatusArtifact(unittest.TestCase):
 
     def test_every_command_input_and_output_is_one_of_its_fields(self):
         fields = {checker.anchor_of(title) for title in sections(STATUS)['Fields']}
-        lines, fenced, _ = checker.scan(STATUS)
-        roles = {target for _, target, role, _ in checker.role_links(lines, fenced) if role in ('input', 'output')}
-        self.assertTrue(roles)
-        self.assertLessEqual({target.lstrip('#') for target in roles}, fields)
+        blocks = checker.scan_blocks(STATUS.read_text().splitlines())
+        inputs = {match[2] for command in blocks.spans.values() for match in checker.SPAN_ARGUMENT.finditer(command)}
+        outputs = {target for text in operations(STATUS).values()
+                   for target in re.findall(r'provide \[[^\]]+\]\(([^)]+)\)', text)}
+        self.assertTrue(inputs)
+        self.assertEqual(outputs, {'#board-changes'})
+        self.assertLessEqual({target.lstrip('#') for target in inputs | outputs}, fields)
         self.assertLessEqual({'status-change', 'board-changes'}, fields)
 
     def test_its_guidance_holds_closure_item_status_and_write_jurisdiction(self):
@@ -274,17 +277,17 @@ class BoardDeliveryCallers(unittest.TestCase):
     def test_dispatch_and_review_statuses_come_from_board_status_and_are_read_back(self):
         found = operations(DELIVERY)
         self.assertEqual(set(found), {'Record Epic Review', 'Record Dispatch Status'})
-        self.assertIn('Apply [Compute Dispatch Status](board-status.md#compute-dispatch-status "ƒ")',
+        self.assertIn('Apply [Compute Dispatch Status](board-status.md#compute-dispatch-status)',
                       found['Record Dispatch Status'])
-        self.assertIn('Apply [Record Dispatch Status](#record-dispatch-status "ƒ")', found['Record Epic Review'])
+        self.assertIn('Apply [Record Dispatch Status](#record-dispatch-status)', found['Record Epic Review'])
         for name, body in found.items():
             with self.subTest(operation=name):
-                self.assertIn('(board.md#read-board-configuration "ƒ")', body)
+                self.assertIn('(board.md#read-board-configuration)', body)
                 self.assertIn('[Confirmed Statuses](#confirmed-statuses)', body)
 
     def test_sync_runs_compute_board_changes_from_board_status(self):
         text = (ROOT / 'modes' / 'sync-mode.md').read_text()
-        self.assertEqual(text.count('(../artifacts/board-status.md#compute-board-changes "ƒ")'), 3)
+        self.assertEqual(text.count('(../artifacts/board-status.md#compute-board-changes)'), 3)
 
     def test_no_document_reaches_a_retired_target(self):
         retired = re.compile(r'board-delivery\.md#(status-changes|compute-board-changes|compute-dispatch-status'

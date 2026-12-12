@@ -6,12 +6,11 @@ A proposed destination and disposition for one orphan's work.
 
 ### List Orphans
 
-List the hoist candidates and the open initiatives and epics they could join, and provide [Candidate Issues](#candidate-issues "●") and [Candidate Destinations](#candidate-destinations "●") to the requester.
+List the hoist candidates and the open initiatives and epics they could join, and provide [Candidate Issues](#candidate-issues) and [Candidate Destinations](#candidate-destinations) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/orphans.py '[**&lt;issues-json-file&gt;**](#issue-collection "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issues json file](#issue-collection).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/orphans.py '[<issues-json-file>](#issue-collection)'`
 
 ## Fields
 

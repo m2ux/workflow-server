@@ -6,21 +6,15 @@ The body of an existing task issue, and the record of its delivery.
 
 ### Sync Task Issue
 
-Record the open or merged pull request delivering a task issue, tick verified criteria, report whether the task issue is closable, and provide [Output Body](#output-body "●") and [Delivery Findings](#delivery-findings "●") to the requester. Tick only criteria the requester has verified. The requester publishes comments and closes the tracker issue.
+Record the open or merged pull request delivering a task issue, tick verified criteria, report whether the task issue is closable, and provide [Output Body](#output-body) and [Delivery Findings](#delivery-findings) to the requester. Tick only criteria the requester has verified. The requester publishes comments and closes the tracker issue.
 
 An open pull request supplies verification evidence; completion requires its merge.
 
 `<criterion-ids>` is a comma-separated list of verified criterion ids.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;task-json-file&gt;**](#task-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --pr [**&lt;pull-request-number&gt;**](#delivery-selection "○") &#92;
-  --tick '[**&lt;criterion-ids&gt;**](#delivery-selection "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [task json file](#task-record), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-links), [pull request number](#delivery-selection).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<task-json-file>](#task-record)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-links)' --pr [<pull-request-number>](#delivery-selection) --tick '[<criterion-ids>](#delivery-selection)' --fix '[<output-body-file>](#output-body)'`
 
 ## Fields
 

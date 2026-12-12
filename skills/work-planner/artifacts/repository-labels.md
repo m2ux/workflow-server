@@ -12,13 +12,11 @@ The required label definitions available for issue publication.
 
 List Labels for [Repository](#repository).
 
-List the labels that exist in the repository and provide [Label Identity](#label-identity "●") to the requester.
+List the labels that exist in the repository and provide [Label Identity](#label-identity) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api "repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/labels?per_page=100" --jq '.&#91;&#93;.name'
-</pre></big>
+`gh api "repos/[<owner>](#repository)/[<repo>](#repository)/labels?per_page=100" --jq '.[].name'`
 
 #### 2. Compare Required Names
 
@@ -28,18 +26,13 @@ Compare the provided labels with the required definitions in [Label Identity](#l
 
 Create Label for each absent required definition.
 
-Create the label with its specified name, colour and description, and provide [Label Identity](#label-identity "●") to the requester.
+Create the label with its specified name, colour and description, and provide [Label Identity](#label-identity) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api &#92;
-  --method POST repos/[**&lt;owner&gt;**](#repository "○")/[**&lt;repo&gt;**](#repository "○")/labels &#92;
-  -f name='[**&lt;label&gt;**](#label-identity "○")' &#92;
-  -f color=[**&lt;hex-colour&gt;**](#label-identity "○") &#92;
-  -f description='[**&lt;description&gt;**](#label-identity "○")' &#92;
-  --jq .name
-</pre></big>
+Command values follow [owner](#repository).
+
+`gh api --method POST repos/[<owner>](#repository)/[<repo>](#repository)/labels -f name='[<label>](#label-identity)' -f color=[<hex-colour>](#label-identity) -f description='[<description>](#label-identity)' --jq .name`
 
 #### 4. Provide Available Labels
 

@@ -5,7 +5,6 @@ The fixture executor supports the changed instruction forms, records selected
 capabilities and runs each documented mutation against a local gh double. It
 does not claim to execute unrestricted prose or establish live agent behavior.
 """
-import html
 import json
 import os
 import re
@@ -16,6 +15,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / 'scripts'))
+import check_skill_files as checker
+
 PULL = ROOT / 'artifacts' / 'pull-request.md'
 EPIC = ROOT / 'protocols' / 'epic-integration.md'
 HEAD = '1' * 40
@@ -34,7 +36,7 @@ def section(source, title):
 
 
 def calls(source):
-    return re.findall(r'(?:Apply|Run) \[([^]]+)\]\([^)]+ "ƒ"\)', source)
+    return re.findall(r'(?:Apply|Run) \[([^]]+)\]\([^)]+\)', source)
 
 
 class Instructions:
@@ -47,9 +49,8 @@ class Instructions:
 
     def mutation(self, head, actual_head=None):
         command = section(self.pull, '2. Merge Approved Delivery')
-        raw = re.search(r'<big><pre>\n(.*?)\n</pre></big>', command, re.S)[1]
-        rendered = re.sub(r'\[\*\*(.*?)\*\*\]\([^)]*\)', r'\1', raw)
-        rendered = html.unescape(rendered)
+        raw = next(iter(checker.scan_blocks(command.splitlines()).spans.values()))
+        rendered = checker.SPAN_ARGUMENT.sub(lambda match: match[1], raw)
         values = {'owner': 'fixture', 'repo': 'repo', 'pull-request-number': '9', 'head-sha': head}
         rendered = re.sub(r'<([^>]+)>', lambda m: values[m[1]], rendered)
         with tempfile.TemporaryDirectory() as folder:
@@ -148,7 +149,7 @@ class MergeOutcomes(unittest.TestCase):
     def test_no_command_merges_an_epic_review(self):
         source = PULL.read_text()
         self.assertNotIn('Submit Epic Merge', source)
-        merges = re.findall(r'<big><pre>\n(.*?)</pre></big>', source, re.S)
+        merges = checker.scan_blocks(source.splitlines()).spans.values()
         self.assertEqual(len([command for command in merges if '/merge' in command]), 1)
         self.assertIn('/merge', section(section(source, 'Merge Delivery Pull Request'), '2. Merge Approved Delivery'))
 
@@ -177,7 +178,7 @@ class MergeOutcomes(unittest.TestCase):
         self.assertEqual(route.delivery('attempt'), 'confirmed-merge')
         self.assertEqual([event[0] for event in route.events], ['mutation'])
         confirmation = section(section(PULL.read_text(), 'Merge Delivery Pull Request'), '3. Confirm Delivery Merge')
-        self.assertIn('<big><pre>', confirmation)
+        self.assertTrue(checker.scan_blocks(confirmation.splitlines()).spans)
         self.assertIn('merge_commit_sha', confirmation)
 
     def test_readback_disagreements_cannot_confirm_merge(self):
@@ -189,7 +190,7 @@ class MergeOutcomes(unittest.TestCase):
                 self.assertEqual(Instructions().delivery('attempt', readback=state), 'failure')
 
     def test_removed_sha_binding_is_observed_by_moving_head_fixture(self):
-        source = re.sub(r'  -f sha=\[\*\*&lt;head-sha&gt;\*\*\]\(#verified-head "○"\) &#92;\n', '', PULL.read_text(), count=1)
+        source = PULL.read_text().replace(' -f sha=[<head-sha>](#verified-head)', '', 1)
         route = Instructions(pull=source)
         code, _ = route.mutation(HEAD)
         self.assertNotEqual(code, 0)
@@ -220,7 +221,7 @@ class MergeOutcomes(unittest.TestCase):
             Instructions(pull=source).delivery('attempt', epic_review=True)
 
     def test_a_merge_call_in_epic_integration_is_rejected_by_route_fixture(self):
-        call = '- Apply [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request "ƒ").\n'
+        call = '- Apply [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request).\n'
         source = EPIC.read_text().replace('### 3. Hand Off\n\n', '### 3. Hand Off\n\n' + call)
         with self.assertRaisesRegex(ValueError, 'epic integration merges'):
             Instructions(epic=source).integration()

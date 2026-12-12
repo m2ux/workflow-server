@@ -1,5 +1,4 @@
 """Documented commands preserve optional values, context and requested writes."""
-import html
 import json
 import re
 import shlex
@@ -24,10 +23,8 @@ def arguments(document, heading, values, omit=()):
                         checker.specifications(lines, headings, checker.contract(path, {}))
                         if title == heading)
     end = checker.heading_end(headings, start, level, len(lines))
-    first, last = next((first, last) for first, last in checker.scan_blocks(lines).invocations
-                       if start < first <= last < end)
-    payload = '\n'.join(lines[first:last + 1]).removeprefix('<big><pre>').removesuffix('</pre></big>')
-    visible = html.unescape(checker.ARGUMENT_LINK.sub(lambda match: match[1], payload))
+    payload = next(command for index, command in checker.scan_blocks(lines).spans.items() if start < index < end)
+    visible = checker.SPAN_ARGUMENT.sub(lambda match: match[1], payload)
     supplied = {'workspace': str(ROOT.parents[1]), **values}
     repeated = {key: value for key, value in supplied.items() if isinstance(value, list)}
     supplied.update({key: value[0] for key, value in repeated.items()})

@@ -28,7 +28,7 @@ def specs_creating_a_worktree():
     """Each callable worktree-creating command and its non-payload prose."""
     for path in (ROOT / 'artifacts' / 'delivery-branches.md',):
         lines, fenced, headings = checker.scan(path)
-        payload = checker.scan_blocks(lines).html_lines
+        payload = checker.scan_blocks(lines).spans
         for start, level, title in checker.specifications(lines, headings, checker.contract(path, {})):
             end = checker.heading_end(headings, start, level, len(lines))
             if any(CREATES_WORKTREE in lines[i] and (fenced[i] or i in payload)

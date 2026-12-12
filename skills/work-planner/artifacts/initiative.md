@@ -10,7 +10,7 @@ The initiative's completion as [Delivery State](#delivery-state) states it, from
 
 #### 1. Report Initiative Delivery
 
-Apply [Sync Initiative](initiative-issue-body.md#sync-initiative "ƒ") with the [Initiative Record](#initiative-record), every linked epic's [Epic Records](#epic-records) and the initiative's [pull request records](initiative-issue-body.md#pull-request-records), omitting `--fix`.
+Apply [Sync Initiative](initiative-issue-body.md#sync-initiative) with the [Initiative Record](#initiative-record), every linked epic's [Epic Records](#epic-records) and the initiative's [pull request records](initiative-issue-body.md#pull-request-records), omitting `--fix`.
 
 #### 2. Identify Completion Blockers
 
@@ -43,7 +43,7 @@ Initiative completion requires every linked epic delivered, every criterion veri
 | Ticked early | The initiative criterion is ticked and an epic whose Coverage cites it is undelivered. |
 | Unmerged | Once every epic is delivered and every criterion ticked, a declared [initiative branch](delivery-branches.md#initiative-branches), in a repository holding it, that its [initiative review](pull-request.md#initiative-review) there has not merged into its long-lived branch, naming the repository where it is not the initiative's own, as `o/other:i07/main`, and an open pull request that merges it. A draft pull request is named draft. |
 | Target | An open or merged pull request from a declared initiative branch into anything but its long-lived branch, naming where it goes and where it belongs, and its repository where that is not the initiative's own, as `o/other#991`. |
-| Unevaluable | Of an initiative declaring an [initiative branch](delivery-branches.md#initiative-branches), a repository other than the initiative's own holding one of its epics, none of whose pull requests the run was given carries the initiative's prefix, as [Fetch Initiative Pull Requests](pull-request.md#fetch-initiative-pull-requests "ƒ") fetches them, so its initiative branches are unread; the initiative is not closable. |
+| Unevaluable | Of an initiative declaring an [initiative branch](delivery-branches.md#initiative-branches), a repository other than the initiative's own holding one of its epics, none of whose pull requests the run was given carries the initiative's prefix, as [Fetch Initiative Pull Requests](pull-request.md#fetch-initiative-pull-requests) fetches them, so its initiative branches are unread; the initiative is not closable. |
 | No epic | A pull request [No epic](epic.md#delivery-findings) defines. |
 | Retitle | A pull request naming an epic of the initiative by a task id, with the title [Retitle](epic.md#delivery-findings) gives it. |
 

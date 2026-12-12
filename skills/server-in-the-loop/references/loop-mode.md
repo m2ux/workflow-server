@@ -10,9 +10,7 @@ Validates one system change on the live sidecar: the MVW first, then a specimen 
 4. **Paper-walk.**  Agent **paper-walks** the protocol on that fixture: the tool calls the operation would make, by hand, on real data. What the tool cannot answer, or answers with homonyms, is a design defect found here for a few calls rather than after a full walk.
 5. **Specimens.**  Agent authors or reuses the MVW (`corpus/specimens/mvw/`) and a specimen for the change surface, as [Specimens](#specimens) states. Runs unit, e2e and guard tests. Serving check from an engine checkout, also the reload preflight:
 
-   ```bash
-   npx tsx guards/check-all.ts --root <corpus-worktree> --serving-only
-   ```
+   `npx tsx guards/check-all.ts --root <corpus-worktree> --serving-only`
 
 6. **Ask.**  Agent asks whether to run a sidecar loop; on yes it owns the sidecar for that loop and follows [Bring the Sidecar Up](#bring-the-sidecar-up).
 7. **MVW.**  MVW first, as [Walk](#walk) states. A miss is scored against "the instance can dispatch one activity"; iterate the engine on the MVW alone.
@@ -24,15 +22,7 @@ Validates one system change on the live sidecar: the MVW first, then a specimen 
 2. **Worktree.**  If a specimen must edit the changed files, add a worktree of that branch under the projects root and pass it as `working_directory`. Planning still goes to the primary project checkout.
 3. **Reload.**  Run the reload script:
 
-   ```bash
-   ./tests/scripts/reload-exp-sidecar.sh \
-     --name=workflow-server-exp \
-     --image=workflow-server:exp-<slug> \
-     --build=<engine-worktree> \
-     --workflows-dir=<corpus-worktree> \
-     --host-port=32772 \
-     --projects-root="${XDG_DATA_HOME:-$HOME/.local/share}/workflow-server/exp-projects"
-   ```
+   `./tests/scripts/reload-exp-sidecar.sh --name=workflow-server-exp --image=workflow-server:exp-<slug> --build=<engine-worktree> --workflows-dir=<corpus-worktree> --host-port=32772 --projects-root="${XDG_DATA_HOME:-$HOME/.local/share}/workflow-server/exp-projects"`
 
    Later cycles: `./tests/scripts/reload-exp-sidecar.sh --name=workflow-server-exp`. Leave preflight on.
 
@@ -54,9 +44,7 @@ These are the only two shell touches of a live instance. A reload drops MCP sess
 2. **Re-run.**  Re-run unit, e2e and guards after a design edit. Reload only when the engine must recompile or the corpus bind must move.
 3. **Stop.**  Stop with the name, or the install instance goes with it:
 
-   ```bash
-   "${XDG_DATA_HOME:-$HOME/.local/share}/workflow-server/stop.sh" --name=workflow-server-exp
-   ```
+   `"${XDG_DATA_HOME:-$HOME/.local/share}/workflow-server/stop.sh" --name=workflow-server-exp`
 
 ## Reference
 

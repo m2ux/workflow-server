@@ -2,7 +2,7 @@
 
 Changes the skill itself: SKILL.md, its modes, artifacts, references and scripts.
 
-Follow the [Procedure](#procedure "ƒ"), adhering to [Rules](../rules.md) and [Conventions](../conventions.md) and ensure all [Outcomes](#outcomes) are met.
+Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conventions](../conventions.md) and ensure all [Outcomes](#outcomes) are met.
 
 ## Procedure
 
@@ -47,32 +47,30 @@ Read the [shared skill guidelines](../../guidelines.md) and [skill guidelines](.
 
 - Run Tests when an executable script, its consumed template or a test changed.
 
-**Run Tests.**  Run the skill's script tests and provide [Test Result](#test-result "●") to the requester.
+**Run Tests.**  Run the skill's script tests and provide [Test Result](#test-result) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")/skills/work-planner" && "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 -m unittest discover -s test
-</pre></big>
+Command values follow [workspace](#workspace).
+
+`cd "[<workspace>](#workspace)/skills/work-planner" && "[<workspace>](#workspace)/scripts/sbx" python3 -m unittest discover -s test`
 
 - When SKILL.md changes, confirm its frontmatter opens and closes with `---` and holds `name` and `description`.
 - Check Skill Files for every affected skill.
 
-**Check Skill Files.**  Check the affected skill's files against the rules the shared skill guidelines state and provide [Skill Check Result](#skill-check-result "●") to the requester.
+**Check Skill Files.**  Check the affected skill's files against the rules the shared skill guidelines state and provide [Skill Check Result](#skill-check-result) to the requester.
 
 Repeat the skill argument for additional affected skills.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/scripts/check_skill_files.py "[**&lt;skill-directory&gt;**](#skill-directory "○")"
-</pre></big>
+Command values follow [skill directory](#skill-directory).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/scripts/check_skill_files.py "[<skill-directory>](#skill-directory)"`
 
 - Compare Section Bodies when the change moves a section between files, and read each section it reports as added, removed or differing.
 
-**Compare Section Bodies.**  Compare the own text of every section at the third level or deeper between the change's base and its head to identify sections damaged in a move, and provide [Section Comparison](#section-comparison "●") to the requester.
+**Compare Section Bodies.**  Compare the own text of every section at the third level or deeper between the change's base and its head to identify sections damaged in a move, and provide [Section Comparison](#section-comparison) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/scripts/check_skill_files.py &#92;
-  --compare "[**&lt;base&gt;**](#base "○")" "[**&lt;head&gt;**](#head "○")" "[**&lt;skill-directory&gt;**](#skill-directory "○")"
-</pre></big>
+Command values follow [base](#base), [head](#head).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/scripts/check_skill_files.py --compare "[<base>](#base)" "[<head>](#head)" "[<skill-directory>](#skill-directory)"`
 
 - A relative link target is compared by its fragment alone, so a retargeted link is no difference.
 - Each section is reported as identical, moved, added, removed or differing, with a diff of each differing body and the section count at each revision.

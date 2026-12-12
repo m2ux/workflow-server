@@ -12,13 +12,13 @@ One body file checked against the [Template](#template), or against [Review Body
 
 Check Pull Request Body for the [Body File](#body-file).
 
-Check one body file against its template and provide [Body Findings](#body-findings "●") to the requester.
+Check one body file against its template and provide [Body Findings](#body-findings) to the requester.
 
 Exit 1 means the body has a finding.
 
-<big><pre>
-[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/pull_request_body.py '[**&lt;body-file&gt;**](#body-file "○")'
-</pre></big>
+Command values follow [workspace](#workspace).
+
+`[<workspace>](#workspace)/scripts/sbx python3 [<workspace>](#workspace)/skills/work-planner/scripts/pull_request_body.py '[<body-file>](#body-file)'`
 
 - An epic or initiative review body adds `--review`, which holds it to [Review Body](#review-body).
 
