@@ -593,6 +593,7 @@ def citations(paths, structures=None):
 HEADING_STEP = re.compile(r'^(\d+)\.\s+\S')
 ARGUMENT_LINK = re.compile(r'\[\*\*([^*\]\n]+)\*\*\]\(' + LINK_DESTINATION + r'\)')
 SPAN_ARGUMENT = re.compile(r'\[(<[^>\]\n]+>)\]\(' + LINK_DESTINATION + r'\)')
+SPAN_PLACEHOLDER = re.compile(r'<[a-z][a-z0-9_-]*(?: [a-z0-9_-]+)*>')
 
 
 def heading_end(headings, start, level, total):
@@ -828,13 +829,18 @@ def heading_model(path, lines, fenced, headings, entry):
 def span_commands(path, lines, fenced, headings, entry, inside):
     """Standalone commands bind arguments through ordinary field links."""
     blocks = scan_blocks(lines)
+    html_lines = blocks.html_lines
     for index, language in blocks.openings:
         if language in SHELL or language == 'tool':
             yield index, 'command span required', 'write the command between single backticks on one line'
     for index in sorted({start for start, _ in blocks.invocations} | {start for start, _ in blocks.errors}):
         yield index, 'command span required', 'write the command between single backticks on one line'
     for index, line in enumerate(lines):
-        if not fenced[index] and any(link_role(match) for match in LINK.finditer(line)):
+        if fenced[index] or index in html_lines:
+            continue
+        if re.fullmatch(r'\s*`[^`]*', line):
+            yield index, 'command span required', 'close the command on the same line'
+        if any(link_role(match) for match in LINK.finditer(line)):
             yield index, 'command link title', 'link the field or operation without a role title'
     specs = [(start, heading_end(headings, start, level, len(lines)))
              for start, level, _ in specifications(lines, headings, entry)]
@@ -850,7 +856,11 @@ def span_commands(path, lines, fenced, headings, entry, inside):
         prose = {target for index in range(start + 1, end) if not fenced[index] and index not in blocks.spans
                  for target in LINK.findall(CODE_SPAN.sub('', lines[index]))}
         for index in commands:
-            for match in SPAN_ARGUMENT.finditer(blocks.spans[index]):
+            command = blocks.spans[index]
+            unbound = SPAN_ARGUMENT.sub('', command)
+            for match in SPAN_PLACEHOLDER.finditer(unbound):
+                yield index, 'invocation argument contract', f'{match[0]} needs a Markdown link to its field'
+            for match in SPAN_ARGUMENT.finditer(command):
                 if not field_contract(path, match[2], entry.get('contracts', 'Fields')):
                     yield index, 'invocation argument contract', match[2]
                 if match[2] not in prose:

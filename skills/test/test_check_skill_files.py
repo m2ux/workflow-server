@@ -2099,9 +2099,11 @@ Keep the refreshed inventory.
         self.assertEqual(self.findings(), [])
         self.inventory.write_text(document.replace('using [Limit](#limit)', 'with the supplied limit'))
         self.assertIn('uncited command argument', self.kinds())
+        self.inventory.write_text(document.replace('[<limit>](#limit)', '<limit>'))
+        self.assertIn('invocation argument contract', self.kinds())
         self.inventory.write_text(document.replace('[<limit>](#limit)', '[<limit>](#limit "○")'))
         self.assertIn('command link title', self.kinds())
-        for wrapper in (old, FENCE + 'bash\ninventory_fetch\n' + FENCE):
+        for wrapper in (old, FENCE + 'bash\ninventory_fetch\n' + FENCE, '`inventory_fetch\n { offset }`'):
             with self.subTest(wrapper=wrapper):
                 self.inventory.write_text(document.replace(command, wrapper))
                 self.assertIn('command span required', self.kinds())
