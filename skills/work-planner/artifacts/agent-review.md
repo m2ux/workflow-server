@@ -17,14 +17,14 @@ A review record for the exact integration revision.
 #### 2. Resolve Review Findings
 
 - Record findings with severity and disposition.
-- For each excluded observation, Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") for a new arising standalone issue with no agent-engineering prefix, placed as its [Placement](standalone-body.md#placement) states, then record the exclusion in the [Review Record](#review-record) `scope`, outside the findings collection.
+- For each excluded observation, [Save Tracker Issue](issue.md#save-tracker-issue) for a new arising standalone issue with no agent-engineering prefix, placed as its [Placement](standalone-body.md#placement) states, then record the exclusion in the [Review Record](#review-record) `scope`, outside the findings collection.
 - An observation with an unresolved classification, missing scope evidence or an unsaved arising issue remains a finding with its required disposition.
 
 - When a finding is recorded:
   - Fix every finding on the reviewed branch, blocking or not, with the smallest edit that makes the criteria hold.
   - When findings cluster in one mechanism, question that mechanism; removing it is preferred to guarding it.
   - Run appropriate regression checks.
-  - Apply [Produce Agent Review](#produce-agent-review "ƒ") for the resulting head with fresh metadata and updated validation evidence, then provide its review record to the requester and stop.
+  - [Produce Agent Review](#produce-agent-review) for the resulting head with fresh metadata and updated validation evidence, then provide its review record to the requester and stop.
 
 - Every finding must be fixed and re-checked at the recorded head before handoff.
 
@@ -36,18 +36,13 @@ Write a JSON list containing the [Review Record](#review-record), with the full 
 
 Provide the record for publication on the engineering branch. Evidence lives outside the reviewed branch, so publishing it does not change the head it identifies.
 
-## Commands
-
 ### Validate Agent Review
 
-Check published review evidence against a freshly fetched integration pull request and provide [Review Eligibility](#review-eligibility "●") to the requester.
+Check published review evidence against a freshly fetched integration pull request and provide [Review Eligibility](#review-eligibility) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/agent_review.py &#92;
-  --pr '[**&lt;pull-request-json-file&gt;**](#pull-request-record "○")' &#92;
-  --agent-reviews '[**&lt;review-records-file&gt;**](#published-reviews "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [pull request json file](#pull-request-record), [review records file](#published-reviews).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/agent_review.py --pr '[<pull-request-json-file>](#pull-request-record)' --agent-reviews '[<review-records-file>](#published-reviews)'`
 
 - Missing or stale evidence, an incomplete record or an unresolved finding blocks handoff.
 - Refresh both pull request tips immediately before ready, board and user-handoff actions. A tip change that invalidates [Review Record](#review-record) requires another review.

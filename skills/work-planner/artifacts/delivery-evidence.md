@@ -11,13 +11,13 @@ The pull requests and issue links that establish current delivery.
 #### 1. Fetch Delivery Evidence
 
 - Fetch the pull requests and links from [Selected Repositories](#selected-repositories) using [Authenticated Access](#authenticated-access), saving them at [Snapshot Paths](#snapshot-paths).
-- Apply [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") with the fetched issue files.
-- Apply [Fetch Pull Request Issue Links](pull-request.md#fetch-pull-request-issue-links "ƒ").
-- Apply [Access Development Links](pull-request.md#access-development-links "ƒ") for the actual complete link sets.
+- [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests) with the fetched issue files.
+- [Fetch Pull Request Issue Links](pull-request.md#fetch-pull-request-issue-links).
+- [Access Development Links](pull-request.md#access-development-links) for the actual complete link sets.
 
 #### 2. Inspect Epic Delivery
 
-- Apply [Inspect Epic Delivery](epic.md#inspect-epic-delivery "ƒ") with the epic JSON, the [initiative record](#initiative-record), pull request records and complete issue-link snapshot.
+- [Inspect Epic Delivery](epic.md#inspect-epic-delivery) with the epic JSON, the [initiative record](#initiative-record), pull request records and complete issue-link snapshot.
 - Route the provided [Delivery Findings](epic.md#delivery-findings) to matching, verification or user decisions.
 
 #### 3. Provide Complete Evidence

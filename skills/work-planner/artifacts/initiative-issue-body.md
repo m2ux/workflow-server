@@ -10,11 +10,11 @@ One initiative body and its local validation findings.
 
 #### 1. Draft Scoped Body
 
-Apply [Draft Initiative Issue Body](#draft-initiative-issue-body "ƒ") with [Proposal Context](#proposal-context) and destinations in [Output Files](#output-files).
+[Draft Initiative Issue Body](#draft-initiative-issue-body) with [Proposal Context](#proposal-context) and destinations in [Output Files](#output-files).
 
 #### 2. Check Current Round
 
-Apply [Check Round of Edits](issue-body.md#check-round-of-edits "ƒ").
+[Check Round of Edits](issue-body.md#check-round-of-edits).
 
 #### 3. Provide Draft Findings
 
@@ -45,7 +45,7 @@ One initiative body, scoped to one proposal, or to the confirmed goal of work pl
 
 #### 4. Populate Shared Table
 
-Apply [Write Issue Table](issue-body.md#write-issue-table "ƒ") with the supplied row data.
+[Write Issue Table](issue-body.md#write-issue-table) with the supplied row data.
 
 #### 5. Fill Initiative Cells
 
@@ -63,7 +63,7 @@ The body's local format and field findings.
 
 #### 1. Validate Kind Conditions
 
-- Apply [Validate Issue Body](issue-body.md#validate-issue-body "ƒ") against local [Fields](#fields) and the supplied epic and source evidence.
+- [Validate Issue Body](issue-body.md#validate-issue-body) against local [Fields](#fields) and the supplied epic and source evidence.
 - Supply every [Epic Records](#epic-records) file by repeating `--epic`, and a [project checkout](#project-checkout) of each repository holding one of its epics by repeating `--project`, against which its [Initiative Branch](#initiative-branch) lines are checked.
 
 #### 2. Retain Current Title
@@ -84,29 +84,22 @@ The confirmed initiative criteria and completed rows recorded in the initiative 
 
 #### 1. Run Initiative Sync With Ticks
 
-Run [Sync Initiative](#sync-initiative "ƒ") for the current initiative with the verified criterion ids as its [Criterion Selection](#criterion-selection), every linked epic's [Epic Records](#epic-records), the initiative's [pull request records](initiative-issue-body.md#pull-request-records) and an output body file.
+[Sync Initiative](#sync-initiative) for the current initiative with the verified criterion ids as its [Criterion Selection](#criterion-selection), every linked epic's [Epic Records](#epic-records), the initiative's [pull request records](initiative-issue-body.md#pull-request-records) and an output body file.
 
 #### 2. Provide Ticked Initiative Body
 
 Provide [Output Files](#output-files) with the resulting body and each criterion refused as not ready to verify, with what it is missing.
 
-## Commands
-
 ### Sync Initiative
 
-Report an initiative's delivery state against its epics, tick confirmed criteria and Done on an epic row whose epic is [delivered](epic.md#delivered-epic), and provide [Delivery Findings](initiative.md#delivery-findings "●"), [Criterion Selection](#criterion-selection "●") and, when a body was requested, [Output Files](#output-files "●") to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
+Report an initiative's delivery state against its epics, tick confirmed criteria and Done on an epic row whose epic is [delivered](epic.md#delivered-epic), and provide [Delivery Findings](initiative.md#delivery-findings), [Criterion Selection](#criterion-selection) and, when a body was requested, [Output Files](#output-files) to the requester. A row whose epic it is not given keeps its Done cell and is reported unchanged.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --epics '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --tick '[**&lt;criterion-ids&gt;**](#criterion-selection "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [initiative json file](#initiative-record), [epic json file](#epic-records), [pull request records file](#pull-request-records).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<initiative-json-file>](#initiative-record)' --epics '[<epic-json-file>](#epic-records)' --prs '[<pull-request-records-file>](#pull-request-records)' --tick '[<criterion-ids>](#criterion-selection)' --fix '[<output-body-file>](#output-files)'`
 
 - Omit `--fix` when only a delivery report is requested, and `--tick` when no criterion is to be ticked; `--tick` requires `--fix`.
-- `<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection "○"). A criterion not ready to verify is refused and left unticked.
+- `<criterion-ids>` is a comma-separated list of [verified criterion ids](#criterion-selection). A criterion not ready to verify is refused and left unticked.
 
 - `--prs` is required: without it an initiative review would read as unmerged.
 - It reports the [Delivery Findings](initiative.md#delivery-findings), and closable as [Delivery State](initiative.md#delivery-state) states.
@@ -117,17 +110,13 @@ cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
 
 ### Fetch Source
 
-Save one GitHub source at the revision its permalink pins and provide [Source Evidence](#source-evidence "●") to the requester.
+Save one GitHub source at the revision its permalink pins and provide [Source Evidence](#source-evidence) to the requester.
 
 Run in the repository checkout.
 
-<big><pre>
-gh api 'repos/[**&lt;owner&gt;**](#source-evidence "○")/[**&lt;repository&gt;**](#source-evidence "○")/contents/[**&lt;source-path&gt;**](#source-evidence "○")?ref=[**&lt;revision&gt;**](#source-evidence "○")' &#92;
-  --jq .content &#92;
-  | base64 &#92;
-  -d &#92;
-  &gt; '[**&lt;source-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [source file](#output-files).
+
+`gh api 'repos/[<owner>](#source-evidence)/[<repository>](#source-evidence)/contents/[<source-path>](#source-evidence)?ref=[<revision>](#source-evidence)' --jq .content | base64 -d > '[<source-file>](#output-files)'`
 
 ## Fields
 
@@ -262,7 +251,7 @@ The supplied current issue JSON of the initiative, as [Initiative Record](initia
 
 ### Pull Request Records
 
-The supplied current pull request records of the initiative, as [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests "ƒ") fetches them. eg `prs.json`
+The supplied current pull request records of the initiative, as [Read Initiative Pull Requests](pull-request.md#read-initiative-pull-requests) fetches them. eg `prs.json`
 
 ### Epic Records
 

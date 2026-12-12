@@ -32,7 +32,7 @@ Check each section of [Changed Bodies](#changed-bodies) against [Kind Conditions
 
 #### 2. Run Body Format
 
-Run [Check Body Format](#check-body-format "ƒ") to every changed issue, writing its results to [Output Files](#output-files).
+[Check Body Format](#check-body-format) for every changed issue, writing its results to [Output Files](#output-files).
 
 #### 3. Provide Checked Round of Edits
 
@@ -44,7 +44,7 @@ One body checked against its supplied kind and template.
 
 #### 1. Run Body Format
 
-Run [Check Body Format](#check-body-format "ƒ") for the selected body.
+[Check Body Format](#check-body-format) for the selected body.
 
 #### 2. Review Supplied Conditions
 
@@ -81,7 +81,7 @@ Restate historical narration as the current design.
 
 #### 6. Validate Corrected Body
 
-Apply [Validate Issue Body](#validate-issue-body "ƒ") with the corrected body and supplied validation inputs.
+[Validate Issue Body](#validate-issue-body) with the corrected body and supplied validation inputs.
 
 #### 7. Provide Corrected File
 
@@ -105,68 +105,59 @@ The saved format corrections for one issue and any unresolved content findings.
 
 #### 1. Validate Current Body
 
-- Apply [Validate Issue Body](#validate-issue-body "ƒ") to the current body.
+- [Validate Issue Body](#validate-issue-body) for the current body.
 - Provide an unreadable source as a blocker before editing.
 
 #### 2. Review Mechanical Changes
 
 - Review the provided diff.
-- For wording-preserving format, title and label corrections, Apply [Save Tracker Issue](issue.md#save-tracker-issue "ƒ") without asking.
+- For wording-preserving format, title and label corrections, [Save Tracker Issue](issue.md#save-tracker-issue) without asking.
 - Retain content decisions and cross-body findings separately; do not publish them as mechanical fixes.
 
 #### 3. Resolve Local Content
 
 - Resolve a non-mechanical finding confined to this body.
 - Obtain the user's decision.
-- Apply [Apply Body Corrections](#apply-body-corrections "ƒ") to the current body using the confirmed resolution.
+- [Apply Body Corrections](#apply-body-corrections) to the current body using the confirmed resolution.
 - Publish through Save Tracker Issue. An unanswered decision or a finding requiring changes to other issues returns to the caller as a blocker.
 
 #### 4. Validate Saved Body
 
-- Apply [Read Tracker Issue](issue.md#read-tracker-issue "ƒ") for the saved issue.
-- Apply [Validate Issue Body](#validate-issue-body "ƒ") again with the saved JSON and the same kind conditions, context and output path.
+- [Read Tracker Issue](issue.md#read-tracker-issue) for the saved issue.
+- [Validate Issue Body](#validate-issue-body) again with the saved JSON and the same kind conditions, context and output path.
 - Provide saved [Body Evidence](#body-evidence), whether a correction was made, and [Format Findings](#format-findings). A remaining failure is a blocker.
-
-## Commands
 
 ### Check Body Format
 
-Check one issue against its template, write mechanical body fixes when `--fix` is supplied, and provide [Format Findings](#format-findings "●") and, when a corrected body was requested, [Output Files](#output-files "●") to the requester.
+Check one issue against its template, write mechanical body fixes when `--fix` is supplied, and provide [Format Findings](#format-findings) and, when a corrected body was requested, [Output Files](#output-files) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/format.py '[**&lt;issue-json-file&gt;**](#body-record "○")' &#92;
-  --initiative '[**&lt;initiative-json-file&gt;**](#initiative-record "○")' &#92;
-  --epic '[**&lt;epic-json-file&gt;**](#epic-records "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --files '[**&lt;pull-request-changed-paths&gt;**](#changed-file-records "○")' &#92;
-  --project '[**&lt;checkout&gt;**](#project-checkout "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issue json file](#body-record), [initiative json file](#initiative-record), [epic json file](#epic-records), [pull request records file](#pull-request-records), [pull request changed paths](#changed-file-records), [checkout](#project-checkout).
 
-- Validate the body against [Kind Conditions](#kind-conditions "○").
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/format.py '[<issue-json-file>](#body-record)' --initiative '[<initiative-json-file>](#initiative-record)' --epic '[<epic-json-file>](#epic-records)' --prs '[<pull-request-records-file>](#pull-request-records)' --files '[<pull-request-changed-paths>](#changed-file-records)' --project '[<checkout>](#project-checkout)' --fix '[<output-body-file>](#output-files)'`
+
+- Validate the body against [Kind Conditions](#kind-conditions).
 
 - The format reader takes the template fence from the body artifact and its table columns where present. A body with a Work Breakdown table requires coverage for every criterion.
-- `--initiative`, `--epic`, `--prs`, `--files` and `--project` carry a kind's own evidence, supplied as that kind's [Validate Body](work-kind.md#validate-body "ƒ") route states. Omit them for a kind whose validation supplies none.
+- `--initiative`, `--epic`, `--prs`, `--files` and `--project` carry a kind's own evidence, supplied as that kind's [Validate Body](work-kind.md#validate-body) route states. Omit them for a kind whose validation supplies none.
 - `--epic`, `--files` and `--project` repeat once per value, where that route repeats them. A second `--project` is refused for a kind whose route supplies one.
 - Fetch the [tooling branch](delivery-branches.md#tooling-branch) before a run with `--project`.
 - Omit optional flags whose corresponding evidence is not applicable; retain all evidence required by the selected kind. Omit `--fix` when no corrected body is requested.
 
 ### List Reference Repositories
 
-List repository names from the issue destination and References section and provide [Reference Repositories](#reference-repositories "●") to the requester.
+List repository names from the issue destination and References section and provide [Reference Repositories](#reference-repositories) to the requester.
 
-<big><pre>
-[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/align.py repositories '[**&lt;issue-json-file&gt;**](#body-record "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issue json file](#body-record).
+
+`[<workspace>](#workspace)/scripts/sbx python3 [<workspace>](#workspace)/skills/work-planner/scripts/align.py repositories '[<issue-json-file>](#body-record)'`
 
 ### Fetch Reference Repository
 
-Read one listed repository's visibility with the authenticated repository API and provide [Repository Snapshot](#repository-snapshot "●") to the requester.
+Read one listed repository's visibility with the authenticated repository API and provide [Repository Snapshot](#repository-snapshot) to the requester.
 
-<big><pre>
-gh api repos/[**&lt;owner&gt;**](#reference-repositories "○")/[**&lt;repo&gt;**](#reference-repositories "○") &gt; '[**&lt;repository-json-file&gt;**](#output-files "○")'
-</pre></big>
+Command values follow [owner](#reference-repositories), [repository json file](#output-files).
+
+`gh api repos/[<owner>](#reference-repositories)/[<repo>](#reference-repositories) > '[<repository-json-file>](#output-files)'`
 
 - Run in the repository checkout.
 
@@ -174,13 +165,13 @@ gh api repos/[**&lt;owner&gt;**](#reference-repositories "○")/[**&lt;repo&gt;*
 
 ### Validate Reference Visibility
 
-Report private repository references on a public issue and unresolved repository visibility, and provide [Visibility Findings](#visibility-findings "●") to the requester.
+Report private repository references on a public issue and unresolved repository visibility, and provide [Visibility Findings](#visibility-findings) to the requester.
 
 The snapshot is a JSON array of fetched repository objects. Exit 1 means findings remain.
 
-<big><pre>
-[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx python3 [**&lt;workspace&gt;**](#workspace "○")/skills/work-planner/scripts/align.py references '[**&lt;issue-json-file&gt;**](#body-record "○")' --repositories '[**&lt;repositories-json-file&gt;**](#repository-snapshot "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [issue json file](#body-record), [repositories json file](#repository-snapshot).
+
+`[<workspace>](#workspace)/scripts/sbx python3 [<workspace>](#workspace)/skills/work-planner/scripts/align.py references '[<issue-json-file>](#body-record)' --repositories '[<repositories-json-file>](#repository-snapshot)'`
 
 ## Fields
 
@@ -275,7 +266,7 @@ Task and epic numbers, issue links and wording must agree with the current decis
 
     ```markdown
     - **Framing is undocumented.** Nothing describes:
-      - the runtime's extrinsic type;
+    - the runtime's extrinsic type;
     ```
 
 ### References

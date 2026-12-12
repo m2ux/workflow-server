@@ -44,8 +44,8 @@ def findings(path):
     """The shared checker's findings for one file, read against every file of the skill, as its run reads them."""
     paths = sorted(item for item in ROOT.rglob('*.md') if 'fixtures' not in item.relative_to(ROOT).parts)
     declared = {}
-    cited, called = checker.citations(paths, declared)
-    return checker.check(path, ROOT.parent, {}, cited, called, declared)
+    cited, _ = checker.citations(paths, declared)
+    return checker.check(path, ROOT.parent, {}, declared, cited)
 
 
 class Documented(unittest.TestCase):
@@ -245,7 +245,7 @@ class BoardStatusArtifact(unittest.TestCase):
 
     def test_its_commands_compute_delivery_and_dispatch_changes(self):
         lines, _, headings = checker.scan(STATUS)
-        specs = [title for _, title in checker.specifications(headings)]
+        specs = [title for _, _, title in checker.specifications(lines, headings, checker.contract(STATUS, {}))]
         self.assertEqual(specs, ['Compute Board Changes', 'Compute Dispatch Status'])
         text = STATUS.read_text()
         self.assertIn('skills/work-planner/scripts/board.py', text)
@@ -253,15 +253,18 @@ class BoardStatusArtifact(unittest.TestCase):
 
     def test_every_command_input_and_output_is_one_of_its_fields(self):
         fields = {checker.anchor_of(title) for title in sections(STATUS)['Fields']}
-        lines, fenced, _ = checker.scan(STATUS)
-        roles = {target for _, target, role, _ in checker.role_links(lines, fenced) if role in ('input', 'output')}
-        self.assertTrue(roles)
-        self.assertLessEqual({target.lstrip('#') for target in roles}, fields)
+        blocks = checker.scan_blocks(STATUS.read_text().splitlines())
+        inputs = {match[2] for command in blocks.spans.values() for match in checker.SPAN_ARGUMENT.finditer(command)}
+        outputs = {target for text in operations(STATUS).values()
+                   for target in re.findall(r'provide \[[^\]]+\]\(([^)]+)\)', text)}
+        self.assertTrue(inputs)
+        self.assertEqual(outputs, {'#board-changes'})
+        self.assertLessEqual({target.lstrip('#') for target in inputs | outputs}, fields)
         self.assertLessEqual({'status-change', 'board-changes'}, fields)
 
     def test_its_guidance_holds_closure_item_status_and_write_jurisdiction(self):
         self.assertEqual(sections(STATUS)['Guidance'], ['Closure', 'Item Status', 'Write Jurisdiction'])
-        self.assertEqual(list(sections(STATUS)), ['Commands', 'Fields', 'Guidance'])
+        self.assertEqual(list(sections(STATUS)), ['Operations', 'Fields', 'Guidance'])
 
 
 class BoardDeliveryCallers(unittest.TestCase):
@@ -274,17 +277,17 @@ class BoardDeliveryCallers(unittest.TestCase):
     def test_dispatch_and_review_statuses_come_from_board_status_and_are_read_back(self):
         found = operations(DELIVERY)
         self.assertEqual(set(found), {'Record Epic Review', 'Record Dispatch Status'})
-        self.assertIn('Run [Compute Dispatch Status](board-status.md#compute-dispatch-status "ƒ")',
+        self.assertIn('[Compute Dispatch Status](board-status.md#compute-dispatch-status)',
                       found['Record Dispatch Status'])
-        self.assertIn('Apply [Record Dispatch Status](#record-dispatch-status "ƒ")', found['Record Epic Review'])
+        self.assertIn('[Record Dispatch Status](#record-dispatch-status)', found['Record Epic Review'])
         for name, body in found.items():
             with self.subTest(operation=name):
-                self.assertIn('(board.md#read-board-configuration "ƒ")', body)
+                self.assertIn('(board.md#read-board-configuration)', body)
                 self.assertIn('[Confirmed Statuses](#confirmed-statuses)', body)
 
     def test_sync_runs_compute_board_changes_from_board_status(self):
         text = (ROOT / 'modes' / 'sync-mode.md').read_text()
-        self.assertEqual(text.count('(../artifacts/board-status.md#compute-board-changes "ƒ")'), 3)
+        self.assertEqual(text.count('(../artifacts/board-status.md#compute-board-changes)'), 3)
 
     def test_no_document_reaches_a_retired_target(self):
         retired = re.compile(r'board-delivery\.md#(status-changes|compute-board-changes|compute-dispatch-status'

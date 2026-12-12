@@ -10,7 +10,3 @@
   A call identifies its selected context and refreshed evidence; its command specification owns the I/O contract. A protocol is one change that lands in several artifacts together, and is run whole. Run another mode, a protocol, or a named subsection only where the procedure calls it; finish that call and provide its result before continuing, unless the procedure explicitly dispatches concurrent work.
 - **Planning-records branch.**
   A change to the planning-records branch is delivered as [Planning-Records Branch](artifacts/delivery-branches.md#planning-records-branch) states.
-
-## Link Roles
-
-A Markdown link title identifies its role: `○` is a command input; `●` is a command output; `ƒ` is a called command, operation, protocol or procedure. Command specifications own I/O roles; nested calls carry the transformation role and any selection or continuation.

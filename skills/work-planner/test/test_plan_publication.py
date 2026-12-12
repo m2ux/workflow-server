@@ -9,11 +9,15 @@ from fixtures import epic_body, initiative_body, issue
 from test_deps import run as check_graph
 from test_format import Review
 from test_plan_mode import section
+from test_kind_operations import CALL
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'modes' / 'plan-mode.md'
-CALL = re.compile(r'Apply \[([^]]+)\]\([^)]* "ƒ"\)')
 PLACEHOLDER = 'https://example.test/pending/'
+
+
+def calls(line):
+    return [name for name, target in CALL.findall(line) if target.startswith('../artifacts/')]
 
 
 def body(table):
@@ -149,7 +153,7 @@ def walk(tracker, text=None):
             continue
         if line.startswith('For a new initiative,'):
             if tracker.new_parent:
-                for operation in CALL.findall(line):
+                for operation in calls(line):
                     if operation == 'Select Tracker Number':
                         tracker.events.append((operation,))
                         tracker.parent['number'] = 0
@@ -177,8 +181,8 @@ def walk(tracker, text=None):
                 continue
             if line.startswith('Replace its temporary prerequisite links'):
                 tracker.replace_prerequisites()
-            elif CALL.findall(line):
-                assert CALL.findall(line) == ['Save Tracker Issue']
+            elif calls(line):
+                assert calls(line) == ['Save Tracker Issue']
                 tracker.save(epic, tag)
             elif line.startswith('On a failed save'):
                 if tracker.failure:
@@ -196,8 +200,8 @@ def walk(tracker, text=None):
         if line.startswith('After every epic is saved'):
             assert PLACEHOLDER not in tracker.parent['body']
             assert all(PLACEHOLDER not in epic['body'] for epic in tracker.epics)
-        elif CALL.findall(line):
-            assert CALL.findall(line) == ['Save Tracker Issue']
+        elif calls(line):
+            assert calls(line) == ['Save Tracker Issue']
             tracker.save(tracker.parent, 'parent-rows')
         elif line.startswith('On a failed parent save'):
             if tracker.failure:
@@ -209,7 +213,7 @@ def walk(tracker, text=None):
         line = raw.strip().removeprefix('- ').strip()
         if not line:
             continue
-        operations = CALL.findall(line)
+        operations = calls(line)
         if operations:
             operation, = operations
             if operation == 'Read Tracker Issue':
@@ -333,7 +337,7 @@ class SavedPlanPublication(unittest.TestCase):
 
     def test_removing_saved_parent_publication_rejects_the_stale_parent_fixture(self):
         text = '\n'.join(line for line in SOURCE.read_text().splitlines()
-                         if not line.lstrip().startswith('- Apply [Save Tracker Issue]')
+                         if not line.lstrip().startswith('- [Save Tracker Issue]')
                          or "for the initiative with its complete intended rows" not in line)
         tracker = Tracker()
         result, events = walk(tracker, text)

@@ -10,7 +10,11 @@ The theme board the request names.
 
 #### 1. Find Requested Board
 
-Run [Find Theme Board](#find-theme-board "ƒ") for the [Theme Name](#theme-name) under [Board Owner](#board-owner). The theme must meet [Themes](#themes).
+Find Theme Board for the [Theme Name](#theme-name) under [Board Owner](#board-owner). The theme must meet [Themes](#themes).
+
+Print the number of the open board matching the theme name after any proposal designator and provide [Selected Board](#selected-board) to the requester.
+
+`gh api --paginate "users/[<owner>](#board-owner)/projectsV2?per_page=100" --jq '.[] | select(.closed | not) | select(.title | sub("^\\[P[0-9]+\\] "; "") | startswith("[<theme-name>](#theme-name): ")) | .number'`
 
 #### 2. Provide Missing Selection
 
@@ -26,19 +30,31 @@ One issue's membership and initial status.
 
 #### 1. Read Status Options
 
-Run [Fetch Board Fields](#fetch-board-fields "ƒ") for the Status options at [Board Coordinates](#board-coordinates), using the supplied issue identity.
+[Fetch Board Fields](#fetch-board-fields) for the Status options at [Board Coordinates](#board-coordinates), using the supplied issue identity.
 
 #### 2. Add Supplied Issue
 
-Run [Add Issue to Board](#add-issue-to-board "ƒ") with the [issue id](#issue-id).
+Add Issue to Board with the [issue id](#issue-id).
+
+Add the caller-supplied issue to a board, print the new item's id, and provide [Membership Result](#membership-result) to the requester.
+
+Command values follow [owner](#board-owner), [board number](#board-coordinates).
+
+`gh api --method POST users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/items -f type=Issue -F id=[<issue-id>](#issue-id) --jq .id`
 
 #### 3. Set Initial Status
 
-Run [Set Item Status](#set-item-status "ƒ") with [Initial Status](#initial-status) and the matching field and option ids.
+Set Item Status with [Initial Status](#initial-status) and the matching field and option ids.
+
+Set one board item's Status and provide [Membership Result](#membership-result) to the requester.
+
+Command values follow [owner](#board-owner), [board number](#board-coordinates), [item id](#item-coordinates), [status input file](#status-input-file).
+
+`gh api --method PATCH users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/items/[<item-id>](#item-coordinates) --input '[<status-input-file>](#status-input-file)' --jq .id`
 
 #### 4. Read Saved Item
 
-Run [Fetch Board Item](#fetch-board-item "ƒ") for the saved item.
+[Fetch Board Item](#fetch-board-item) for the saved item.
 
 #### 5. Provide Place Issue on Board
 
@@ -50,11 +66,21 @@ The selected board's items and status fields.
 
 #### 1. Locate Board Status Field
 
-Run [Find Status Field](#find-status-field "ƒ") for [Board Coordinates](#board-coordinates).
+Print the board's [Status field ID](#status-field).
+
+Command values follow [board owner](#board-owner) and [board coordinates](#board-coordinates).
+
+`gh api --paginate "users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/fields?per_page=100" --jq '.[] | select(.name == "Status") | .id'`
 
 #### 2. Fetch Complete Board Items
 
-Run [Fetch Board Items with Status](#fetch-board-items-with-status "ƒ"), passing that field id and board number.
+Fetch Board Items with Status, passing that field id and board number.
+
+Save a board's items with their Status and complete issues and provide [Board State](#board-state) to the requester.
+
+Command values follow [owner](#board-owner), [board number](#board-coordinates), [status field id](#status-field), [board items file](#board-items-file).
+
+`gh api --paginate "users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/items?per_page=100&fields=[<status-field-id>](#status-field)" > '[<board-items-file>](#board-items-file)'`
 
 #### 3. Provide Board State
 
@@ -66,133 +92,73 @@ One board's field definitions and requested item state.
 
 #### 1. Read Board Fields
 
-Run [Fetch Board Fields](#fetch-board-fields "ƒ") for [Board Coordinates](#board-coordinates), saving the records at [Output Files](#output-files).
+[Fetch Board Fields](#fetch-board-fields) for [Board Coordinates](#board-coordinates), saving the records at [Output Files](#output-files).
 
 #### 2. Read Requested Item
 
-When [Optional Item](#optional-item) requests a single item for write confirmation, Run [Fetch Board Item](#fetch-board-item "ƒ"). A list snapshot may lag a write.
+When [Optional Item](#optional-item) requests a single item for write confirmation, [Fetch Board Item](#fetch-board-item). A list snapshot may lag a write.
 
 #### 3. Provide Current Configuration
 
 Provide [Board Configuration](#board-configuration) with the field definitions and requested current item.
 
-## Commands
-
 ### Find Board Template
 
-Print the number of the open board with the supplied exact template title and provide [Template Selection](#template-selection "●") to the requester.
+Print the number of the open board with the supplied exact template title and provide [Template Selection](#template-selection) to the requester.
 
-<big><pre>
-gh api &#92;
-  --paginate "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2?per_page=100" &#92;
-  --jq '.&#91;&#93; | select(.closed | not) | select(.title == "[**&lt;template-title&gt;**](#template-selection "○")") | .number'
-</pre></big>
+Command values follow [owner](#board-owner).
+
+`gh api --paginate "users/[<owner>](#board-owner)/projectsV2?per_page=100" --jq '.[] | select(.closed | not) | select(.title == "[<template-title>](#template-selection)") | .number'`
 
 ### Copy Board Template
 
-Copy the supplied template into a new open board with the supplied title, print its number, and provide [Copied Board](#copied-board "●") to the requester.
+Copy the supplied template into a new open board with the supplied title, print its number, and provide [Copied Board](#copied-board) to the requester.
 
 The copy's JSON is one project; `.number` identifies the new board.
 
-<big><pre>
-gh project copy [**&lt;template-number&gt;**](#template-selection "○") &#92;
-  --source-owner [**&lt;owner&gt;**](#board-owner "○") &#92;
-  --target-owner [**&lt;owner&gt;**](#board-owner "○") &#92;
-  --title '[**&lt;board-title&gt;**](#copy-title "○")' &#92;
-  --format json &#92;
-  --jq .number
-</pre></big>
+Command values follow [template number](#template-selection), [owner](#board-owner), [board title](#copy-title).
+
+`gh project copy [<template-number>](#template-selection) --source-owner [<owner>](#board-owner) --target-owner [<owner>](#board-owner) --title '[<board-title>](#copy-title)' --format json --jq .number`
 
 ### Link Board to Repository
 
-Link one board to the supplied repository and provide [Link Result](#link-result "●") to the requester.
+Link one board to the supplied repository and provide [Link Result](#link-result) to the requester.
 
-<big><pre>
-gh project link [**&lt;board-number&gt;**](#board-coordinates "○") --owner [**&lt;owner&gt;**](#board-owner "○") --repo [**&lt;repo&gt;**](#repository "○")
-</pre></big>
+Command values follow [board number](#board-coordinates), [owner](#board-owner), [repo](#repository).
 
-### Add Issue to Board
-
-Add the caller-supplied issue to a board, print the new item's id, and provide [Membership Result](#membership-result "●") to the requester.
-
-<big><pre>
-gh api --method POST users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/items -f type=Issue -F id=[**&lt;issue-id&gt;**](#issue-id "○") --jq .id
-</pre></big>
-
-### Set Item Status
-
-Set one board item's Status and provide [Membership Result](#membership-result "●") to the requester.
-
-<big><pre>
-gh api &#92;
-  --method PATCH users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/items/[**&lt;item-id&gt;**](#item-coordinates "○") &#92;
-  --input '[**&lt;status-input-file&gt;**](#status-input-file "○")' &#92;
-  --jq .id
-</pre></big>
+`gh project link [<board-number>](#board-coordinates) --owner [<owner>](#board-owner) --repo [<repo>](#repository)`
 
 ### Remove Board Item
 
-Remove one item from a board and provide [Membership Result](#membership-result "●") to the requester. Leave its issue as it stands.
+Remove one item from a board and provide [Membership Result](#membership-result) to the requester. Leave its issue as it stands.
 
-<big><pre>
-gh api --method DELETE users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/items/[**&lt;item-id&gt;**](#item-coordinates "○")
-</pre></big>
+Command values follow [owner](#board-owner), [board number](#board-coordinates), [item id](#item-coordinates).
+
+`gh api --method DELETE users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/items/[<item-id>](#item-coordinates)`
 
 ### Fetch Board Fields
 
-Save a board's fields and provide [Board Configuration](#board-configuration "●") to the requester.
+Save a board's fields and provide [Board Configuration](#board-configuration) to the requester.
 
-<big><pre>
-gh api --paginate "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/fields?per_page=100" &gt; '[**&lt;board-fields-file&gt;**](#board-fields-file "○")'
-</pre></big>
+Command values follow [owner](#board-owner), [board number](#board-coordinates), [board fields file](#board-fields-file).
 
-### Find Theme Board
-
-Print the number of the open board matching the theme name after any proposal designator and provide [Selected Board](#selected-board "●") to the requester.
-
-<big><pre>
-gh api &#92;
-  --paginate "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2?per_page=100" &#92;
-  --jq '.&#91;&#93; | select(.closed | not) | select(.title | sub("^\\&#91;P&#91;0-9&#93;+\\&#93; "; "") | startswith("[**&lt;theme-name&gt;**](#theme-name "○"): ")) | .number'
-</pre></big>
-
-### Find Status Field
-
-Print the id of a board's Status field and provide [Status Field](#status-field "●") to the requester.
-
-<big><pre>
-gh api &#92;
-  --paginate "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/fields?per_page=100" &#92;
-  --jq '.&#91;&#93; | select(.name == "Status") | .id'
-</pre></big>
-
-### Fetch Board Items with Status
-
-Save a board's items with their Status and complete issues and provide [Board State](#board-state "●") to the requester.
-
-<big><pre>
-gh api &#92;
-  --paginate "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/items?per_page=100&fields=[**&lt;status-field-id&gt;**](#status-field "○")" &#92;
-  &gt; '[**&lt;board-items-file&gt;**](#board-items-file "○")'
-</pre></big>
+`gh api --paginate "users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/fields?per_page=100" > '[<board-fields-file>](#board-fields-file)'`
 
 ### Fetch Board Item
 
-Read one board item with its current Status and provide [Board Configuration](#board-configuration "●") to the requester.
+Read one board item with its current Status and provide [Board Configuration](#board-configuration) to the requester.
 
-<big><pre>
-gh api "users/[**&lt;owner&gt;**](#board-owner "○")/projectsV2/[**&lt;board-number&gt;**](#board-coordinates "○")/items/[**&lt;item-id&gt;**](#item-coordinates "○")?fields=[**&lt;status-field-id&gt;**](#status-field "○")"
-</pre></big>
+Command values follow [owner](#board-owner), [board number](#board-coordinates), [item id](#item-coordinates), [status field id](#status-field).
+
+`gh api "users/[<owner>](#board-owner)/projectsV2/[<board-number>](#board-coordinates)/items/[<item-id>](#item-coordinates)?fields=[<status-field-id>](#status-field)"`
 
 ### Find User
 
-Print the authenticated `gh` login and provide [Assignee Login](#assignee-login "●") to the requester. This user is assigned to work from Ready on.
+Print the authenticated `gh` login and provide [Assignee Login](#assignee-login) to the requester. This user is assigned to work from Ready on.
 
-Require [Authenticated Access](#authenticated-access "○") before executing the command.
+Require [Authenticated Access](#authenticated-access) before executing the command.
 
-<big><pre>
-gh api user --jq .login
-</pre></big>
+`gh api user --jq .login`
 
 ## Fields
 
@@ -314,4 +280,4 @@ An issue at Ready, In Progress, In Review or Done is assigned to the user; one i
 
 ### Membership
 
-A hot-fix's item is placed, moved and removed by [Settle Hot-fix Board Status](hotfix.md#settle-hot-fix-board-status "ƒ"), which reads and writes the board with this artifact's operations and commands. A standalone issue has no item, as its [Placement](standalone-body.md#placement) states. Every other item takes the Status [Item Status](board-status.md#item-status) gives it.
+A hot-fix's item is placed, moved and removed by [Settle Hot-fix Board Status](hotfix.md#settle-hot-fix-board-status), which reads and writes the board with this artifact's operations and commands. A standalone issue has no item, as its [Placement](standalone-body.md#placement) states. Every other item takes the Status [Item Status](board-status.md#item-status) gives it.

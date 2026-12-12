@@ -10,15 +10,15 @@ One hot-fix's board item set where [Board Status](#board-status) places it.
 
 #### 1. Read Current Issue
 
-Apply [Read Tracker Issue](issue.md#read-tracker-issue "ƒ") for the current state of [Hot-fix Identity](#hot-fix-identity).
+[Read Tracker Issue](issue.md#read-tracker-issue) for the current state of [Hot-fix Identity](#hot-fix-identity).
 
 #### 2. Read Current Board
 
-Apply [Read Board State](board.md#read-board-state "ƒ") for the board in [Board Evidence](#board-evidence) to obtain the issue’s item and Status. A hot-fix with no item has no Status.
+[Read Board State](board.md#read-board-state) for the board in [Board Evidence](#board-evidence) to obtain the issue’s item and Status. A hot-fix with no item has no Status.
 
 #### 3. Read Review Evidence
 
-For each open [delivering pull request](#delivering-pull-request), Apply [Read Pull Request State](pull-request.md#read-pull-request-state "ƒ") and Run [Validate Agent Review](agent-review.md#validate-agent-review "ƒ") with its metadata and the published agent review records it links. Missing or unreadable evidence is a finding, which holds the hot-fix out of In Review.
+For each open [delivering pull request](#delivering-pull-request), [Read Pull Request State](pull-request.md#read-pull-request-state) and [Validate Agent Review](agent-review.md#validate-agent-review) with its metadata and the published agent review records it links. Missing or unreadable evidence is a finding, which holds the hot-fix out of In Review.
 
 #### 4. Apply Required Status
 
@@ -26,11 +26,11 @@ For each open [delivering pull request](#delivering-pull-request), Apply [Read P
 
 ##### A Status
 
-- Apply [Place Issue on Board](board.md#place-issue-on-board "ƒ") with the supplied board, the hot-fix issue and that status, which adds the item where the board has none.
+- [Place Issue on Board](board.md#place-issue-on-board) with the supplied board, the hot-fix issue and that status, which adds the item where the board has none.
 
 ##### Off the Board, With an Item
 
-- Run [Remove Board Item](board.md#remove-board-item "ƒ") with the supplied board owner and number and the item id Read Board State provided.
+- [Remove Board Item](board.md#remove-board-item) with the supplied board owner and number and the item id Read Board State provided.
 
 ##### Off the Board, With No Item
 
@@ -40,21 +40,13 @@ For each open [delivering pull request](#delivering-pull-request), Apply [Read P
 
 Provide [Board Result](#board-result) with the settled item, its removal, or the unchanged board.
 
-## Commands
-
 ### Sync Hot-fix Issue
 
-Record the open or merged pull request delivering a hot-fix, tick verified criteria, report whether the hot-fix is closable, and provide [Output Body](#output-body "●") and [Delivery Findings](#delivery-findings "●") to the requester.
+Record the open or merged pull request delivering a hot-fix, tick verified criteria, report whether the hot-fix is closable, and provide [Output Body](#output-body) and [Delivery Findings](#delivery-findings) to the requester.
 
-<big><pre>
-cd "[**&lt;workspace&gt;**](#workspace "○")" && &#92;
-  "[**&lt;workspace&gt;**](#workspace "○")/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[**&lt;hot-fix-json-file&gt;**](#hot-fix-record "○")' &#92;
-  --prs '[**&lt;pull-request-records-file&gt;**](#pull-request-records "○")' &#92;
-  --links '[**&lt;issue-link-snapshot-file&gt;**](#issue-links "○")' &#92;
-  --pr [**&lt;pull-request-number&gt;**](#delivery-selection "○") &#92;
-  --tick '[**&lt;criterion-ids&gt;**](#delivery-selection "○")' &#92;
-  --fix '[**&lt;output-body-file&gt;**](#output-body "○")'
-</pre></big>
+Command values follow [workspace](#workspace), [hot fix json file](#hot-fix-record), [pull request records file](#pull-request-records), [issue link snapshot file](#issue-links), [pull request number](#delivery-selection).
+
+`cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<hot-fix-json-file>](#hot-fix-record)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-links)' --pr [<pull-request-number>](#delivery-selection) --tick '[<criterion-ids>](#delivery-selection)' --fix '[<output-body-file>](#output-body)'`
 
 - A `--pr` that does not deliver the hot-fix is refused, naming the condition it fails.
 - `<criterion-ids>` is a comma-separated list of verified criterion ids.
@@ -87,7 +79,7 @@ A repository-qualified reference to the hot-fix's delivering pull request.
 
 - A pull request delivers a hot-fix when its title opens with the hot-fix's prefix, `[F00] Purpose`, it lives in the hot-fix's repository, its base is the hot-fix's [target](hotfix-body.md#target), and its Development field links the hot-fix.
 - It is opened from the hot-fix's [branch](#branch), as a draft.
-- It is marked ready for review only once its review cycle is complete, its current [agent review](agent-review.md#review-record) meeting the [Review Rule](#review-rule), and the hot-fix stands In Review, as [State](pull-request.md#state) requires.
+- Its [State](pull-request.md#state) is ready for review when the current [agent review](agent-review.md#review-record) meets the [Review Rule](#review-rule) and the hot-fix stands In Review.
 - A reopened hot-fix still counts a delivering pull request merged before it reopened, since the issue records no reopen time.
 - A pull request into a branch the body named as its target before an edit stops counting, since the body names the current target.
 

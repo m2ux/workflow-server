@@ -14,7 +14,20 @@ One planning directory and its artifact inventory.
 
 ##### New Record
 
-- Run [Add Planning Record](#add-planning-record "ƒ") with the engineering checkout and supplied planning-folder path.
+- Add Planning Record with the engineering checkout and supplied planning-folder path.
+
+Add the folder for one planning record on the long-lived engineering worktree and provide [Planning Folder](#planning-folder) to the requester.
+
+`mkdir -p '[<planning-folder-path>](#planning-folder)'`
+
+- Run in the [Engineering Worktree](#engineering-worktree).
+
+- `<planning-folder-path>` is `<yyyy-mm-dd>[-<ref>]-<slug>/` under the [configured planning directory](../configuration.md#planning-records). The date is the day the record is opened.
+- `<ref>` is the bare number of the issue or the pull request the record is for. A record for ad hoc work, which has neither, has no ref segment.
+- The slug is lowercase words separated by hyphens, a short name of the work.
+- The folder's files are the [planning layout](planning-record.md#layout).
+- Edits are made on that worktree. The engineering branch takes no further worktree and no branch.
+
 - Populate README.md from the [Template](#template).
 
 ##### Existing Record
@@ -43,66 +56,36 @@ The record's folder committed and pushed, so every link into it resolves for a r
 
 #### 1. Find Engineering Checkout
 
-Run [Find Engineering Worktree](#find-engineering-worktree "ƒ") for [Planning Folder](#planning-folder).
+Find Engineering Worktree for [Planning Folder](#planning-folder).
+
+Print the checkout holding the engineering branch and provide [Engineering Worktree](#engineering-worktree) to the requester. Every planning record is written in that checkout.
+
+The engineering branch has one long-lived worktree and takes no further one.
+
+Command values follow [checkout](#project-checkout).
+
+`git -C '[<checkout>](#project-checkout)' worktree list | grep '\[engineering\]'`
 
 #### 2. Publish Planning Files
 
-- Run [Commit Planning Record](#commit-planning-record "ƒ") using [Commit Message File](#commit-message-file).
+- Commit Planning Record using [Commit Message File](#commit-message-file).
+
+Commit everything pending in the engineering worktree, publish the branch so every record's links resolve, and provide [Publication Result](#publication-result) to the requester.
+
+Command values follow [engineering worktree](#engineering-worktree).
+
+`cd '[<engineering-worktree>](#engineering-worktree)' && git add -A && (git diff --cached --quiet || git commit -F '[<message-file>](#commit-message-file)') && git fetch origin engineering && git rebase origin/engineering && git push`
+
+- It stages the whole worktree, commits only when anything is staged, rebases on `origin/engineering` and pushes. A run with nothing new leaves the branch unchanged, so any session runs it at any time. See [Shared Worktree](#shared-worktree).
+- Planning records go straight to the branch; they take no pull request.
+- Pass the message through a file outside the worktree; the worktree is a linked one, so git writes here run unsandboxed.
+
 - Confirm the files this record wrote reached `origin/engineering`, meeting [Shared Worktree](#shared-worktree).
 - Report a rebase that stops on a conflict rather than rewriting the branch.
 
 #### 3. Provide Published Planning Record
 
 Provide [Publication Result](#publication-result) after confirming publication, or with the conflict that prevents it.
-
-## Commands
-
-### Find Engineering Worktree
-
-Print the checkout holding the engineering branch and provide [Engineering Worktree](#engineering-worktree "●") to the requester. Every planning record is written in that checkout.
-
-The engineering branch has one long-lived worktree and takes no further one.
-
-<big><pre>
-git -C '[**&lt;checkout&gt;**](#project-checkout "○")' worktree list | grep '\&#91;engineering\&#93;'
-</pre></big>
-
-### Commit Planning Record
-
-Commit everything pending in the engineering worktree, publish the branch so every record's links resolve, and provide [Publication Result](#publication-result "●") to the requester.
-
-<big><pre>
-cd '[**&lt;engineering-worktree&gt;**](#engineering-worktree "○")' && &#92;
-  git add &#92;
-  -A && &#92;
-  (git diff &#92;
-  --cached &#92;
-  --quiet || git commit &#92;
-  -F '[**&lt;message-file&gt;**](#commit-message-file "○")') && &#92;
-  git fetch origin engineering && &#92;
-  git rebase origin/engineering && &#92;
-  git push
-</pre></big>
-
-- It stages the whole worktree, commits only when anything is staged, rebases on `origin/engineering` and pushes. A run with nothing new leaves the branch unchanged, so any session runs it at any time. See [Shared Worktree](#shared-worktree).
-- Planning records go straight to the branch; they take no pull request.
-- Pass the message through a file outside the worktree; the worktree is a linked one, so git writes here run unsandboxed.
-
-### Add Planning Record
-
-Add the folder for one planning record on the long-lived engineering worktree and provide [Planning Folder](#planning-folder "●") to the requester.
-
-<big><pre>
-mkdir -p '[**&lt;planning-folder-path&gt;**](#planning-folder "○")'
-</pre></big>
-
-- Run in the [Engineering Worktree](#engineering-worktree "○").
-
-- `<planning-folder-path>` is `<yyyy-mm-dd>[-<ref>]-<slug>/` under the [configured planning directory](../configuration.md#planning-records). The date is the day the record is opened.
-- `<ref>` is the bare number of the issue or the pull request the record is for. A record for ad hoc work, which has neither, has no ref segment.
-- The slug is lowercase words separated by hyphens, a short name of the work.
-- The folder's files are the [planning layout](planning-record.md#layout).
-- Edits are made on that worktree. The engineering branch takes no further worktree and no branch.
 
 ## Fields
 
@@ -142,7 +125,7 @@ README.md is the one file the folder must hold. Any file beyond README.md is add
 
 Each file beyond README.md is a row in the README's Artifacts.
 
-A plan's draft issue bodies and its work items are files of its record. Each draft is the source every later edit and save of its issue reads, and it reaches readers through [Publish Planning Record](#publish-planning-record "ƒ").
+A plan's draft issue bodies and its work items are files of its record. Each draft is the source every later edit and save of its issue reads, and it reaches readers through [Publish Planning Record](#publish-planning-record).
 
 ### Header
 

@@ -30,7 +30,7 @@ The delivery findings for one epic from supplied evidence.
 
 #### 1. Match Supplied Delivery
 
-- Run [Sync Epic](epic-issue-body.md#sync-epic "ƒ") for the selected epic's [Epic Record](#epic-record) with its [Pull Request Records](#pull-request-records), [Issue Links](#issue-links), the fetched epic bases where the caller supplies them and the [initiative record](epic-issue-body.md#initiative-record), writing a local scratch [Output Body](#output-body).
+- [Sync Epic](epic-issue-body.md#sync-epic) for the selected epic's [Epic Record](#epic-record) with its [Pull Request Records](#pull-request-records), [Issue Links](#issue-links), the fetched epic bases where the caller supplies them and the [initiative record](epic-issue-body.md#initiative-record), writing a local scratch [Output Body](#output-body).
 - A closed epic is normalized to the current Work Breakdown columns before its tasks are read, using the shared format rules. Ambiguous or unsupported table content is a blocker.
 
 #### 2. Provide Delivery Findings
@@ -44,7 +44,7 @@ The epic's eligibility for integration from current delivery and criterion evide
 
 #### 1. Inspect Current Delivery
 
-Apply [Inspect Epic Delivery](#inspect-epic-delivery "ƒ") for the selected epic and its [initiative record](#initiative-record).
+[Inspect Epic Delivery](#inspect-epic-delivery) for the selected epic and its [initiative record](#initiative-record).
 
 #### 2. Confirm Integration Conditions
 

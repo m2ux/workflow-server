@@ -5,7 +5,6 @@ The fixture executor supports the changed instruction forms, records selected
 capabilities and runs each documented mutation against a local gh double. It
 does not claim to execute unrestricted prose or establish live agent behavior.
 """
-import html
 import json
 import os
 import re
@@ -15,7 +14,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_kind_operations import CALL
+
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT.parent / 'scripts'))
+import check_skill_files as checker
+
 PULL = ROOT / 'artifacts' / 'pull-request.md'
 TASK_MERGE = ROOT / 'protocols' / 'task-pull-request-merge.md'
 EPIC = ROOT / 'protocols' / 'epic-integration.md'
@@ -34,8 +38,8 @@ def section(source, title):
     return rest[:end.start()] if end else rest
 
 
-def calls(source):
-    return re.findall(r'(?:Apply|Run) \[([^]]+)\]\([^)]+ "ƒ"\)', source)
+def calls(source, path=PULL):
+    return [name for name, target in CALL.findall(source) if checker.operation_target(path, target)]
 
 
 class Instructions:
@@ -47,10 +51,9 @@ class Instructions:
         self.events = []
 
     def mutation(self, head, actual_head=None):
-        command = section(self.pull, 'Merge Pull Request')
-        raw = re.search(r'<big><pre>\n(.*?)\n</pre></big>', command, re.S)[1]
-        rendered = re.sub(r'\[\*\*(.*?)\*\*\]\([^)]*\)', r'\1', raw)
-        rendered = html.unescape(rendered)
+        command = section(self.pull, '2. Merge Approved Delivery')
+        raw = next(iter(checker.scan_blocks(command.splitlines()).spans.values()))
+        rendered = checker.SPAN_ARGUMENT.sub(lambda match: match[1], raw)
         values = {'owner': 'fixture', 'repo': 'repo', 'pull-request-number': '9', 'head-sha': head}
         rendered = re.sub(r'<([^>]+)>', lambda m: values[m[1]], rendered)
         with tempfile.TemporaryDirectory() as folder:
@@ -116,14 +119,14 @@ print(json.dumps({'merged': True, 'message': 'merged', 'sha': os.environ['MERGE_
         return 'confirmed-merge'
 
     def integration(self):
-        merging = [name for name in calls(self.epic)
+        merging = [name for name in calls(self.epic, EPIC)
                    if 'Merge' in name and name != 'Fetch Merge Readiness']
         if merging:
             raise ValueError(f'epic integration merges: {merging}')
         hand_off = section(self.epic, '3. Hand Off')
         if 'to the user' not in hand_off or 'and return' not in hand_off:
             raise ValueError('the handoff is not terminal')
-        self.events.extend(('capability', name) for name in calls(hand_off))
+        self.events.extend(('capability', name) for name in calls(hand_off, EPIC))
         return 'human-handoff'
 
 
@@ -149,9 +152,9 @@ class MergeOutcomes(unittest.TestCase):
     def test_no_command_merges_an_epic_review(self):
         source = PULL.read_text()
         self.assertNotIn('Submit Epic Merge', source)
-        merges = re.findall(r'^### (.*)\n\n(.*)', section(source, 'Commands'), re.M)
-        self.assertEqual([title for title, opening in merges if opening.startswith('Merge ')],
-                         ['Merge Pull Request'])
+        merges = checker.scan_blocks(source.splitlines()).spans.values()
+        self.assertEqual(len([command for command in merges if '/merge' in command]), 1)
+        self.assertIn('/merge', section(section(source, 'Merge Delivery Pull Request'), '2. Merge Approved Delivery'))
 
     def test_moving_head_refuses_exact_documented_mutation(self):
         route = Instructions()
@@ -176,8 +179,10 @@ class MergeOutcomes(unittest.TestCase):
     def test_confirmed_merge_reads_state_after_mutation(self):
         route = Instructions()
         self.assertEqual(route.delivery('attempt'), 'confirmed-merge')
-        self.assertEqual([event[0] for event in route.events], ['mutation', 'capability'])
-        self.assertEqual(route.events[1], ('capability', 'Read Merge Result'))
+        self.assertEqual([event[0] for event in route.events], ['mutation'])
+        confirmation = section(section(PULL.read_text(), 'Merge Delivery Pull Request'), '3. Confirm Delivery Merge')
+        self.assertTrue(checker.scan_blocks(confirmation.splitlines()).spans)
+        self.assertIn('merge_commit_sha', confirmation)
 
     def test_readback_disagreements_cannot_confirm_merge(self):
         for update in (dict(merged=False), dict(head=NEW_HEAD), dict(base='main'),
@@ -188,7 +193,7 @@ class MergeOutcomes(unittest.TestCase):
                 self.assertEqual(Instructions().delivery('attempt', readback=state), 'failure')
 
     def test_removed_sha_binding_is_observed_by_moving_head_fixture(self):
-        source = re.sub(r'  -f sha=\[\*\*&lt;head-sha&gt;\*\*\]\(#verified-head "○"\) &#92;\n', '', PULL.read_text(), count=1)
+        source = PULL.read_text().replace(' -f sha=[<head-sha>](#verified-head)', '', 1)
         route = Instructions(pull=source)
         code, _ = route.mutation(HEAD)
         self.assertNotEqual(code, 0)
@@ -206,7 +211,7 @@ class MergeOutcomes(unittest.TestCase):
 
     def test_a_current_handed_off_review_returns_before_any_hold(self):
         prepare = section(EPIC.read_text(), '1. Prepare the Evidence')
-        order = calls(prepare)
+        order = calls(prepare, EPIC)
         self.assertLess(order.index('Validate Agent Review'), order.index('Hold Epic Review'))
         handed = next(line for line in prepare.splitlines() if 'already handed off' in line)
         self.assertNotIn('Hold Epic Review', handed)
@@ -219,7 +224,7 @@ class MergeOutcomes(unittest.TestCase):
             Instructions(pull=source).delivery('attempt', epic_review=True)
 
     def test_a_merge_call_in_epic_integration_is_rejected_by_route_fixture(self):
-        call = '- Apply [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request "ƒ").\n'
+        call = '- [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request).\n'
         source = EPIC.read_text().replace('### 3. Hand Off\n\n', '### 3. Hand Off\n\n' + call)
         with self.assertRaisesRegex(ValueError, 'epic integration merges'):
             Instructions(epic=source).integration()
