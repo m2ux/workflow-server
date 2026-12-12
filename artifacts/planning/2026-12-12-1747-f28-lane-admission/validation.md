@@ -15,3 +15,9 @@ All 13 lane tests passed. The direct command admits a valid joined unit with the
 ## Skill references
 
 The Work Planner skill checker found zero findings across 66 files. A reference search found no surviving description of omission as unlaned-only. The repository-wide output matched the baseline, including its 16 Workflow Canon findings. Work Planner ran 1,280 tests with one skip, and all 314 shared skill tests passed.
+
+## Review and fixes
+
+**Pass 1.** The review checked both production callers of the admission predicate. Delivery evaluates current availability and assignment validity before lane admission. The lane command couples admission with its validated unit result. The dispatch consumer preserves the survey order and follows its capacity bound.
+
+The mixed-state fixture exercised omission and two named lanes. All three cases retained held, blocked and invalid findings, and selected the first eligible unit within the worker limit. The full Work Planner suite reran 1,280 tests with one skip. GitNexus caller and impact queries succeeded. Its wider diff scan ran out of memory, so the full diff was reviewed directly. No findings required a code change.

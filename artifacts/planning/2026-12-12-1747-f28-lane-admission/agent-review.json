@@ -11,5 +11,18 @@
     "criteria": "AC1 and AC2 are covered by the survey regression and an independent mixed-status survey and dispatch fixture. AC3 is covered by valid, malformed and inconsistent unit cases. AC4 is covered by the stale-reference audit and the skill check.",
     "validation": "172 focused tests passed. Work Planner ran 1,280 tests with one skip, all 314 shared skill tests passed, and the scoped checker reported zero findings. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1747-f28-lane-admission/validation.md",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1756",
+    "head": "9d8be62d9e9ebcbb7bd1b6bd0015276b8137d416",
+    "base": "21fc706b163db6429103ae296c94b9a61cd34723",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1747-f28-lane-admission/agent-review.json",
+    "reviewer": "Codex review coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "One pass reviewed the exact workspace-to-head diff and both production callers of lane.admits, including the delivery export and dispatch with limited capacity. GitNexus symbol context and upstream impact identified the two callers and their direct test. The broader graph diff ran out of memory. Source and executable fixtures cover the full changed surface.",
+    "criteria": "Omitted and named lane queries preserve survey order. Held, blocked, malformed and mixed units retain their eligibility and reporting rules. The documentation uses the shared Admission rule.",
+    "validation": "The mixed-state survey and dispatch fixture passed three lane cases. The lane suite passed 13 tests. The full Work Planner suite ran 1,280 tests with one skip and the scoped checker reported zero findings. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1747-f28-lane-admission/validation.md#review-and-fixes",
+    "findings": []
   }
 ]

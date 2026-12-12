@@ -17,3 +17,9 @@ AC6 passes. The [four reviewed specimens](overview-specimens.md) use fictional c
 ## T3 Scope and regression checks
 
 AC7 passes. The entire target diff affects `skills/work-planner/artifacts/pull-request-body.md` only. `git diff --check` passed. The Work Planner suite ran 1,279 tests with one skip and zero failures. The skill-file checker inspected 66 Work Planner files and reported zero findings.
+
+## Review and fixes
+
+**Pass 1.** The review-body operation directed authors to the task template. An epic or initiative body carrying that template's Test Plan fails validation with `extra section: Test Plan`. The review-body operation names its own document form at `994a14374c4c207af6e520facaa14b7b829a06f2`.
+
+**Pass 2.** The four published specimens passed the correct body validator. The epic and initiative specimens were also checked with a task Test Plan and rejected. The complete Work Planner suite ran 1,279 tests with one skip on the prospective merge with `workspace` at `21fc706b163db6429103ae296c94b9a61cd34723`. The scoped checker reported zero findings in 66 files. The diff still affects one PR authoring artifact. No findings remain.

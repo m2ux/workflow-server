@@ -11,5 +11,25 @@
     "criteria": "AC1–AC5 pass the guidance inspection and caller audit, AC6 passes the four-specimen review and body validation, and AC7 passes the changed-path check, regression suite, and skill-file check. See validation.md in this record for the observations and links.",
     "validation": "Work Planner suite ran 1,279 tests with one skip and zero failures. The skill checker reported zero findings across 66 files. All four overview specimens pass the body validator. The entire diff passes git diff --check.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1752",
+    "head": "994a14374c4c207af6e520facaa14b7b829a06f2",
+    "base": "21fc706b163db6429103ae296c94b9a61cd34723",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1734-f21-pr-overviews/agent-review.json",
+    "reviewer": "Codex review coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "Two passes reviewed the complete PR authoring diff against the current workspace integration tree, including the task and review contracts, authoring callers, and four Overview specimens. GitNexus mapped the diff to one Markdown artifact and no executable processes.",
+    "criteria": "The task and review authoring paths both use the scope-proportional Overview guidance. The review operation selects the review-body form. All four specimen scopes and the document boundary were rechecked.",
+    "validation": "All four specimens passed the corresponding PR body validator. Work Planner ran 1,279 tests on the integration tree with one skip. The scoped skill checker passed all 66 files. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1734-f21-pr-overviews/validation.md#review-and-fixes",
+    "findings": [
+      {
+        "description": "The review-body operation selected the task template, whose required Test Plan the review validator rejects. The operation now selects Review Body.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1734-f21-pr-overviews/validation.md#review-and-fixes"
+      }
+    ]
   }
 ]
