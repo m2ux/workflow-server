@@ -12,6 +12,8 @@ Delivery surveys can select every free unit across lanes or restrict the survey 
 | --- | --- |
 | [F28 work item](f28.md) | Scope and work breakdown |
 | [F28 inventory](f28.files.json) | Exact branch-qualified files |
+| [Validation](validation.md) | Survey, lane and skill test results |
+| [Agent review](agent-review.json) | Review evidence for pull request 1756 |
 
 ## Links
 
