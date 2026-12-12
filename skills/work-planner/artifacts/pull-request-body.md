@@ -22,7 +22,7 @@ The current change carried by one epic base, or by one initiative branch for an 
 
 #### 1. Populate Base Review
 
-- Populate the [Template](#template) from the actual merges in [Change Evidence](#change-evidence): the task merges into an epic base, or the epic review merges into an initiative branch. Incorporate [Current Body](#current-body) when present and write to [Output Body](#output-body).
+- Write the [Review Body](#review-body) from the actual merges in [Change Evidence](#change-evidence). Incorporate [Current Body](#current-body) when present and write to [Output Body](#output-body).
 - All populated fields must meet [Fields](#fields).
 
 #### 2. Account for a Merge
