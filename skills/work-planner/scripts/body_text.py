@@ -185,18 +185,20 @@ def table(sections):
     return lines, start, end, grid
 
 
-def section_lines(issue: dict, heading: str) -> list[str]:
-    """The lines of the issue body's section under heading, empty where it has none."""
+def issue_sections(issue: dict) -> list[list]:
+    """The issue body's sections in their written order."""
     _, sections = split_sections((issue.get('body') or '').replace('\r\n', '\n'))
-    return next((lines for h, lines in sections if h == heading), [])
+    return sections
 
 
 def criteria_met(issue: dict) -> bool:
     """Whether the issue has acceptance criteria and every one is ticked."""
-    found = [TICKED.match(line) for line in section_lines(issue, 'Acceptance Criteria') if AC.match(line)]
+    criteria = next((lines for heading, lines in issue_sections(issue) if heading == 'Acceptance Criteria'), [])
+    found = [TICKED.match(line) for line in criteria if AC.match(line)]
     return bool(found) and all(found)
 
 
 def open_questions(issue: dict) -> bool:
-    """Whether the issue's Open Questions section holds any text."""
-    return any(line.strip() for line in section_lines(issue, 'Open Questions'))
+    """Whether any Open Questions section holds text."""
+    return any(line.strip() for heading, lines in issue_sections(issue)
+               if heading == 'Open Questions' for line in lines)

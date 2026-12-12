@@ -424,6 +424,14 @@ class Startable(unittest.TestCase):
         producer['state'], producer['state_reason'] = 'closed', 'completed'
         self.assertIs(self.startable(board, 'E00'), Resolution.UNMET)
 
+    def test_a_question_in_a_later_open_questions_section_still_holds_the_epic(self):
+        board, producer = self.board(questions=True)
+        consumer = board.issues['o/r', 3]
+        consumer['body'] = consumer['body'].replace(
+            '## Open Questions', '## Open Questions\n\n## Open Questions', 1)
+        producer['state'], producer['state_reason'] = 'closed', 'completed'
+        self.assertIs(self.startable(board, 'E00'), Resolution.UNMET)
+
     def test_an_entry_that_cannot_resolve_is_the_answer(self):
         board, producer = self.board()
         producer['state'], producer['state_reason'] = 'closed', 'completed'
