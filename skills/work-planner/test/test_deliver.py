@@ -10,8 +10,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from fixtures import (SCRIPTS, commit_branches, declared, git, hotfix, initiative_body, issue, item, links, pr, run,
-                      tooling, url, work_item)
+from fixtures import (SCRIPTS, WORK_ITEM, commit_branches, declared, git, hotfix, initiative_body, issue, item,
+                      links, pr, run, tooling, url, write_inventory)
 from test_agent_review import reviewed_pr
 
 sys.path.insert(0, str(SCRIPTS))
@@ -76,16 +76,17 @@ def survey(items: list[dict], prs: list[dict] | None = None, *args: str,
         return done.stdout
 
 
-def planned(root: Path, *components: tuple[str, str]) -> tuple[list[str], dict[str, str]]:
-    """The --engineering arguments of a checkout holding each (task, component) work item, and
-    each task's row id linking its file."""
+def planned(root: Path, *inventories: tuple[str, ...]) -> tuple[list[str], dict[str, str]]:
+    """The --engineering arguments for each work item and its files, and row ids linking the items."""
     checkout = root / 'engineering'
     folder = checkout / 'artifacts' / 'planning' / 'record'
     folder.mkdir(parents=True)
     ids = {}
-    for task, component in components:
-        (folder / f'{task.lower()}.md').write_text(work_item(component))
-        ids[task] = f'[{task}](https://github.com/o/r/blob/engineering/artifacts/planning/record/{task.lower()}.md)'
+    for task, *files in inventories:
+        item = folder / f'{task.lower()}.md'
+        item.write_text(WORK_ITEM, encoding='utf-8')
+        write_inventory(item, tuple(files))
+        ids[task] = f'[{task}](https://github.com/o/r/blob/engineering/artifacts/planning/record/{item.name})'
     return ['--engineering', str(checkout)], ids
 
 
@@ -118,9 +119,16 @@ def edit(body_issue: dict, *args: str, records: dict[str, dict[str, str]] | None
 
 
 def record(*tasks: str) -> dict[str, str]:
-    """A planning folder's files: each task's work item, and a README linking each by its lower-case name."""
-    files = {f'{task.lower()}.md': '**Component:** workspace:a.py\n' for task in tasks}
-    files['README.md'] = '\n'.join(f'| [{task} work item]({task.lower()}.md) | Plan |' for task in tasks)
+    """A planning folder's work items and inventories, with its README linking each file."""
+    files = {}
+    links = ['## Artifacts', '', '| Artifact | Description |', '| --- | --- |']
+    for task in tasks:
+        stem = task.lower()
+        files[f'{stem}.md'] = WORK_ITEM
+        files[f'{stem}.files.json'] = '["workspace:a.py"]'
+        links.extend((f'| [{task} work item]({stem}.md) | Plan |',
+                      f'| [{task} file inventory]({stem}.files.json) | Declared files |'))
+    files['README.md'] = '\n'.join(links)
     return files
 
 
@@ -182,7 +190,7 @@ class Survey(unittest.TestCase):
     def test_a_row_declaring_several_files_on_one_base_takes_that_base(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            engineering, ids = planned(root, ('W01', 'workspace:skills/plan.py, workspace:skills/test/test_plan.py'))
+            engineering, ids = planned(root, ('W01', 'workspace:skills/plan.py', 'workspace:skills/test/test_plan.py'))
             output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')),
                             None, *declared(root, 'main', 'workflows', 'workspace'), *engineering, *THREE_BASES)
         self.assertIn('branch i07/e00/w01-queue-plan, base i07/e00/workspace, '
@@ -193,7 +201,7 @@ class Survey(unittest.TestCase):
     def test_a_row_declaring_files_on_two_bases_routes_its_unit_to_both(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            engineering, ids = planned(root, ('W01', 'main:src/plan.ts, workspace:skills/plan.py'))
+            engineering, ids = planned(root, ('W01', 'main:src/plan.ts', 'workspace:skills/plan.py'))
             output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')),
                             None, *declared(root, 'main', 'workflows', 'workspace'), *engineering, *THREE_BASES)
         self.assertIn(f'record {TODAY}-943-i07-e00-w01-queue-plan, '
@@ -206,7 +214,7 @@ class Survey(unittest.TestCase):
     def test_a_row_with_one_file_off_the_epic_bases_is_undeclared(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            engineering, ids = planned(root, ('W01', 'workspace:skills/plan.py, docker:Dockerfile'))
+            engineering, ids = planned(root, ('W01', 'workspace:skills/plan.py', 'docker:Dockerfile'))
             output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')),
                             None, *declared(root, 'main', 'workflows', 'workspace'), *engineering, *THREE_BASES,
                             code=1)
@@ -221,7 +229,8 @@ class Survey(unittest.TestCase):
             body = epic(943, (ids['W02'], 'Queue more', '', ''), (ids['W03'], 'Queue image', '', ''))
             output = survey(staged((body, 'In Progress')), None,
                             *declared(root, 'main', 'workflows', 'workspace'), *engineering, *THREE_BASES, code=1)
-        self.assertIn('undeclared I07:E00:W02: file skills/plan.py is no branch:path entry', output)
+        self.assertIn('undeclared I07:E00:W02: file inventory', output)
+        self.assertIn("w02.files.json: file 'skills/plan.py' is no branch:path entry", output)
         self.assertIn('undeclared I07:E00:W03: file docker:Dockerfile names docker, which has no epic base',
                       output)
         self.assertNotIn('  unit ', output)
@@ -233,7 +242,19 @@ class Survey(unittest.TestCase):
             engineering, ids = planned(root, ('W01', 'skills/plan.py'))
             output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')), None,
                             *declared(root, 'main'), *engineering, '--bases', 'i07/e00/main', code=1)
-        self.assertIn('undeclared I07:E00:W01: file skills/plan.py is no branch:path entry', output)
+        self.assertIn('undeclared I07:E00:W01: file inventory', output)
+        self.assertIn("w01.files.json: file 'skills/plan.py' is no branch:path entry", output)
+        self.assertNotIn('  unit ', output)
+
+    def test_a_work_item_with_no_inventory_blocks_delivery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            engineering, ids = planned(root, ('W01', 'workspace:skills/plan.py'))
+            (Path(engineering[1]) / 'artifacts/planning/record/w01.files.json').unlink()
+            output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')), None,
+                            *engineering, *THREE_BASES, code=1)
+        self.assertIn('undeclared I07:E00:W01: file inventory', output)
+        self.assertIn('w01.files.json is missing', output)
         self.assertNotIn('  unit ', output)
 
     def test_an_unplanned_row_of_several_bases_takes_every_epic_base(self):
@@ -432,7 +453,7 @@ class Survey(unittest.TestCase):
     def test_an_engineering_epic_base_is_neither_required_nor_taken(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            engineering, ids = planned(root, ('W01', 'main:src/plan.ts, engineering:artifacts/design.md'))
+            engineering, ids = planned(root, ('W01', 'main:src/plan.ts', 'engineering:artifacts/design.md'))
             output = survey(staged((epic(943, (ids['W01'], 'Queue plan', '', '')), 'In Progress')),
                             None, *declared(root, 'engineering', 'main', 'workflows'), *engineering,
                             '--bases', 'i07/e00/engineering,i07/e00/main,i07/e00/workflows')
@@ -445,7 +466,7 @@ class Survey(unittest.TestCase):
     def test_a_unit_of_an_epic_with_no_base_keeps_its_branch_beside_the_push(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            engineering, ids = planned(root, ('W01', 'main:src/plan.ts, engineering:artifacts/design.md'),
+            engineering, ids = planned(root, ('W01', 'main:src/plan.ts', 'engineering:artifacts/design.md'),
                                        ('W02', 'engineering:artifacts/notes.md'),
                                        ('W04', 'engineering:artifacts/tail.md'))
             body = epic(943, (ids['W01'], 'Queue plan', '', ''), (ids['W02'], 'Queue notes', '', ''),
@@ -676,6 +697,24 @@ class Reserve(unittest.TestCase):
                                '--release', 'W01', records={folder: files})
         self.assertEqual(code, 1)
         self.assertIn(f'the README of artifacts/planning/{folder} does not link w01.md', report)
+
+    def test_release_requires_valid_registered_inventory(self):
+        folder = f'{TODAY}-943-i07-e00-w01-queue-plan'
+        held = epic(943, (f'[W01]({RECORDS}/{folder}/)', 'Queue plan', '', ''))
+        missing_link = record('W01')
+        missing_link['README.md'] = '| [W01 work item](w01.md) | Plan |'
+        missing_file = record('W01')
+        del missing_file['w01.files.json']
+        invalid_file = record('W01')
+        invalid_file['w01.files.json'] = '[]'
+        for files, finding in ((missing_link, 'does not link w01.files.json'),
+                               (missing_file, 'w01.files.json is missing'),
+                               (invalid_file, 'w01.files.json declares no file')):
+            with self.subTest(finding=finding):
+                report, body, code = edit(held, '--release', 'W01', records={folder: files})
+                self.assertEqual(code, 1)
+                self.assertIn(finding, report)
+                self.assertEqual(body, '')
 
 
 class JoinedReservation(unittest.TestCase):

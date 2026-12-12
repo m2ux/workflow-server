@@ -38,7 +38,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 - For an initiative using lanes, propose each task row's [Lane](../artifacts/lane.md#index) index as a map for the user to confirm, assigning joined rows together as [Unit Consistency](../artifacts/lane.md#unit-consistency) requires. Record the confirmed map in the planning record. For an initiative without lanes, leave the row lanes empty.
 - [Populate Epic Issue Body](../artifacts/epic-issue-body.md#populate-epic-issue-body) for each epic and each new task row, passing each confirmed optional lane index with the row and an output path in the record's folder.
 - [Populate Work Item](../artifacts/work-item.md#populate-work-item) for each task with its scope, design, each file its implementation changes, criteria, test requirements and an output file in the record's folder.
-- Register each draft body and provided work-item file in the planning record.
+- Register every draft body, work item and [File Inventory](../artifacts/work-item.md#file-inventory) in the planning record.
 - Resolve Open Questions before work starts.
 - [Check Dependencies and Numbering](../artifacts/dependency-graph.md#check-dependencies-and-numbering) across the drafts and the provided work-item files.
 - Provide each epic draft and its format results to [Review the Drafts](#5-review-the-drafts).
@@ -114,7 +114,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
   - Repeat that review until clear.
   - After each round, [Check Round of Edits](../artifacts/issue-body.md#check-round-of-edits) on affected bodies.
 
-- Whenever tasks, edges or a work item's declared files change, [Check Dependencies and Numbering](../artifacts/dependency-graph.md#check-dependencies-and-numbering) again.
+- Whenever tasks, edges or a [File Inventory](../artifacts/work-item.md#file-inventory) change, [Check Dependencies and Numbering](../artifacts/dependency-graph.md#check-dependencies-and-numbering) again.
 
 - Put the proposed [Epic Priority](../artifacts/work-priority.md#epic-priority) map to the user again where the edges or the contention moved an epic's number.
 - Save each confirmed change as that epic's priority label.
@@ -122,7 +122,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with affected bodies, matching titles to current numbers and Coverage to current criteria.
 
 - Keep the record's body files as the source for the next pass.
-- Update work-item files and the README inventory for added, renamed or removed tasks.
+- Update work items, their file inventories and the README entries for added, renamed or removed tasks.
 - Update the planning record.
 - [Publish Planning Record](../artifacts/planning-record.md#publish-planning-record) for the record's folder.
 

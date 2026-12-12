@@ -21,7 +21,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 ### 2. Publish the Record
 
-- For a new unit of rows, read the declared files from the work-item file each free row links, before reservation replaces that link.
+- For a new unit of rows, read the [File Inventory](../artifacts/work-item.md#file-inventory) for the work item each free row links, before reservation replaces that link.
 - For a retained preparation, use its captured declared files and selected record, confirming this run owns that preparation.
 - For a hot-fix, use the declared-file context its [Delivery Unit](../artifacts/hotfix.md#delivery-unit) defines.
 - [Populate Planning Record](../artifacts/planning-record.md#populate-planning-record) for the selected record folder.

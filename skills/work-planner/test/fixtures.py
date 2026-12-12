@@ -55,9 +55,12 @@ def epic_body(*rows: tuple[str, str, str]) -> str:
     return '\n'.join(lines + ['', '## Acceptance Criteria', '', '- [ ] **AC1.** Holds.', ''])
 
 
-def work_item(component: str) -> str:
-    """A work item whose declaration line names the component its implementation extends."""
-    return f'**Component:** {component}\n\n## Overview\n\nWhat the task delivers.\n'
+WORK_ITEM = '## Overview\n\nWhat the task delivers.\n'
+
+
+def write_inventory(work_item: Path, files: tuple[str, ...]) -> None:
+    """Write a work item's separate file inventory."""
+    work_item.with_suffix('.files.json').write_text(json.dumps(files), encoding='utf-8')
 
 
 def initiative_body(*rows: tuple[str, str]) -> str:

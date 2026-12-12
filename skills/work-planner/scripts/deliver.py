@@ -46,8 +46,9 @@ its initiative, given on the board or with --others, declares one for the base's
 in a Branch: line of its Overview, as initiative_branch.declarations reads it, and push engineering when
 its rows change the planning-records branch; an unresolvable line for a row gated on a dependency entry nothing can
 resolve, naming the entry, or for a unit whose epic's initiative is unread, as
-initiative_branch.declared_for reads it, which is offered as no unit; an undeclared line for a row whose linked work item is unread or declares
-no file, or, in an epic of several bases, a file naming no long-lived branch with an epic base,
+initiative_branch.declared_for reads it, which is offered as no unit; an undeclared line for a row
+with a missing or unreadable work item or an invalid inventory, or, in an epic of several bases,
+a file naming no long-lived branch with an epic base,
 naming why; a hold line for each reserved row; a blocked line for a free row whose dependencies are
 not delivered or whose joined task is unavailable; an output line for each producer output a row
 naming another epic's row was read for, naming the output, the consumer commit and whether it is
@@ -58,10 +59,9 @@ plan has passed and the issue's target is one a unit line could name; and an unr
 issue not given. A run that met an unresolvable entry, an undeclared row or kind issue, or an
 invalid lane unit exits 1.
 
-The epic bases a unit changes are those whose long-lived branch its rows' work items name. A free
-row links its work-item file, which --engineering, the checkout holding the planning records, gives
-to read; the file's declaration line names the long-lived branch and the path of each file it changes:
-  **Component:** workspace:skills/work-planner/scripts/deliver.py, main:src/index.ts
+The epic bases a unit changes are those whose long-lived branches its rows' file inventories name.
+A free row links its work item in the --engineering checkout. The work item's adjacent .files.json
+inventory names each branch and exact file path, as work_item_files.py reads them.
 The planning-records branch, engineering, takes direct pushes, as rules.md's Planning-records branch
 rule states: it has no epic base, a base named for it is ignored, a pull request into one is no
 merge, and a unit whose rows declare a file on it pushes it. A unit declaring files on that branch
@@ -93,9 +93,9 @@ refused. --reserve reads the epic's Status from --items and refuses a unit Work 
 admit. --reserve sets one record folder as the single link of every row in a unit, the folder the
 unit's first task id and Description give it, which is the folder the unit line names. --release
 frees each row by replacing that folder link with its work-item file link, the task id in lower case
-inside the folder, and refuses a row whose folder in --engineering holds no such file or whose
-README does not link it. Both write the body to --fix and refuse a row linking a pull request or
-commit. The planning URL comes from --records or an existing planning link in the epic.
+inside the folder. Release requires the work item and valid file inventory, both linked in the
+record's README. Both write the body to --fix and refuse a row linking a pull request or commit.
+The planning URL comes from --records or an existing planning link in the epic.
 """
 from agent_review import epic_check, load_records
 
@@ -110,7 +110,7 @@ from pathlib import Path
 from board import Board, Outputs, epic_state, in_flight, linked_issue, units
 from title_tags import tags
 from initiative_branch import declarations, declared_for, merge_target
-from deps import BRANCH, read_components
+from work_item_files import inventory_path, read_inventories, read_inventory
 from lane import admits, check_unit, is_index, label as lane_label, read_lanes
 from kinds import interface, kind_of
 from priority import execution_key
@@ -170,11 +170,11 @@ def long_lived(base: str) -> str:
 
 def changed_bases(unit: list[str], detail: dict, bases: list[str],
                   checkout: str) -> tuple[list[str], bool, bool, list[str]]:
-    """The epic bases a unit changes, as its rows' work items name the long-lived branch of each
+    """The epic bases a unit changes, as its rows' inventories name the long-lived branch of each
     declared file; whether it pushes the planning-records branch, which takes no base; whether that
     push is all it changes, with no row unplanned and no file on another branch; and each row
-    whose work item is unread or declares no file, or, in an epic of several bases, a file on none
-    of them, with why. A unit of an epic with one base, or none, changes those for any other file.
+    whose inventory is unreadable or invalid, or, in an epic of several bases, names a file on
+    none of them, with why. A unit of an epic with one base, or none, changes those for any other file.
     A row linking no work item is unplanned: its session writes the work item, so it changes every base."""
     items, missing = {}, []
     named = {long_lived(base) for base in bases}
@@ -188,11 +188,11 @@ def changed_bases(unit: list[str], detail: dict, bases: list[str],
             missing.append(f'{task}: {path} needs --engineering to be read')
         else:
             items[task] = Path(checkout) / path
-    components, problems = read_components(items)
+    inventories, problems = read_inventories(items)
     missing += problems
-    for task, declared in sorted(components.items()):
+    for task, declared in sorted(inventories.items()):
         for entry in declared:
-            branch = BRANCH.match(entry)[1]
+            branch = entry.split(':', 1)[0]
             if branch == RECORDS_BRANCH:
                 pushed = True
                 continue
@@ -576,13 +576,16 @@ def record_file(checkout: str, folder: str, task: str) -> str:
     if not found:
         return f'{folder} names no path in the records checkout'
     record = Path(checkout) / found[1]
-    name = f'{task.lower()}.md'
-    if not (record / name).is_file():
-        return f'the record {found[1]} holds no {name}'
+    item = record / f'{task.lower()}.md'
+    if not item.is_file():
+        return f'the record {found[1]} holds no {item.name}'
     readme = record / 'README.md'
-    if not readme.is_file() or not re.search(rf'\]\((?:\./)?{re.escape(name)}\)', readme.read_text()):
-        return f'the README of {found[1]} does not link {name}'
-    return ''
+    text = readme.read_text() if readme.is_file() else ''
+    for name in (item.name, inventory_path(item).name):
+        if not re.search(rf'\]\((?:\./)?{re.escape(name)}\)', text):
+            return f'the README of {found[1]} does not link {name}'
+    _, problems = read_inventory(item)
+    return '\n'.join(problems)
 
 
 def edit(args: argparse.Namespace) -> int:

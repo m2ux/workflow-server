@@ -14,7 +14,7 @@ The brief names the URL of the issue the unit delivers, its rows' epic or a [hot
 
 ### Planning Record
 
-The brief names the reserved planning folder and engineering worktree. Each task has one work-item file in that folder, registered in its README, and the brief carries the declared files the caller read from the file the plan was checked against, which are the ones this file declares. Its row retains the folder link while reserved.
+The brief names the reserved planning folder and engineering worktree. Each task has a work item and [File Inventory](work-item.md#file-inventory) in that folder. The brief carries the declared files from the inventory checked during planning. Its row retains the folder link while reserved.
 
 ### Validation Scope
 

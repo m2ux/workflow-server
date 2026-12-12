@@ -10,20 +10,32 @@ from contextlib import redirect_stdout
 from copy import deepcopy
 from pathlib import Path
 
-from fixtures import SCRIPTS, epic_body, initiative_body, lane_table, work_item
+from fixtures import SCRIPTS, WORK_ITEM, epic_body, initiative_body, lane_table, write_inventory
 
 sys.path.insert(0, str(SCRIPTS))
-from deps import (check_initiative, contention, epic_dependencies, epic_priority,  # noqa: E402
-                  is_directory, main, normalise, read_components)
+from deps import check_initiative, contention, epic_dependencies, epic_priority, main  # noqa: E402
+from work_item_files import read_inventory  # noqa: E402
 
 
-def run(bodies: list[tuple[str, str]]) -> tuple[int, str]:
+def run(bodies: list[tuple[str, str]], inventories: dict[str, tuple[str, ...]] | None = None,
+        records: tuple[str, ...] = ()) -> tuple[int, str]:
     with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
         args = []
-        for name, body in bodies:
-            path = Path(directory) / f'{name}.md'
-            path.write_text(body)
+        inventories = inventories or {}
+        supplied = dict(bodies)
+        for name in inventories:
+            supplied.setdefault(name, WORK_ITEM)
+        for name, body in supplied.items():
+            path = root / f'{name}.md'
+            path.write_text(body, encoding='utf-8')
+            if name in inventories:
+                write_inventory(path, inventories[name])
             args.append(f'{name}={path}')
+        for index, record in enumerate(records):
+            path = root / f'R{index}.md'
+            path.write_text(record, encoding='utf-8')
+            args.append(f'R={path}')
         output = io.StringIO()
         with redirect_stdout(output):
             code = main(args)
@@ -57,20 +69,9 @@ def joins_section(text: str) -> list[str]:
     return section.split('\n\n')[0].splitlines()
 
 
-def check(body: str, components: dict[str, str], *records: str) -> tuple[int, str]:
-    """Run the check over one epic E06, a work item per component given, and each record."""
-    bodies = [('E06', body)] + [(f'E06:{task}', work_item(path)) for task, path in components.items()]
-    bodies += [(f'R{index}', record) for index, record in enumerate(records)]
-    with tempfile.TemporaryDirectory() as directory:
-        args = []
-        for name, text in bodies:
-            path = Path(directory) / f'{name}.md'
-            path.write_text(text)
-            args.append(f'{"R" if name.startswith("R") else name}={path}')
-        output = io.StringIO()
-        with redirect_stdout(output):
-            code = main(args)
-    return code, output.getvalue()
+def check(body: str, inventories: dict[str, tuple[str, ...]], *records: str) -> tuple[int, str]:
+    """Check epic E06, its work items and inventories, and each split-unit record."""
+    return run([('E06', body)], {f'E06:{task}': files for task, files in inventories.items()}, records)
 
 
 class TaskLanes(unittest.TestCase):
@@ -138,8 +139,9 @@ class TaskLanes(unittest.TestCase):
     def test_work_item_lane_prose_supplies_no_lane_data(self):
         body = self.table(('W01', 'W02', ''), ('W02', 'W01', ''))
         code, text = run([('E06', body),
-                          ('E06:W01', work_item('workspace:a.py') + '**Lane:** 2\n'),
-                          ('E06:W02', work_item('workspace:b.py') + '**Lane:** 3\n')])
+                          ('E06:W01', WORK_ITEM + '**Lane:** 2\n'),
+                          ('E06:W02', WORK_ITEM + '**Lane:** 3\n')],
+                         {'E06:W01': ('workspace:a.py',), 'E06:W02': ('workspace:b.py',)})
         self.assertEqual(code, 0, text)
         self.assertNotIn('not checked, no file read', text)
 
@@ -221,8 +223,8 @@ class CandidateUnits(unittest.TestCase):
     SPECIMEN = breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', 'W01', '', ''),
                          ('W03', 'AC3', '', '', ''), ('W04', 'AC4', '', '', ''),
                          ('W05', 'AC5', '', '', ''), ('W06', 'AC6', '', '', ''))
-    COMPONENTS = {'W01': 'workspace:a.py', 'W02': 'workspace:a.py', 'W03': 'workspace:b.py', 'W04': 'workspace:b.py',
-                  'W05': 'workspace:c.py', 'W06': 'workspace:d.py'}
+    COMPONENTS = {'W01': ('workspace:a.py',), 'W02': ('workspace:a.py',), 'W03': ('workspace:b.py',), 'W04': ('workspace:b.py',),
+                  'W05': ('workspace:c.py',), 'W06': ('workspace:d.py',)}
 
     def test_rows_declaring_one_file_are_a_candidate_with_the_edge_to_drop(self):
         code, text = check(self.SPECIMEN, self.COMPONENTS)
@@ -235,26 +237,26 @@ class CandidateUnits(unittest.TestCase):
 
     def test_independent_rows_declaring_different_files_draw_no_finding(self):
         code, text = check(breakdown(('W05', 'AC5', '', '', ''), ('W06', 'AC6', '', '', '')),
-                           {'W05': 'workspace:c.py', 'W06': 'workspace:d.py'})
+                           {'W05': ('workspace:c.py',), 'W06': ('workspace:d.py',)})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), ['none'])
 
     def test_a_joined_candidate_leaves_the_section(self):
         code, text = check(breakdown(('W01', 'AC1', '', 'W02', ''), ('W02', 'AC2', '', 'W01', '')),
-                           {'W01': 'workspace:a.py', 'W02': 'workspace:a.py'})
+                           {'W01': ('workspace:a.py',), 'W02': ('workspace:a.py',)})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), ['none'])
 
     def test_a_delivered_row_joins_no_candidate(self):
         code, text = check(breakdown(('W01', '', '', '', '✓'), ('W02', 'AC2', '', '', '')),
-                           {'W01': 'workspace:a.py', 'W02': 'workspace:a.py'})
+                           {'W01': ('workspace:a.py',), 'W02': ('workspace:a.py',)})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), ['none'])
 
     def test_a_path_through_a_row_outside_splits_by_rule(self):
         code, text = check(breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', 'W01', '', ''),
                                      ('W03', 'AC3', 'W02', '', '')),
-                           {'W01': 'workspace:a.py', 'W02': 'workspace:b.py', 'W03': 'workspace:a.py'})
+                           {'W01': ('workspace:a.py',), 'W02': ('workspace:b.py',), 'W03': ('workspace:a.py',)})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), [
             'E06:W01, E06:W03 extend workspace:a.py: split by rule, E06:W03 needs E06:W02, which needs E06:W01'])
@@ -262,8 +264,8 @@ class CandidateUnits(unittest.TestCase):
     def test_rows_sharing_one_of_several_declared_files_are_a_candidate(self):
         code, text = check(breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', '', '', ''),
                                      ('W03', 'AC3', '', '', '')),
-                           {'W01': 'workspace:a.py, workspace:b.py', 'W02': 'workspace:b.py, workspace:c.py',
-                            'W03': 'workspace:d.py, workspace:a.py'})
+                           {'W01': ('workspace:a.py', 'workspace:b.py'), 'W02': ('workspace:b.py', 'workspace:c.py'),
+                            'W03': ('workspace:d.py', 'workspace:a.py')})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), [
             f'E06:W01, E06:W02 extend workspace:b.py: name each other in Joins {OPEN}',
@@ -272,8 +274,8 @@ class CandidateUnits(unittest.TestCase):
 
     def test_rows_sharing_several_files_are_one_candidate_naming_each(self):
         code, text = check(breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', '', '', '')),
-                           {'W01': 'workspace:a.py, workspace:b.py, workspace:c.py',
-                            'W02': 'workspace:b.py, workspace:a.py'})
+                           {'W01': ('workspace:a.py', 'workspace:b.py', 'workspace:c.py'),
+                            'W02': ('workspace:b.py', 'workspace:a.py')})
         self.assertEqual(code, 0, text)
         self.assertEqual(joins_section(text), [
             f'E06:W01, E06:W02 extend workspace:a.py, workspace:b.py: name each other in Joins {OPEN}'])
@@ -289,7 +291,7 @@ class UnitAccounting(unittest.TestCase):
     """A candidate left split is answered by one record line, and a unit holds six criteria."""
 
     SPLIT = breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', '', '', ''), ('W03', 'AC3', '', '', ''))
-    COMPONENTS = {'W01': 'workspace:a.py', 'W02': 'workspace:a.py', 'W03': 'workspace:a.py'}
+    COMPONENTS = {'W01': ('workspace:a.py',), 'W02': ('workspace:a.py',), 'W03': ('workspace:a.py',)}
 
     def test_one_line_naming_the_candidate_rows_accounts_for_it(self):
         code, text = check(self.SPLIT, self.COMPONENTS,
@@ -318,7 +320,7 @@ class UnitAccounting(unittest.TestCase):
     def test_a_six_criterion_candidate_is_open(self):
         code, text = check(breakdown(('W01', 'AC1, AC2, AC3', '', '', ''),
                                      ('W02', 'AC4, AC5, AC6', '', '', '')),
-                           {'W01': 'workspace:a.py', 'W02': 'workspace:a.py'})
+                           {'W01': ('workspace:a.py',), 'W02': ('workspace:a.py',)})
         self.assertEqual(joins_section(text),
                          [f'E06:W01, E06:W02 extend workspace:a.py: name each other in Joins {OPEN}'])
 
@@ -334,41 +336,41 @@ class UnitAccounting(unittest.TestCase):
         self.assertNotIn('joined unit', text)
 
 
-class DirectoryComponents(unittest.TestCase):
-    """Each declared entry is one file, so a work item declaring a directory is a problem."""
+class DirectoryInventories(unittest.TestCase):
+    """Each inventory entry is one file, so a directory is a problem."""
 
     BODY = breakdown(('W01', 'AC1', '', '', ''), ('W02', 'AC2', '', '', ''))
 
-    def test_a_component_ending_in_a_slash_is_a_problem(self):
-        code, text = check(self.BODY, {'W01': 'workspace:skills/scripts/', 'W02': 'workspace:skills/a.py'})
+    def test_a_path_ending_in_a_slash_is_a_problem(self):
+        code, text = check(self.BODY, {'W01': ('workspace:skills/scripts/',), 'W02': ('workspace:skills/a.py',)})
         self.assertEqual(code, 1)
-        self.assertIn('E06:W01: work item declares directory workspace:skills/scripts/; '
-                      'each entry is one file', text)
+        self.assertIn('declares directory workspace:skills/scripts/. List exact files', text)
         self.assertIn('not checked, no file read: E06:W01', text)
 
     def test_a_directory_among_several_files_is_a_problem(self):
-        code, text = check(self.BODY, {'W01': 'workspace:skills/a.py, workspace:skills/scripts/',
-                                       'W02': 'workspace:skills/a.py'})
+        code, text = check(self.BODY, {'W01': ('workspace:skills/a.py', 'workspace:skills/scripts/'),
+                                       'W02': ('workspace:skills/a.py',)})
         self.assertEqual(code, 1)
-        self.assertIn('E06:W01: work item declares directory workspace:skills/scripts/; '
-                      'each entry is one file', text)
+        self.assertIn('declares directory workspace:skills/scripts/. List exact files', text)
         self.assertIn('not checked, no file read: E06:W01', text)
 
-    def test_a_component_carrying_a_glob_is_a_problem(self):
-        code, text = check(self.BODY, {'W01': 'workspace:skills/**', 'W02': 'workspace:skills/a.py'})
+    def test_a_path_carrying_a_glob_is_a_problem(self):
+        code, text = check(self.BODY, {'W01': ('workspace:skills/**',), 'W02': ('workspace:skills/a.py',)})
         self.assertEqual(code, 1)
-        self.assertIn('E06:W01: work item declares directory workspace:skills/**', text)
+        self.assertIn('declares directory workspace:skills/**', text)
 
-    def test_a_component_naming_a_directory_in_the_checkout_is_a_problem(self):
+    def test_a_path_naming_a_directory_in_the_checkout_is_a_problem(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / 'skills' / 'scripts').mkdir(parents=True)
             (Path(directory) / 'skills' / 'scripts' / 'a.py').write_text('')
             here = Path.cwd()
             os.chdir(directory)
             try:
-                self.assertTrue(is_directory('workspace:skills/scripts'))
-                self.assertFalse(is_directory('workspace:skills/scripts/a.py'))
-                self.assertFalse(is_directory('workspace:config/branches'))
+                code, text = check(self.BODY, {'W01': ('workspace:skills/scripts',),
+                                               'W02': ('workspace:skills/scripts/a.py', 'workspace:config/branches')})
+                self.assertEqual(code, 1, text)
+                self.assertIn('declares directory workspace:skills/scripts. List exact files', text)
+                self.assertIn('not checked, no file read: E06:W01\n', text)
             finally:
                 os.chdir(here)
 
@@ -621,78 +623,43 @@ class ComponentContention(unittest.TestCase):
 
     def test_the_contending_pair_is_printed(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend assembly again', ''))),
-                          ('E08:W01', work_item(self.BUNDLE)),
-                          ('E09:W01', work_item(self.BUNDLE))])
+                          ('E09', epic_body(('W01', 'Extend assembly again', '')))],
+                         {'E08:W01': (self.BUNDLE,), 'E09:W01': (self.BUNDLE,)})
         self.assertEqual(code, 0, text)
         self.assertIn('E08:W01 and E09:W01 both extend main:src/bundle/assembly.ts', text)
 
     def test_the_epics_of_a_contending_pair_are_separated_by_a_number(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend assembly again', ''))),
-                          ('E08:W01', work_item(self.BUNDLE)),
-                          ('E09:W01', work_item(self.BUNDLE))])
+                          ('E09', epic_body(('W01', 'Extend assembly again', '')))],
+                         {'E08:W01': (self.BUNDLE,), 'E09:W01': (self.BUNDLE,)})
         self.assertEqual(code, 0, text)
         self.assertIn('--- epic priority (epics sharing a number start together)\n2 E08\n1 E09', text)
 
     def test_a_pair_sharing_one_of_several_files_is_printed_and_separated(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend emit', ''))),
-                          ('E08:W01', work_item(f'main:src/a.ts, {self.BUNDLE}')),
-                          ('E09:W01', work_item(f'main:src/bundle/emit.ts, {self.BUNDLE}, main:src/c.ts'))])
+                          ('E09', epic_body(('W01', 'Extend emit', '')))],
+                         {'E08:W01': ('main:src/a.ts', self.BUNDLE),
+                          'E09:W01': ('main:src/bundle/emit.ts', self.BUNDLE, 'main:src/c.ts')})
         self.assertEqual(code, 0, text)
         self.assertIn('E08:W01 and E09:W01 both extend main:src/bundle/assembly.ts\n', text)
         self.assertIn('--- epic priority (epics sharing a number start together)\n2 E08\n1 E09', text)
 
     def test_epics_declaring_different_files_share_a_number(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend emit', ''))),
-                          ('E08:W01', work_item(self.BUNDLE)),
-                          ('E09:W01', work_item('main:src/bundle/emit.ts'))])
+                          ('E09', epic_body(('W01', 'Extend emit', '')))],
+                         {'E08:W01': (self.BUNDLE,), 'E09:W01': ('main:src/bundle/emit.ts',)})
         self.assertEqual(code, 0, text)
         self.assertIn('--- component contention: rows of different epics extending one file\nnone',
                       text)
         self.assertIn('--- epic priority (epics sharing a number start together)\n1 E08\n1 E09', text)
 
-    def test_each_listed_file_is_read_in_its_own_spelling(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'w01.md'
-            path.write_text('**Component:** [workspace:a.py](https://example.test/a), '
-                            '`workspace:b.py`, workspace:a.py, workspace:c.py.\n')
-            components, problems = read_components({'E08:W01': path})
-        self.assertEqual(problems, [])
-        self.assertEqual(components, {'E08:W01': ('workspace:a.py', 'workspace:b.py', 'workspace:c.py')})
-
-    def declares(self, line: str) -> tuple[str, ...]:
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'w01.md'
-            path.write_text(f'**Component:** {line}\n')
-            components, problems = read_components({'E08:W01': path})
-        self.assertEqual(problems, [])
-        return components['E08:W01']
-
-    def test_an_entry_on_no_long_lived_branch_is_a_problem(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / 'w01.md'
-            path.write_text('**Component:** main:src/a.ts, src/b.ts, 3:1, main:src/c.ts (the emitter)\n')
-            components, problems = read_components({'E08:W01': path})
-        self.assertEqual(components, {})
-        self.assertEqual(problems, ['E08:W01: file src/b.ts is no branch:path entry',
-                                    'E08:W01: file 3:1 is no branch:path entry',
-                                    'E08:W01: file main:src/c.ts (the emitter) is no branch:path entry'])
-
-    def test_a_code_span_entry_is_read_without_its_span(self):
-        self.assertEqual(self.declares('`main:src/a.ts`, main:src/b.ts'), ('main:src/a.ts', 'main:src/b.ts'))
-
-    def test_one_path_spelt_two_ways_is_one_file(self):
-        self.assertEqual(normalise('`src/a.ts`.'), 'src/a.ts')
-        self.assertEqual(normalise('[src/a.ts](https://example.test/a)'), 'src/a.ts')
+    def test_a_path_on_two_branches_is_two_distinct_files(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend assembly again', ''))),
-                          ('E08:W01', '**Component:** `main:src/a.ts`.\n'),
-                          ('E09:W01', '**Component:** [main:src/a.ts](https://example.test/a)\n')])
+                          ('E09', epic_body(('W01', 'Extend assembly again', '')))],
+                         {'E08:W01': (self.BUNDLE,),
+                          'E09:W01': ('workspace:src/bundle/assembly.ts',)})
         self.assertEqual(code, 0, text)
-        self.assertIn('E08:W01 and E09:W01 both extend main:src/a.ts', text)
+        self.assertIn('--- component contention: rows of different epics extending one file\nnone', text)
 
     def test_an_unreadable_work_item_is_a_problem(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -704,46 +671,89 @@ class ComponentContention(unittest.TestCase):
         text = output.getvalue()
         self.assertEqual(code, 1)
         self.assertIn('E08:W01: work item', text)
-        self.assertIn('is unreadable', text)
+        self.assertIn('is missing or unreadable', text)
         self.assertIn('--- epic priority', text)
 
     def test_a_row_with_no_work_item_is_named_as_unchecked(self):
-        code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''), ('W02', 'Emit', 'W01'))),
-                          ('E08:W01', work_item(self.BUNDLE))])
+        code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''), ('W02', 'Emit', 'W01')))],
+                         {'E08:W01': (self.BUNDLE,)})
         self.assertEqual(code, 0, text)
         self.assertIn('not checked, no file read: E08:W02', text)
 
     def test_a_complete_set_of_work_items_names_nothing_as_unchecked(self):
-        code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E08:W01', work_item(self.BUNDLE))])
+        code, text = run([('E08', epic_body(('W01', 'Extend assembly', '')))], {'E08:W01': (self.BUNDLE,)})
         self.assertEqual(code, 0, text)
         self.assertNotIn('not checked', text)
 
-    def test_a_work_item_declaring_no_component_is_a_problem(self):
+    def test_a_missing_inventory_has_no_inline_fallback(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E08:W01', '## Overview\n\nWhat the task delivers.\n')])
+                          ('E08:W01', f'**Component:** {self.BUNDLE}\n\n{WORK_ITEM}')])
         self.assertEqual(code, 1)
-        self.assertIn('E08:W01: work item declares no file', text)
+        self.assertIn('E08:W01: file inventory', text)
+        self.assertIn('E08:W01.files.json is missing', text)
         self.assertIn('not checked, no file read: E08:W01', text)
 
-    def test_a_work_item_still_carrying_the_placeholder_declares_none(self):
-        placeholder = ('**Component:** {{The long-lived branch and path of each file this task\'s '
-                       'implementation changes, separated by commas}}\n')
+    def test_an_empty_inventory_declares_no_files(self):
         code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E09', epic_body(('W01', 'Extend assembly again', ''))),
-                          ('E08:W01', placeholder), ('E09:W01', placeholder)])
+                          ('E09', epic_body(('W01', 'Extend assembly again', '')))],
+                         {'E08:W01': (), 'E09:W01': ()})
         self.assertEqual(code, 1)
-        self.assertIn('E08:W01: work item declares no file', text)
-        self.assertIn('E09:W01: work item declares no file', text)
+        self.assertIn('E08:W01.files.json declares no file', text)
+        self.assertIn('E09:W01.files.json declares no file', text)
         self.assertIn('--- component contention: rows of different epics extending one file\nnone',
                       text)
         self.assertIn('--- epic priority (epics sharing a number start together)\n1 E08\n1 E09', text)
 
     def test_a_work_item_naming_no_row_is_a_problem(self):
-        code, text = run([('E08', epic_body(('W01', 'Extend assembly', ''))),
-                          ('E08:W02', work_item(self.BUNDLE))])
+        code, text = run([('E08', epic_body(('W01', 'Extend assembly', '')))], {'E08:W02': (self.BUNDLE,)})
         self.assertEqual(code, 1)
         self.assertIn('E08:W02: work item names no row in the epics given', text)
+
+
+class FileInventory(unittest.TestCase):
+    def setUp(self):
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.item = folder / 'w01.md'
+        self.item.write_text(WORK_ITEM, encoding='utf-8')
+        self.inventory = folder / 'w01.files.json'
+
+    def test_exact_paths_keep_first_occurrence_order(self):
+        write_inventory(self.item, ('main:a,1.py', 'workspace:a.py.', 'main:a,1.py', 'workspace:a.py'))
+        entries, problems = read_inventory(self.item)
+        self.assertEqual(problems, [])
+        self.assertEqual(entries, ('main:a,1.py', 'workspace:a.py.', 'workspace:a.py'))
+
+    def test_missing_or_unreadable_inventory_is_a_finding(self):
+        for contents, finding in ((None, 'is missing'), (b'\xff', 'is unreadable')):
+            with self.subTest(contents=contents):
+                if contents is not None:
+                    self.inventory.write_bytes(contents)
+                entries, problems = read_inventory(self.item)
+                self.assertEqual(entries, ())
+                self.assertEqual(len(problems), 1)
+                self.assertIn(f'{self.inventory} {finding}', problems[0])
+
+    def test_malformed_json_or_wrong_type_is_a_finding(self):
+        for contents, finding in (('[', 'is malformed JSON'),
+                                  ('{"file": "workspace:a.py"}', 'must be a JSON array'),
+                                  ('["workspace:a.py", 1]', 'must be a JSON array')):
+            with self.subTest(contents=contents):
+                self.inventory.write_text(contents, encoding='utf-8')
+                entries, problems = read_inventory(self.item)
+                self.assertEqual(entries, ())
+                self.assertEqual(len(problems), 1)
+                self.assertIn(f'{self.inventory} {finding}', problems[0])
+
+    def test_malformed_entries_all_name_the_invalid_file_and_inventory(self):
+        invalid = ('src/b.ts', '3:1', 'main:src/c.ts (the emitter)',
+                   'main:', 'main:/src/a.ts', 'main:src/../a.ts')
+        write_inventory(self.item, ('main:src/a.ts', *invalid))
+        entries, problems = read_inventory(self.item)
+        self.assertEqual(entries, ())
+        self.assertEqual(len(problems), len(invalid))
+        for finding, entry in zip(problems, invalid):
+            self.assertIn(f'{self.inventory}: file {entry!r} is no branch:path entry', finding)
+            self.assertIn('Use an exact repository-relative path', finding)
 
 
 class EpicPriority(unittest.TestCase):
