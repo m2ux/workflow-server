@@ -66,13 +66,14 @@ Command values follow [skill directory](#skill-directory).
 
 - Compare Section Bodies when the change moves a section between files, and read each section it reports as added, removed or differing.
 
-**Compare Section Bodies.**  Compare the own text of every section at the third level or deeper between the change's base and its head to identify sections damaged in a move, and provide [Section Comparison](#section-comparison) to the requester.
+**Compare Section Bodies.**  Compare the text and enclosing headings of sections at the third level or deeper between the base and head, and provide [Section Comparison](#section-comparison) to the requester.
 
 Command values follow [base](#base), [head](#head).
 
 `cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/scripts/check_skill_files.py --compare "[<base>](#base)" "[<head>](#head)" "[<skill-directory>](#skill-directory)"`
 
 - A relative link target is compared by its fragment alone, so a retargeted link is no difference.
+- Report a difference when a numbered step or its subsection moves to a different procedure, when a step changes position, or when a section changes parents within a file.
 - Each section is reported as identical, moved, added, removed or differing, with a diff of each differing body and the section count at each revision.
 - Exit 1 means a section was added, removed or differs.
 

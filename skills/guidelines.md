@@ -133,7 +133,7 @@ How a skill's own files are written: SKILL.md, the references, the templates, an
   - A step running one command names it in its line by its plain title; a step running several opens each command's text with its bold title.
   - A script used several ways has a spec for each use.
 - **In the step that runs it.**
-  - A specification one step runs is written in that step with its description, template, input links, output links and details. No file takes a Commands section.
+  - In a step-owned command model, a specification one step runs is written in that step with its description, template, input links, output links and details. A declared command catalog holds its specifications in Commands.
   - A specification several steps run, a step of another file runs, or text outside its step links to, is an operation in the procedure section of the file owning its subject. Those steps link the operation. An operation holding one command takes no numbered step heading.
   - A caller is a procedure that runs the command. A specification standing outside any step, and any passage of prose naming a command, does not make the file holding it a caller.
   - Reach is what a reader must load: a step's citation, a specification's citation, and a prerequisite. A specification standing outside any step reaches a command it cites without calling it, so reach measures retrieval and leaves placement to callers.

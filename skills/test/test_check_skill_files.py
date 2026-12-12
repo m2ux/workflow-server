@@ -844,6 +844,14 @@ class SkillWideChecks(unittest.TestCase):
         self.mode(f'1. **Write.**\n   Write it.\n\n{FENCE}markdown\n## Heading\n{FENCE}\n')
         self.assertEqual(self.found('command spelled out in a mode'), [])
 
+    def test_a_declared_command_catalog_is_part_of_its_mode(self):
+        declare(self.skill, {'modes': {'sections': ['Procedure', 'Commands'], 'required': ['Procedure']}})
+        self.write('modes/plan-mode.md', '# Plan Mode\n\n## Procedure\n\n'
+                   '1. Run [Fetch Issue](#fetch-issue).\n\n## Commands\n\n### Fetch Issue\n\n'
+                   f'{FENCE}bash\ngh api repos/o/r\n{FENCE}\n')
+        self.assertEqual(self.found('Commands section'), [])
+        self.assertEqual(self.found('command spelled out in a mode'), [])
+
     def test_a_shell_block_outside_a_mode_file_is_not_this_checks(self):
         self.write('references/guide.md', f'# Guide\n\nA sentence.\n\n{FENCE}bash\ngh api repos/o/r\n{FENCE}\n')
         self.assertEqual(self.found('command spelled out in a mode'), [])
@@ -1096,6 +1104,59 @@ class SectionBodyComparison(unittest.TestCase):
         self.assertEqual([result[3] for result in differing], ['Fetch Issue'])
         self.assertIn('-Read the issue.', differing[0][4])
         self.assertIn('+Read the issue and its comments.', differing[0][4])
+
+    def test_swapped_steps_differ_when_their_enclosing_procedures_change(self):
+        publish = '#### 1. Publish Release\n\nPublish the release.\n\n'
+        preview = '#### 1. Print Candidate\n\nPrint the candidate.\n\n'
+        start = '# Release\n\n## Operations\n\n### Publish Approved\n\n'
+        middle = '### Preview Release\n\n'
+        before = {'release.md': start + publish + middle + preview}
+        after = {'release.md': start + preview + middle + publish}
+        results, _, _ = checker.compare(before, after)
+        differing = {title: diff for kind, _, _, title, diff in results if kind == 'differing'}
+        self.assertEqual(set(differing), {'1. Publish Release', '1. Print Candidate'})
+        self.assertIn('Publish Approved -> Operations / Preview Release', differing['1. Publish Release'][0])
+
+    def test_repeated_step_titles_pair_with_their_own_procedures(self):
+        approve = '### Approve Release\n\n#### 1. Read Evidence\n\nRead the approval.\n\n'
+        preview = '### Preview Release\n\n#### 1. Read Evidence\n\nRead the preview.\n\n'
+        start = '# Release\n\n## Operations\n\n'
+        self.assertEqual(self.judged({'release.md': start + approve + preview},
+                                     {'release.md': start + preview + approve}),
+                         {('identical', 'Approve Release'), ('identical', 'Preview Release'),
+                          ('identical', '1. Read Evidence')})
+
+    def test_reordered_steps_differ_even_with_the_same_headings_and_bodies(self):
+        start = '# Release\n\n## Operations\n\n### Publish Approved\n\n'
+        verify = '#### 1. Verify Approval\n\nVerify the approval.\n\n'
+        publish = '#### 2. Publish Release\n\nPublish the approved release.\n\n'
+        results, _, _ = checker.compare({'release.md': start + verify + publish},
+                                         {'release.md': start + publish + verify})
+        differing = {title: diff for kind, _, _, title, diff in results if kind == 'differing'}
+        self.assertEqual(differing, {'1. Verify Approval': ['position in procedure: 1 -> 2'],
+                                     '2. Publish Release': ['position in procedure: 2 -> 1']})
+
+    def test_moved_subsection_diffs_when_its_step_owner_changes(self):
+        publish = '# Release\n\n## Operations\n\n### Publish Approved\n\n#### 1. Publish Release\n\n'
+        preview = '# Preview\n\n## Operations\n\n### Preview Release\n\n#### 1. Print Candidate\n\n'
+        send = '##### Send Artifact\n\nSend the approval-bound artifact.\n\n'
+        explain = '##### Explain Candidate\n\nDescribe the proposed artifact.\n\n'
+        before = {'publish.md': publish + send, 'preview.md': preview + explain}
+        after = {'publish.md': publish + explain, 'preview.md': preview + send}
+        self.assertTrue({('differing', 'Send Artifact'), ('differing', 'Explain Candidate')}
+                        <= self.judged(before, after))
+
+    def test_moved_subsection_diffs_when_another_file_uses_the_same_step_headings(self):
+        headings = '## Operations\n\n### Deliver\n\n#### 1. Handle Artifact\n\n'
+        publish = '# Release\n\n' + headings + 'Use the approved release.\n\n'
+        preview = '# Preview\n\n' + headings + 'Use the preview artifact.\n\n'
+        send = '##### Send Artifact\n\nSend the artifact.\n\n'
+        before = {'publish.md': publish + send, 'preview.md': preview}
+        after = {'publish.md': publish, 'preview.md': preview + send}
+        results, _, _ = checker.compare(before, after)
+        difference = next(diff for kind, _, _, title, diff in results if kind == 'differing' and title == 'Send Artifact')
+        self.assertIn('publish.md / Operations / Deliver / 1. Handle Artifact', difference[0])
+        self.assertIn('preview.md / Operations / Deliver / 1. Handle Artifact', difference[0])
 
     def test_a_changed_fragment_is_a_difference(self):
         after = dict(AFTER)
@@ -2094,9 +2155,18 @@ Keep the refreshed inventory.
         self.declare(model)
         old = '<big><pre>\ninventory_fetch { [**limit**](#limit "○"), offset }\n</pre></big>'
         command = '`inventory_fetch { [<limit>](#limit), offset }`'
-        document = self.INVENTORY.replace(old, command).replace(' "○"', '').replace(' "●"', '')
+        document = self.INVENTORY.replace('Provide [Page](#page "●").\n\n', '').replace(
+            old, 'Provide [Page](#page).\n\n' + command).replace(' "○"', '')
         self.inventory.write_text(document)
         self.assertEqual(self.findings(), [])
+        self.inventory.write_text(document.replace('Provide [Page](#page).', 'Provide the page.'))
+        self.assertIn('command contract links', self.kinds())
+        self.inventory.write_text(document.replace('Provide [Page](#page).', 'Do not return [Page](#page).'))
+        self.assertIn('command contract links', self.kinds())
+        self.inventory.write_text(document.replace('Provide [Page](#page).', 'Save [Page](#page) in its result file.'))
+        self.assertEqual(self.findings(), [])
+        self.inventory.write_text(document.replace(command, command + '\n\n' + command))
+        self.assertIn('command contract links', self.kinds())
         self.inventory.write_text(document.replace('using [Limit](#limit)', 'with the supplied limit'))
         self.assertIn('uncited command argument', self.kinds())
         self.inventory.write_text(document.replace('[<limit>](#limit)', '<limit>'))
@@ -2116,7 +2186,7 @@ Keep the refreshed inventory.
         self.declare(model)
         source = ('# Inventory\n\n## Operations\n\n### Read Inventory\n\n'
                   '#### 1. Fetch Page\n\n[Fetch Inventory Page](#fetch-inventory-page).\n\n'
-                  '### Fetch Inventory Page\n\n`inventory_fetch`\n\n## Fields\n\n'
+                  '### Fetch Inventory Page\n\nProvide [Page](#page).\n\n`inventory_fetch`\n\n## Fields\n\n'
                   '### Page\n\nThe returned inventory page.\n')
         self.inventory.write_text(source)
         self.assertEqual(self.findings(), [])
@@ -2126,6 +2196,22 @@ Keep the refreshed inventory.
             with self.subTest(prefix=prefix):
                 self.inventory.write_text(step_call.replace('[Fetch Inventory Page]', prefix + '[Fetch Inventory Page]'))
                 self.assertIn('operation call verb', self.kinds())
+
+    def test_direct_operation_calls_are_execution_in_fields(self):
+        model = json.loads(json.dumps(self.MODEL))
+        model['artifacts']['commands'] = 'span'
+        del model['artifacts']['calls']
+        del model['artifacts']['link_roles']
+        self.declare(model)
+        source = ('# Inventory\n\n## Operations\n\n### Fetch Inventory Page\n\n'
+                  'Provide [Page](#page).\n\n`inventory_fetch`\n\n## Fields\n\n### Page\n\n')
+        for action in ('[Fetch Inventory Page](#fetch-inventory-page).',
+                       'Read the settings. [Fetch Inventory Page](#fetch-inventory-page) before saving.'):
+            with self.subTest(action=action):
+                self.inventory.write_text(source + action + '\n')
+                self.assertIn('executable step in Fields', self.kinds())
+        self.inventory.write_text(source + '[Fetch Inventory Page](#fetch-inventory-page) returns the inventory page.\n')
+        self.assertNotIn('executable step in Fields', self.kinds())
 
     def test_a_fenced_markdown_template_is_specimen_text(self):
         self.replace(self.inventory, 'Fetch the requested page using [Limit](#limit "○").',

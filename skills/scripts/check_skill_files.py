@@ -123,6 +123,9 @@ RULE = re.compile(r'^\s*(-{3,}|\*{3,}|_{3,})\s*$')
 HEADING = re.compile(r'^(#{1,6})\s+(.*)$')
 LINK_DESTINATION = r'([^)]+?)(?:\s+"(?:\\.|[^"\\])*")?'
 LINK = re.compile(r'\[[^\]]*\]\(' + LINK_DESTINATION + r'\)')
+ACTION_PREFIX = re.compile(r'(?:^\s*(?:-\s+)?|[,:;.!?]\s+|\b(?:then|and|or)\s+)$')
+RESULT_PHRASE = re.compile(r'(?:^\s*(?:-\s+)?|\*\*\s+|[,.;:]\s+|\b(?:and|then)\s+)'
+                           r'(?:provide|return|print|save|write)\s+(?:[^\[.!?;]*?\s+)?(?=\[)', re.I)
 ROLE_TITLES = {'○': 'input', '●': 'output', 'ƒ': 'operation'}
 CODE_SPAN = re.compile(r'`[^`]*`')
 STANDALONE_SPAN = re.compile(r'^\s*`([^`\n]+)`\s*$')
@@ -193,6 +196,7 @@ CLASSIC = re.compile(r'\bProject(?:Card|Column)s?\b'
 KINDS = (
     'duplicate anchor', 'heading jump', 'Commands section',
     'command specification in the entry point', 'command specification nothing cites',
+    'command specification with one caller',
     'section outside the set', 'sections out of order', 'section missing',
     'procedure file with no structure entry',
     'unresolved link', 'unresolved anchor',
@@ -601,6 +605,16 @@ def heading_end(headings, start, level, total):
     return next((index for index, depth, _ in headings if index > start and depth <= level), total)
 
 
+def declared_command_sections(headings, total, entry):
+    """Command catalog sections selected by a file's declared section set."""
+    entry = entry or {}
+    if entry.get('commands') or 'Commands' not in entry.get('sections', ()):
+        return []
+    return [(start, heading_end(headings, start, level, total))
+            for start, level, title in headings
+            if level == entry.get('section_level', 2) and title == 'Commands']
+
+
 def procedure_headings(lines, headings, entry):
     """Headings inside the declared procedure section, with their boundaries."""
     section = entry.get('procedures')
@@ -853,17 +867,28 @@ def span_commands(path, lines, fenced, headings, entry, inside):
         commands = [index for index in blocks.spans if start < index < end]
         if not in_step(headings, start) and len(commands) != 1:
             yield start, 'command span required', 'an operation owns one command'
-        prose = {target for index in range(start + 1, end) if not fenced[index] and index not in blocks.spans
-                 for target in LINK.findall(CODE_SPAN.sub('', lines[index]))}
+        prose = {index: CODE_SPAN.sub('', lines[index]) for index in range(start + 1, end)
+                 if not fenced[index] and index not in blocks.spans}
+        references = {target for line in prose.values() for target in LINK.findall(line)}
+        fields = entry.get('contracts', 'Fields')
+        previous = start
         for index in commands:
+            if entry.get('contracts'):
+                results = (link[1] for position, line in prose.items() if previous < position < index
+                           for phrase in RESULT_PHRASE.finditer(line)
+                           if (link := LINK.match(line, phrase.end())))
+                if not any(target.partition('#')[2] != 'failure' and field_contract(path, target, fields)
+                           for target in results):
+                    yield index, 'command contract links', 'name the linked result before the command'
+            previous = index
             command = blocks.spans[index]
             unbound = SPAN_ARGUMENT.sub('', command)
             for match in SPAN_PLACEHOLDER.finditer(unbound):
                 yield index, 'invocation argument contract', f'{match[0]} needs a Markdown link to its field'
             for match in SPAN_ARGUMENT.finditer(command):
-                if not field_contract(path, match[2], entry.get('contracts', 'Fields')):
+                if not field_contract(path, match[2], fields):
                     yield index, 'invocation argument contract', match[2]
-                if match[2] not in prose:
+                if match[2] not in references:
                     yield index, 'uncited command argument', match[2]
 
 
@@ -947,7 +972,7 @@ def operation_calls(path, lines, fenced, headings, entry, inside):
         for match in LINK.finditer(text):
             before = text[:match.start()]
             if entry.get('commands') == 'span':
-                if (re.search(r'(?:^\s*(?:-\s+)?|[,:;.!?]\s+|\b(?:then|and|or|Apply|Follow|Run)\s+)$', before)
+                if ((ACTION_PREFIX.search(before) or re.search(r'\b(?:Apply|Follow|Run)\s+$', before))
                         and step_command(path, match[1])):
                     yield index, 'operation call verb', f'{match[0]} names a step command; give shared commands an operation'
                     continue
@@ -985,7 +1010,7 @@ def command_interfaces(path, root, lines, fenced, headings, entry):
 
 
 
-def check(path, root, cache, structures=None, cited=None):
+def check(path, root, cache, structures=None, cited=None, called=None):
     lines, fenced, headings = scan(path)
     skip = frontmatter(lines)
     blocks = scan_blocks(lines)
@@ -1018,10 +1043,11 @@ def check(path, root, cache, structures=None, cited=None):
     entry = contract(path, structures)
     fallback = structure_at(path.parent, structures).get('*')
     effective = entry or fallback
+    catalog = declared_command_sections(headings, len(lines), effective)
     if path.name != GUIDE:
         level = (effective or {}).get('section_level', 2) if path.name != 'SKILL.md' else 2
         for index, depth, title in headings:
-            if depth == level and anchor_of(title) == 'commands':
+            if depth == level and anchor_of(title) == 'commands' and (path.name == 'SKILL.md' or not catalog):
                 report(index, 'Commands section', 'place each specification in the step that runs it')
     # A skill's entry point holds no command, so a specification there is
     # reported whatever cites it. Elsewhere, in a file its skill declares a
@@ -1041,6 +1067,9 @@ def check(path, root, cache, structures=None, cited=None):
         if (effective and cited is not None and not in_step(headings, index)
               and not cited.get(path, {}).get(anchor_of(title))):
             report(index, 'command specification nothing cites', title)
+        callers = (called or {}).get(path, {}).get(anchor_of(title), ())
+        if any(start < index < end for start, end in catalog) and len(callers) == 1 and path not in callers:
+            report(index, 'command specification with one caller', f'{title}, cited from {named(next(iter(callers)), root)}')
 
     # The top-level sections of a file carrying a procedure are a named set in
     # a named order, and its procedure is the one named Procedure, so the reader
@@ -1218,6 +1247,8 @@ def mode_commands(path, root, structures):
         return []
     lines, fenced, headings = scan(path)
     entry = entry or structure_at(path.parent, structures).get('*')
+    catalog = declared_command_sections(headings, len(lines), entry)
+    specifications_in_catalog = specification_spans(lines, headings, entry) if catalog else set()
     steps = procedure_spans(lines, fenced, headings, entry)
     level = (entry or {}).get('section_level', 2)
 
@@ -1229,7 +1260,8 @@ def mode_commands(path, root, structures):
 
     return [finding(path, root, index, 'command spelled out in a mode', lines[index].strip())
             for index, language in fence_openings(lines)
-            if language in SHELL and (index not in steps or not held(index))]
+            if language in SHELL and (index not in steps or not held(index))
+            and not (index in specifications_in_catalog and any(start < index < end for start, end in catalog))]
 
 
 def declaration_at(directory, name, cache, read):
@@ -1620,17 +1652,32 @@ def mixed_moods(lines, fenced, headings, entry=None):
                 yield index, f'{title} {found}, {first_title} {first_mood}'
 
 
+@dataclass(frozen=True)
+class SectionBody:
+    file: str
+    title: str
+    parents: tuple[str, ...]
+    step_position: int | None
+    text: list[str]
+
+
 def bodies(texts):
-    """Every section at the third level or deeper of each file, as (file,
-    heading, body) in file order. A body is the section's own text, running
-    to the next heading of any level, so a section moved into a step or under
-    another heading pairs with its counterpart whatever level it now takes.
-    It is held with its relative link targets reduced to their fragments,
-    since a moved section's links must change and a retarget is not an edit."""
+    """Each section's own text and enclosing headings, in file order."""
     found = []
     for name in sorted(texts):
         lines, _, headings = parse(texts[name])
+        parents = []
+        positions = Counter()
         for position, (start, level, title) in enumerate(headings):
+            while parents and parents[-1][0] >= level:
+                parents.pop()
+            ancestry = tuple(heading for depth, _, heading in parents if depth > 1)
+            parent = parents[-1][1] if parents else -1
+            step_position = None
+            if HEADING_STEP.match(title):
+                positions[parent] += 1
+                step_position = positions[parent]
+            parents.append((level, start, title.strip()))
             if level < 3:
                 continue
             end = headings[position + 1][0] if position + 1 < len(headings) else len(lines)
@@ -1639,7 +1686,7 @@ def bodies(texts):
                 body.pop(0)
             while body and not body[-1].strip():
                 body.pop()
-            found.append((name, title.strip(), body))
+            found.append(SectionBody(name, title.strip(), ancestry, step_position, body))
     return found
 
 
@@ -1655,42 +1702,53 @@ def retarget(match):
 
 def compare(before, after):
     """Each section of two revisions paired with its counterpart and judged.
-    A section keeps its file where that file still holds its heading, and
-    otherwise pairs with the same heading in another file, so a move reads
-    as a move. Returns (kind, base file, head file, heading, diff)."""
+    Pair by full location, then by title within the same file, then across
+    files. A numbered step's file, ancestry and position determine where it
+    runs, including its own subsections. A same-file move also reports
+    ancestry changes. Unchanged text
+    can otherwise move between files. Returns (kind, base file, head file,
+    heading, diff)."""
     left = bodies(before)
     right = bodies(after)
     unpaired = list(range(len(right)))
     pairs = []
-    pending = []
-    for index, (name, title, _) in enumerate(left):
-        match = next((other for other in unpaired
-                      if right[other][0] == name and right[other][1] == title), None)
-        if match is None:
-            pending.append(index)
-        else:
-            unpaired.remove(match)
-            pairs.append((index, match))
-    removed = []
-    for index in pending:
-        match = next((other for other in unpaired if right[other][1] == left[index][1]), None)
-        if match is None:
-            removed.append(index)
-        else:
-            unpaired.remove(match)
-            pairs.append((index, match))
+    pending = list(range(len(left)))
+    for identity in (lambda section: (section.file, section.parents, section.title),
+                     lambda section: (section.file, section.title), lambda section: section.title):
+        remaining = []
+        for index in pending:
+            key = identity(left[index])
+            match = next((other for other in unpaired if identity(right[other]) == key), None)
+            if match is None:
+                remaining.append(index)
+            else:
+                unpaired.remove(match)
+                pairs.append((index, match))
+        pending = remaining
 
     results = []
     for index, other in sorted(pairs):
-        name, title, body = left[index]
-        moved_to, _, carried = right[other]
-        if body != carried:
-            diff = list(difflib.unified_diff(body, carried, name, moved_to, lineterm=''))
-            results.append(('differing', name, moved_to, title, diff))
+        source, destination = left[index], right[other]
+        same_file = source.file == destination.file
+        step_owned = source.step_position is not None or any(HEADING_STEP.match(parent) for parent in source.parents)
+        changed_parent = source.parents != destination.parents if same_file else step_owned
+        changed_position = source.step_position != destination.step_position
+        if changed_parent or changed_position or source.text != destination.text:
+            diff = list(difflib.unified_diff(source.text, destination.text, source.file, destination.file, lineterm=''))
+            if changed_parent:
+                source_path = ' / '.join(source.parents)
+                destination_path = ' / '.join(destination.parents)
+                if not same_file:
+                    source_path = f'{source.file} / {source_path}'
+                    destination_path = f'{destination.file} / {destination_path}'
+                diff.insert(0, f'enclosing headings: {source_path} -> {destination_path}')
+            if changed_position:
+                diff.insert(0, f'position in procedure: {source.step_position} -> {destination.step_position}')
+            results.append(('differing', source.file, destination.file, source.title, diff))
         else:
-            results.append(('identical' if name == moved_to else 'moved', name, moved_to, title, []))
-    results += [('removed', left[index][0], None, left[index][1], []) for index in removed]
-    results += [('added', None, right[other][0], right[other][1], []) for other in unpaired]
+            results.append(('identical' if same_file else 'moved', source.file, destination.file, source.title, []))
+    results += [('removed', left[index].file, None, left[index].title, []) for index in pending]
+    results += [('added', None, right[other].file, right[other].title, []) for other in unpaired]
     return results, len(left), len(right)
 
 
@@ -1836,6 +1894,7 @@ def fields_steps(path, lines, fenced, headings, entry):
     commands = scan_blocks(lines).html_lines
     verbs = sorted({'Run', *((entry or {}).get('calls') or {}).values()})
     call = re.compile(r'\b(' + '|'.join(map(re.escape, verbs)) + r')\s+$')
+    direct = (entry or {}).get('commands') == 'span'
     for start, end in contract_sections(lines, headings, entry):
         for index in range(start + 1, end):
             if fenced[index] or index in commands:
@@ -1849,9 +1908,17 @@ def fields_steps(path, lines, fenced, headings, entry):
                 yield index, f'numbered step: {line.strip()[:60]}'
             text = CODE_SPAN.sub('', line)
             for match in LINK.finditer(text):
-                verb = call.search(text[:match.start()])
-                if verb and (operation_target(path, match[1]) or command_target(path, match[1])):
-                    yield index, f'call: {verb[1]} {match[0]}'
+                before = text[:match.start()]
+                verb = call.search(before)
+                following = text[match.end():].strip()
+                prefix = ACTION_PREFIX.search(before) if direct else None
+                link_list = prefix and prefix[0].strip() == ',' and not LINK.sub('', before[:prefix.start()]).strip(' \t-,')
+                action = prefix and not link_list and (
+                    not following or following.startswith(('.', ';', ':'))
+                    or following.split()[0] in PREPOSITIONS | {'before', 'after', 'again', 'once', 'using'}
+                    or mood(text[match.start():], INSTRUCTIONS) == 'directs')
+                if (verb or action) and operation_target(path, match[1]):
+                    yield index, 'call: ' + (verb[1] + ' ' if verb else '') + match[0]
 
 
 def main(argv=None):
@@ -1881,9 +1948,9 @@ def main(argv=None):
     cache = {}
     findings = []
     try:
-        cited, _ = citations([path for path, _ in files], declared)
+        cited, called = citations([path for path, _ in files], declared)
         for path, root in files:
-            findings += check(path, root, cache, declared, cited)
+            findings += check(path, root, cache, declared, cited, called)
     except ValueError as error:
         print(f'unreadable structure — {error}')
         return 1
