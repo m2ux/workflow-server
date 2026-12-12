@@ -1307,13 +1307,13 @@ class LaneAdmission(unittest.TestCase):
         return [line.strip() for line in output.splitlines()
                 if line.startswith('  unit ')]
 
-    def test_requested_lane_admits_itself_and_unlaned_rows_in_existing_order(self):
+    def test_lane_requests_admit_free_units_in_survey_order(self):
         content = self.laned(epic(943, ('W01', 'First', '', ''), ('W02', 'Second', '', ''),
-                                  ('W03', 'Third', '', '')), W01='2', W02='1')
+                                  ('W03', 'Third', '', '')), W01='2', W03='1')
         entries = staged((content, 'Ready'))
-        cases = [((), ['W03: unlaned']),
-                 (('--lane', '1'), ['W02: lane 1', 'W03: unlaned']),
-                 (('--lane', '2'), ['W01: lane 2', 'W03: unlaned'])]
+        cases = [((), ['W01: lane 2', 'W02: unlaned', 'W03: lane 1']),
+                 (('--lane', '1'), ['W02: unlaned', 'W03: lane 1']),
+                 (('--lane', '2'), ['W01: lane 2', 'W02: unlaned'])]
         for args, expected in cases:
             with self.subTest(args=args):
                 output = survey(entries, None, *args)

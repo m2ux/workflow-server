@@ -34,10 +34,10 @@ branch itself. The producer epic's other rows and its closure gate nothing. Task
 other in Joins are one unit, and a unit is one session's work.
 
 A unit's lane comes from the raw Lane cells of its epic task table, read by lane.read_lanes.
---lane names one opaque decimal index and admits that lane and unlaned units. Without --lane,
-only unlaned units are offered. The filter preserves the admitted units' order. A unit of a
-registered kind is unlaned. Malformed cells and joined units with different lanes produce invalid
-lines and exit 1; holds, blocked work and delivery evidence remain visible for every lane.
+--lane supplies the optional index described in artifacts/lane.md#admission. The filter preserves
+the admitted units' order. A unit of a registered kind is unlaned. Malformed cells and joined units
+with different lanes produce invalid lines and exit 1. Holds, blocked work and delivery evidence
+remain visible for every lane.
 
 Printed: a unit line for each admitted available unit, naming its lane or unlaned, the record folder
 its ids and Description give it, a branch and worktree for each epic base it changes, suffixed with
@@ -695,7 +695,7 @@ def main() -> int:
     parser.add_argument('--reserve', help='task ids to hold, e.g. W01,W02')
     parser.add_argument('--release', help='task ids to free, e.g. W01')
     parser.add_argument('--records', help='the URL of the planning records folder')
-    parser.add_argument('--lane', help='the requested bare decimal lane index; omission admits only unlaned units')
+    parser.add_argument('--lane', help='offer the requested decimal lane and unlaned units, or all free units if omitted')
     parser.add_argument('--date', help='the day the record is opened, today by default')
     parser.add_argument('--project', default='', help='any checkout of the repository whose tooling branch states the long-lived branches in config/branches')
     parser.add_argument('--engineering', default='', help='the checkout holding the planning records each free row or released row links')

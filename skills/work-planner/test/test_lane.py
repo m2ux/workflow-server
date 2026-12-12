@@ -63,7 +63,7 @@ class LaneOperations(unittest.TestCase):
         self.assertEqual(check_unit(['W01'], {'W01': None}), (None, None))
 
     def test_request_admission_preserves_index_spelling(self):
-        for lane, requested, expected in [(None, None, True), (None, '2', True), ('2', None, False),
+        for lane, requested, expected in [(None, None, True), (None, '2', True), ('2', None, True),
                                            ('2', '2', True), ('02', '2', False), ('0', '0', True)]:
             self.assertEqual(admits(lane, requested), expected)
         for invalid in ('', 'lane 2', '-2', '٢'):
@@ -83,8 +83,8 @@ class LaneOperations(unittest.TestCase):
                                       capture_output=True, text=True)
             result = run('assign', body, '--map', mapping, '--out', output)
             self.assertEqual(result.returncode, 0, result.stderr)
-            for requested, admitted in [('02', True), ('2', False)]:
-                result = run('admit', output, '--unit', 'W01,W02', '--lane', requested)
+            for lane_option, admitted in [((), True), (('--lane', '02'), True), (('--lane', '2'), False)]:
+                result = run('admit', output, '--unit', 'W01,W02', *lane_option)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(json.loads(result.stdout)['admitted'], admitted)
             mapping.write_text('{"W99": "2"}')
@@ -92,6 +92,19 @@ class LaneOperations(unittest.TestCase):
             result = run('assign', body, '--map', mapping, '--out', output)
             self.assertNotEqual(result.returncode, 0)
             self.assertEqual(output.read_text(), before)
+
+    def test_admission_without_a_requested_lane_refuses_invalid_units(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'body.md'
+            for second_lane in ('lane 2', '2'):
+                with self.subTest(second_lane=second_lane):
+                    path.write_text(self.table(('W01', 'W02', '1'), ('W02', 'W01', second_lane)))
+                    result = subprocess.run([sys.executable, str(SCRIPTS / 'lane.py'), 'admit', str(path),
+                                             '--unit', 'W01,W02'], capture_output=True, text=True)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    report = json.loads(result.stdout)
+                    self.assertFalse(report['admitted'])
+                    self.assertTrue(report['problems'])
 
     def test_admission_reports_unrelated_fault_without_rejecting_valid_unit(self):
         with tempfile.TemporaryDirectory() as tmp:
