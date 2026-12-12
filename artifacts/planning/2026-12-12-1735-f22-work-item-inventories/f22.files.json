@@ -15,6 +15,7 @@
   "workspace:skills/work-planner/protocols/unit-dispatch.md",
   "workspace:skills/work-planner/rules.json",
   "workspace:skills/work-planner/rules.md",
+  "workspace:skills/work-planner/scripts/agent_review.py",
   "workspace:skills/work-planner/scripts/deliver.py",
   "workspace:skills/work-planner/scripts/deps.py",
   "workspace:skills/work-planner/scripts/work_item_files.py",

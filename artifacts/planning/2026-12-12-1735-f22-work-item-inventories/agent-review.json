@@ -18,5 +18,31 @@
         "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md#skill-checks"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1755",
+    "head": "506299579abf89674536f02f3445d8e22c3a25d2",
+    "base": "21fc706b163db6429103ae296c94b9a61cd34723",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/agent-review.json",
+    "reviewer": "Codex review coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "Four passes over the shared inventory reader, dependency and survey callers, release write boundary, Markdown registration and tested branch parity. Inspected current published companion files and compared the private W07 locally.",
+    "criteria": "AC1–AC6 checked at the current head. The release gate requires two real Artifact cells and readable files. Focused fixtures cover malformed separators, nested fenced examples, unreadable files and prospective paths.",
+    "validation": "Work Planner ran 1,288 tests with one skip. The focused final suite covered 131 delivery, 23 review-record and 92 dependency tests. The exact current published records and 37 delivery-base choices matched the prior reader. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md#review-and-fixes",
+    "findings": [
+      {
+        "description": "A reservation could release with unreadable planning files or links appearing only in a README example. The release gate checks readable files and the registered Artifact cells.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md#review-and-fixes"
+      },
+      {
+        "description": "The explicit path check needed to allow future files whose parent is still a file, and a nested Markdown fence could expose a fake Artifacts table. Focused regression cases verify both fixes.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-12-1735-f22-work-item-inventories/validation.md#review-and-fixes"
+      }
+    ]
   }
 ]
