@@ -11,12 +11,12 @@ The task graph and the row numbers it permits, checked and renumbered across the
 #### 1. Check Supplied Task Graph
 
 - Use local drafts from [Graph Inputs](#graph-inputs) when reviewing unpublished work.
-- For published issues, Apply [Read Tracker Issue](issue.md#read-tracker-issue) for the initiative and each epic body.
-- Apply [Check Dependencies](#check-dependencies) with the initiative body, every epic body and every supplied work-item file.
+- For published issues, [Read Tracker Issue](issue.md#read-tracker-issue) for the initiative and each epic body.
+- [Check Dependencies](#check-dependencies) with the initiative body, every epic body and every supplied work-item file.
 
 #### 2. Resolve Graph Findings
 
-- For each finding, Apply [Check Plan Change Autonomy](plan-change.md#check-plan-change-autonomy) with the supplied allowance.
+- For each finding, [Check Plan Change Autonomy](plan-change.md#check-plan-change-autonomy) with the supplied allowance.
 - Take an automatic correction.
 - Settle a held finding as [Held Change](plan-change.md#held-change) states.
 - Name the producing row for each consumed output, meeting [Edges](#edges), replacing an epic a task row names with the rows the task consumes.
@@ -57,7 +57,7 @@ Command values follow [epic body file](#dependency-files).
 - Re-sort rewritten tables.
 - Inspect every reported range.
 - Search prose for references the script cannot see.
-- After each edge or numbering change, Apply [Check Dependencies](#check-dependencies) with the refreshed initiative and epic bodies and every supplied work-item and split-unit record file. Repeat that operation until it reports no problem.
+- After each edge or numbering change, [Check Dependencies](#check-dependencies) with the refreshed initiative and epic bodies and every supplied work-item and split-unit record file. Repeat that operation until it reports no problem.
 - Record the printed longest chains and each printed contending pair in the planning record.
 - Provide [Graph Result](#graph-result) with the checked bodies, proposed [Epic Priority](work-priority.md#epic-priority) map and unresolved findings; do not publish a failed renumbering.
 

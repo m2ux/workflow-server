@@ -10,7 +10,7 @@ The current issue, its saved body and discussion.
 
 #### 1. Select Issue Response
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue) for the complete JSON, or Fetch Issue Body for its body.
+[Fetch Tracker Issue](#fetch-tracker-issue) for the complete JSON, or Fetch Issue Body for its body.
 
 Save an issue's body alone and provide [Issue Body](#issue-body) to the requester.
 
@@ -102,11 +102,11 @@ Run in the repository checkout.
 
 #### 5. Publish Required Comment
 
-Apply [Comment on Issue](#comment-on-issue) with [Comment](#comment) when the requester requires an answer, using the issue number and supplied text or file.
+[Comment on Issue](#comment-on-issue) with [Comment](#comment) when the requester requires an answer, using the issue number and supplied text or file.
 
 #### 6. Read Saved Issue
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue).
+[Fetch Tracker Issue](#fetch-tracker-issue).
 
 #### 7. Compare Saved Fields
 
@@ -152,11 +152,11 @@ The issue's current content and its Development pull requests, as GitHub exposes
 
 #### 1. Fetch Current Issue
 
-Apply [Fetch Tracker Issue](#fetch-tracker-issue) for the selected issue.
+[Fetch Tracker Issue](#fetch-tracker-issue) for the selected issue.
 
 #### 2. Read Development Links
 
-Apply [Capture Issue Links](#capture-issue-links) with that file, saving `links-943.json` or the supplied path. An unreadable relation writes no snapshot, which blocks the caller; an empty array means the field was read and is empty.
+[Capture Issue Links](#capture-issue-links) with that file, saving `links-943.json` or the supplied path. An unreadable relation writes no snapshot, which blocks the caller; an empty array means the field was read and is empty.
 
 #### 3. Provide Captured Files
 
@@ -242,7 +242,7 @@ Command values follow [workspace](#workspace), [issues json file](#issue-collect
 
 `cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/closure-sweep.py --issues '[<issues-json-file>](#issue-collection)' --issue-links '[<issue-links-file>](#development-snapshot)'`
 
-- The sweep audits every closed issue in the collection, so the collection sets its scope. Apply [Check Issue Closure](#check-issue-closure) to each issue. Open issues and pull requests in the collection are skipped.
+- The sweep audits every closed issue in the collection, so the collection sets its scope. [Check Issue Closure](#check-issue-closure) to each issue. Open issues and pull requests in the collection are skipped.
 - `--issue-links` takes the issue-links file of the collection's repository alone; any other shape, or another repository's file, is refused as unreadable evidence.
 - Each line names the issue, its state reason (`completed`, `not_planned`, or `unknown` when none is recorded) and its findings, under one of three labels:
   - `unsupported:` for an issue closed for any reason but `not_planned` whose evidence does not support it.

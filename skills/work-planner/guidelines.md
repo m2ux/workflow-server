@@ -15,7 +15,6 @@ Each file kind's sections, in order, and the options the shared check reads for 
 | `commands` |  | span | span | span |
 | `contracts` |  | Fields | Fields | Fields |
 | `preamble` |  | ../rules.md, ../conventions.md, #outcomes | ../rules.md, ../conventions.md |  |
-| `calls` |  | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply, modes: Follow, protocols: Follow | artifacts: Apply |
 
 ## SOLID
 
@@ -138,7 +137,7 @@ These rules govern named command and access specifications. Procedural operation
 - **One command.**
   Each invocation exposes one command or access action. Put sequencing, branching, repetition and readback in the governing procedure. A working-directory prefix and output-filter pipeline belong to the command they serve. Optional flags for one command share its invocation.
 - **One home.**
-  A command specification lives with the artifact that owns its subject, or with the mode for skill maintenance and work spanning artifacts. It is written in the step that runs it, or is an operation of its own in that file's procedure section where several steps, another file's steps or other text reach it, and callers Apply that operation's named link directly. A kind supplies only its additional selections to a common operation.
+  A command specification lives with the artifact that owns its subject, or with the mode for skill maintenance and work spanning artifacts. It is written in the step that runs it, or is an operation in that file's procedure section where several steps, another file's steps or other text reach it. Callers link the operation by name. A kind supplies only its additional selections to a common operation.
 
 - **Direction.**
   The calling step names the operation it applies. Its invocation does not name that caller.
@@ -178,7 +177,7 @@ Read this before adding or changing a mode, applying [SOLID](#solid).
 - **Body files.**
   A file that populates a body is named `<subject>-body.md`. The mode owns how many of that subject a request becomes.
 - **Other modes.**
-  Invoke another mode with Follow, naming the selected scope and the whole mode or exact child subsection. Apply calls artifact operations and command specifications standing as operations; Follow calls protocols and local child procedures. A subsection call executes that subsection only. Calls are sequential unless concurrency is explicit: finish the called work, then resume with its result; a blocker provides control to the caller.
+  Link the selected mode, protocol, operation or exact local subsection and name the caller's scope. Use the verb in a linked action name as the step's verb. Introduce a noun-led procedure name with an appropriate verb, such as Follow. A subsection call executes that subsection only. Calls are sequential unless concurrency is explicit. Finish the called work, then resume with its result. A blocker provides control to the caller.
 
 - **No spare parts.**
   A mode does not carry an outcome, a procedure unit, or a command its procedure never uses.

@@ -10,7 +10,7 @@ The initiative's completion as [Delivery State](#delivery-state) states it, from
 
 #### 1. Report Initiative Delivery
 
-Apply [Sync Initiative](initiative-issue-body.md#sync-initiative) with the [Initiative Record](#initiative-record), every linked epic's [Epic Records](#epic-records) and the initiative's [pull request records](initiative-issue-body.md#pull-request-records), omitting `--fix`.
+[Sync Initiative](initiative-issue-body.md#sync-initiative) with the [Initiative Record](#initiative-record), every linked epic's [Epic Records](#epic-records) and the initiative's [pull request records](initiative-issue-body.md#pull-request-records), omitting `--fix`.
 
 #### 2. Identify Completion Blockers
 

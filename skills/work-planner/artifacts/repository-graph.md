@@ -23,7 +23,7 @@ Run in the [Review Checkout](#review-checkout).
 #### 2. Refresh Absent or Stale Index
 
 - If the repository is unindexed or behind [Requested Revision](#requested-revision):
-  - Apply [Index Repository](#index-repository) in the review checkout.
+  - [Index Repository](#index-repository) in the review checkout.
   - Confirm freshness.
 
 #### 3. Measure Change Surface
@@ -57,7 +57,7 @@ Inspect the staleness block on every response.
 ##### When the Index Is Behind
 
 - Discard that response’s measurements.
-- Apply [Index Repository](#index-repository) in the review checkout for the verified head, and confirm freshness.
+- [Index Repository](#index-repository) in the review checkout for the verified head, and confirm freshness.
 - Apply [Change Surface](#change-surface) again for any discarded surface against the same [comparison base](#comparison-base) in the review checkout.
 - Apply [Symbol Context](#symbol-context) again for each affected changed symbol in the review checkout.
 - Apply [Flow Trace](#flow-trace) again for each affected reported flow in the review checkout.

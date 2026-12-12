@@ -16,21 +16,21 @@ One epic body and its local validation findings.
 
 #### 2. Populate Shared Table
 
-Apply [Write Issue Table](issue-body.md#write-issue-table) with [Task Rows](#task-rows).
+[Write Issue Table](issue-body.md#write-issue-table) with [Task Rows](#task-rows).
 
 #### 3. Fill Epic Cells
 
 - Fill the epic-specific cells.
 - Each row must meet [Work Breakdown](#work-breakdown).
-- Apply [Write Lane Assignments](lane.md#write-lane-assignments) with the populated body, confirmed task-to-index map and output path.
+- [Write Lane Assignments](lane.md#write-lane-assignments) with the populated body, confirmed task-to-index map and output path.
 
 #### 4. Build Draft Snapshot
 
-Apply [Build Body Snapshot](issue-body.md#build-body-snapshot) with the draft body, title, labels and existing issue JSON when present.
+[Build Body Snapshot](issue-body.md#build-body-snapshot) with the draft body, title, labels and existing issue JSON when present.
 
 #### 5. Validate Draft Body
 
-Apply [Validate Epic Body](#validate-epic-body) to the resulting snapshot.
+[Validate Epic Body](#validate-epic-body) against the resulting snapshot.
 
 #### 6. Identify Pending Links
 
@@ -51,11 +51,11 @@ The body's local format and field findings.
 
 #### 2. Read Changed Paths
 
-For each epic pull request reaching a branch the declaration names, Apply [Read Pull Request State](pull-request.md#read-pull-request-state) to read its changed paths.
+For each epic pull request reaching a branch the declaration names, [Read Pull Request State](pull-request.md#read-pull-request-state) to read its changed paths.
 
 #### 3. Validate Kind Conditions
 
-- Apply [Validate Issue Body](issue-body.md#validate-issue-body) against local [Fields](#fields) and initiative context, including each changed-path record.
+- [Validate Issue Body](issue-body.md#validate-issue-body) against local [Fields](#fields) and initiative context, including each changed-path record.
 - Supply the parent initiative of the [initiative context](#initiative-context) with `--initiative`, its [pull request records](#pull-request-records) with `--prs`, each changed-path record by repeating `--files`, and its [project checkout](#project-checkout) with `--project` for the [Required Criteria](#required-criteria) declaration.
 
 #### 4. Read Delivery Reach
@@ -79,7 +79,7 @@ One epic body with confirmed task-grain and coverage corrections.
 
 #### 1. Apply Confirmed Changes
 
-- Apply [Populate Epic Issue Body](#populate-epic-issue-body) with the confirmed task-row changes, preserving unrelated content.
+- [Populate Epic Issue Body](#populate-epic-issue-body) with the confirmed task-row changes, preserving unrelated content.
 - Description, Coverage, Depends on, Joins, Lane and task grain must meet [Work Breakdown](#work-breakdown).
 - Split a task exceeding the allowed criterion grain into the confirmed tasks.
 
@@ -103,13 +103,13 @@ The agreed disposition of criteria a delivered row left unmet.
 
 - Draft a further task for the [Criterion Selection](#criterion-selection) requiring further work, starting from the delivered [Task Rows](#task-rows) and meeting [Work Breakdown](#work-breakdown).
 - Confirm the draft with the user.
-- On acceptance, Apply [Revise Epic Rows](#revise-epic-rows) with the further row and the criteria it adopts from the delivered task's Coverage.
+- On acceptance, [Revise Epic Rows](#revise-epic-rows) with the further row and the criteria it adopts from the delivered task's Coverage.
 - Provide an unanswered draft as pending without continuing to [Reconcile Revised Delivery](#3-reconcile-revised-delivery).
 
 #### 3. Reconcile Revised Delivery
 
-- Apply [Sync Epic](#sync-epic) for the revised epic in the project checkout with the same fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
-- Apply [Save Tracker Issue](issue.md#save-tracker-issue) with the provided body.
+- [Sync Epic](#sync-epic) for the revised epic in the project checkout with the same fetched epic bases and the [initiative record](epic-issue-body.md#initiative-record).
+- [Save Tracker Issue](issue.md#save-tracker-issue) with the provided body.
 - Provide [Row Result](#row-result) with the saved row and criterion disposition.
 
 ### Sync Epic

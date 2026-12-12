@@ -14,6 +14,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_kind_operations import CALL
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'scripts'))
 import check_skill_files as checker
@@ -35,8 +37,8 @@ def section(source, title):
     return rest[:end.start()] if end else rest
 
 
-def calls(source):
-    return re.findall(r'(?:Apply|Run) \[([^]]+)\]\([^)]+\)', source)
+def calls(source, path=PULL):
+    return [name for name, target in CALL.findall(source) if checker.operation_target(path, target)]
 
 
 class Instructions:
@@ -116,14 +118,14 @@ print(json.dumps({'merged': True, 'message': 'merged', 'sha': os.environ['MERGE_
         return 'confirmed-merge'
 
     def integration(self):
-        merging = [name for name in calls(self.epic)
+        merging = [name for name in calls(self.epic, EPIC)
                    if 'Merge' in name and name != 'Fetch Merge Readiness']
         if merging:
             raise ValueError(f'epic integration merges: {merging}')
         hand_off = section(self.epic, '3. Hand Off')
         if 'to the user' not in hand_off or 'and return' not in hand_off:
             raise ValueError('the handoff is not terminal')
-        self.events.extend(('capability', name) for name in calls(hand_off))
+        self.events.extend(('capability', name) for name in calls(hand_off, EPIC))
         return 'human-handoff'
 
 
@@ -208,7 +210,7 @@ class MergeOutcomes(unittest.TestCase):
 
     def test_a_current_handed_off_review_returns_before_any_hold(self):
         prepare = section(EPIC.read_text(), '1. Prepare the Evidence')
-        order = calls(prepare)
+        order = calls(prepare, EPIC)
         self.assertLess(order.index('Validate Agent Review'), order.index('Hold Epic Review'))
         handed = next(line for line in prepare.splitlines() if 'already handed off' in line)
         self.assertNotIn('Hold Epic Review', handed)
@@ -221,7 +223,7 @@ class MergeOutcomes(unittest.TestCase):
             Instructions(pull=source).delivery('attempt', epic_review=True)
 
     def test_a_merge_call_in_epic_integration_is_rejected_by_route_fixture(self):
-        call = '- Apply [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request).\n'
+        call = '- [Merge Delivery Pull Request](../artifacts/pull-request.md#merge-delivery-pull-request).\n'
         source = EPIC.read_text().replace('### 3. Hand Off\n\n', '### 3. Hand Off\n\n' + call)
         with self.assertRaisesRegex(ValueError, 'epic integration merges'):
             Instructions(epic=source).integration()

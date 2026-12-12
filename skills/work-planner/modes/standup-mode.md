@@ -8,7 +8,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 ### 1. Select the Scope
 
-- Apply [Select Project Board](../artifacts/board.md#select-project-board) for the requested board, each requested board when the scope is all, or the theme board of the named initiative.
+- [Select Project Board](../artifacts/board.md#select-project-board) for the requested board, each requested board when the scope is all, or the theme board of the named initiative.
 
 - Retain the selected window and initiative filter.
 - Complete [Bring Delivery Current](#2-bring-delivery-current) through [Report](#6-report) separately for each selected board.
@@ -20,7 +20,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 #### Missing Checkpoint
 
 - If the checkpoint is absent:
-  - Apply [Read Board State](../artifacts/board.md#read-board-state) for the board.
+  - [Read Board State](../artifacts/board.md#read-board-state) for the board.
   - Treat each selected initiative's delivery state as needing refresh.
 
 #### Refresh Selected Initiatives
@@ -33,22 +33,22 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
 
 ### 3. Fetch
 
-- Apply [Read Board State](../artifacts/board.md#read-board-state) with the selected board identity.
+- [Read Board State](../artifacts/board.md#read-board-state) with the selected board identity.
 
-- Apply [Fetch All Delivery Pull Requests](../artifacts/pull-request.md#fetch-all-delivery-pull-requests) for the [repositories](../artifacts/board.md#repositories) and items Read Board State provided.
-- Apply [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) for those records.
+- [Fetch All Delivery Pull Requests](../artifacts/pull-request.md#fetch-all-delivery-pull-requests) for the [repositories](../artifacts/board.md#repositories) and items Read Board State provided.
+- [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) for those records.
 - Pass the provided snapshots to Compose Standup Report.
 
 ### 4. Compose
 
-Apply [Compose Standup Report](../artifacts/standup-report.md#compose-standup-report) for the selected board, reporting window and initiative filter.
+[Compose Standup Report](../artifacts/standup-report.md#compose-standup-report) for the selected board, reporting window and initiative filter.
 
 ### 5. Resolve Evidence
 
 - For each unresolved initiative:
-  - Apply [Find Initiative Issue](../artifacts/issue.md#find-initiative-issue).
-  - Apply [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for its current JSON.
-- Apply [Compose Standup Report](../artifacts/standup-report.md#compose-standup-report) again with all resolved initiative records, retaining the selected window, filter and original snapshots. An unavailable record remains a reported gap.
+  - [Find Initiative Issue](../artifacts/issue.md#find-initiative-issue).
+  - [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for its current JSON.
+- [Compose Standup Report](../artifacts/standup-report.md#compose-standup-report) again with all resolved initiative records, retaining the selected window, filter and original snapshots. An unavailable record remains a reported gap.
 
 ### 6. Report
 
@@ -57,7 +57,7 @@ Apply [Compose Standup Report](../artifacts/standup-report.md#compose-standup-re
 - Put unresolved findings beneath it.
 
 - For an epic the preceding Compose Standup Report call returns with an unreadable Work Breakdown:
-  - Apply [Repair Issue Format](../artifacts/issue-body.md#repair-issue-format) for that epic against its [template and field conditions](../artifacts/epic-issue-body.md#fields).
+  - [Repair Issue Format](../artifacts/issue-body.md#repair-issue-format) for that epic against its [template and field conditions](../artifacts/epic-issue-body.md#fields).
   - If it confirms a saved correction, repeat [Fetch](#3-fetch) through [Report](#6-report) with refreshed records, retaining the selected board, window and initiative filter.
   - If it reports a blocker or no correction, provide the unresolved finding without repeating the same repair.
 

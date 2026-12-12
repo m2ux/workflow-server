@@ -134,7 +134,7 @@ How a skill's own files are written: SKILL.md, the references, the templates, an
   - A script used several ways has a spec for each use.
 - **In the step that runs it.**
   - A specification one step runs is written in that step with its description, template, input links, output links and details. No file takes a Commands section.
-  - A specification several steps run, a step of another file runs, or text outside its step links to, is an operation of its own in the procedure section of the file owning its subject, and those steps Apply it. An operation holding one command takes no numbered step heading.
+  - A specification several steps run, a step of another file runs, or text outside its step links to, is an operation in the procedure section of the file owning its subject. Those steps link the operation. An operation holding one command takes no numbered step heading.
   - A caller is a procedure that runs the command. A specification standing outside any step, and any passage of prose naming a command, does not make the file holding it a caller.
   - Reach is what a reader must load: a step's citation, a specification's citation, and a prerequisite. A specification standing outside any step reaches a command it cites without calling it, so reach measures retrieval and leaves placement to callers.
   - A specification no procedure runs has no step to hold it, so it stays with the section whose prose or sibling specification names it; in a mode file, whose commands stand in its procedure, it is an operation of the procedure. An operation specification nothing cites has no reader.
@@ -146,7 +146,7 @@ How a skill's own files are written: SKILL.md, the references, the templates, an
   - Each spec opens with a one-line, succinct description of what the command does.
   - Write the command on a standalone line between single backticks. Keep Markdown argument links in the command and link their definitions in the surrounding prose.
 - **Named by link.**
-  - Prose names a specification standing as an operation by linking to its section, mid-sentence: "apply [Check Body Format](work-planner/artifacts/issue-body.md#check-body-format) to each epic".
+  - A linked operation name supplies the action when it starts with a verb. For example, write "[Check Body Format](work-planner/artifacts/issue-body.md#check-body-format) for each epic".
   - A command body is inlined only in the file that owns the spec.
   - A mode file holds a shell or unlabelled code block only inside its procedure: in the step that runs it, or in an operation those steps run.
 - **Interface.**

@@ -62,8 +62,8 @@ The observed or updated Development relation for a pull request.
 #### 1. Read Complete Development Relation
 
 - For a read-only [Link Request](#link-request), use [Authenticated Access](#authenticated-access):
-  - Apply [Read Pull Request State](#read-pull-request-state) for the [pull request](#identity)'s metadata, which carries the `html_url` the capture keys it by.
-  - Apply [Capture Pull Request Links](#capture-pull-request-links) with that record and provide its entry, every page read. An unreadable relation is a blocker, not an empty link set.
+  - [Read Pull Request State](#read-pull-request-state) for the [pull request](#identity)'s metadata, which carries the `html_url` the capture keys it by.
+  - [Capture Pull Request Links](#capture-pull-request-links) with that record and provide its entry, every page read. An unreadable relation is a blocker, not an empty link set.
 
 #### 2. Edit Authorized Development Relation
 
@@ -111,7 +111,7 @@ The complete issue-link snapshot for a supplied set of pull requests.
 
 #### 1. Capture Complete Issue Links
 
-Apply [Capture Pull Request Links](#capture-pull-request-links) with the supplied [Pull Request Records](#pull-request-records), saving at [Link-Snapshot Path](#link-snapshot-path), such as `links.json`.
+[Capture Pull Request Links](#capture-pull-request-links) with the supplied [Pull Request Records](#pull-request-records), saving at [Link-Snapshot Path](#link-snapshot-path), such as `links.json`.
 
 #### 2. Require Complete Relation Evidence
 
@@ -119,7 +119,7 @@ If it names an unreadable relation, stop and provide each one named as a blocker
 
 #### 3. Refresh Changed Link Snapshot
 
-After a link changes, Apply [Capture Pull Request Links](#capture-pull-request-links) again with the refreshed [pull request records](#pull-request-records), the same [authenticated access](#authenticated-access) and destination.
+After a link changes, [Capture Pull Request Links](#capture-pull-request-links) again with the refreshed [pull request records](#pull-request-records), the same [authenticated access](#authenticated-access) and destination.
 
 #### 4. Provide Complete Snapshot
 
@@ -131,7 +131,7 @@ The verified delivery-issue relation for a pull request.
 
 #### 1. Add Development Relation
 
-Apply [Access Development Links](#access-development-links) to add the selected issue to the pull request.
+[Access Development Links](#access-development-links) to add the selected issue to the pull request.
 
 #### 2. Require Verified Edit
 
@@ -139,7 +139,7 @@ Stop on a blocker or an unverified edit.
 
 #### 3. Refresh Issue-Link Snapshot
 
-Apply [Fetch Pull Request Issue Links](#fetch-pull-request-issue-links) with [Pull Request Records](#pull-request-records) and [Link-Snapshot Path](#link-snapshot-path) after the edit.
+[Fetch Pull Request Issue Links](#fetch-pull-request-issue-links) with [Pull Request Records](#pull-request-records) and [Link-Snapshot Path](#link-snapshot-path) after the edit.
 
 #### 4. Provide Relation Evidence
 
@@ -179,7 +179,7 @@ Command values follow [owner](#repository).
 
 #### 4. Fetch Plan-Linked Pull Requests
 
-Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that destination and the board issue entries in [Issue Records](#issue-records).
+[Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that destination and the board issue entries in [Issue Records](#issue-records).
 
 #### 5. Report Incomplete Fetch
 
@@ -195,11 +195,11 @@ The current delivery pull requests for one initiative: each one whose title name
 
 #### 1. Fetch Initiative-Prefixed Pull Requests
 
-Apply [Fetch Initiative Pull Requests](#fetch-initiative-pull-requests) for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
+[Fetch Initiative Pull Requests](#fetch-initiative-pull-requests) for the selected initiative in each of the [Selected Repositories](delivery-evidence.md#selected-repositories).
 
 #### 2. Fetch All Plan-Linked Pull Requests
 
-Apply [Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that collection and [Issue Records](#issue-records).
+[Fetch Linked Pull Requests](#fetch-linked-pull-requests) with that collection and [Issue Records](#issue-records).
 
 #### 3. Provide Initiative Pull Collection
 
@@ -253,7 +253,7 @@ One pull request created or updated from supplied content and metadata.
 
 #### 1. Validate Supplied Body
 
-- For a creation or a body change, Apply [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body) to the [Body File](#body-file), as a review body when the [Kind](#kind) is an epic or initiative review.
+- For a creation or a body change, [Validate Pull Request Body](pull-request-body.md#validate-pull-request-body) to the [Body File](#body-file), as a review body when the [Kind](#kind) is an epic or initiative review.
 - On a finding, provide [Failure](#failure) with its [Body Findings](pull-request-body.md#body-findings), publishing nothing.
 
 #### 2. Create Delivery Pull Request
@@ -276,7 +276,7 @@ Command values follow [owner](#repository), [task branch](#head-branch), [base](
 - Supply the review's prefix and name as [title](#title), its review branch as head, its merge target as base, and the populated review [body file](#body-file).
 - `draft` is true, including when the work is already complete.
 
-- For a task, epic or initiative review pull request with a delivery issue, Apply [Link Pull Request to Issue](#link-pull-request-to-issue), meeting [Issue Links](#issue-links).
+- For a task, epic or initiative review pull request with a delivery issue, [Link Pull Request to Issue](#link-pull-request-to-issue), meeting [Issue Links](#issue-links).
 
 - A pull request outside epic delivery targets a long-lived branch. An open stacked pull request targets its long-lived branch once its base merges.
 
@@ -302,7 +302,7 @@ Command values follow [owner](#repository), [body file](#body-file).
 
 #### 4. Read Saved Pull State
 
-Apply [Read Pull Request State](#read-pull-request-state) again.
+[Read Pull Request State](#read-pull-request-state) again.
 
 #### 5. Provide Saved Pull Record
 
@@ -314,23 +314,23 @@ Merges each open task pull request whose [test plan has passed](test-plan.md#pas
 
 #### 1. Confirm Repository and Base
 
-Apply [Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close) for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
+[Confirm Repository Auto-Close](issue.md#confirm-repository-auto-close) for the repository, and confirm the task [Identity](#identity) targets [Base Branch](#base-branch), as [Task Branches](delivery-branches.md#task-branches) names it. An epic base carries no review requirement of its own; carry any applicable target review requirement into [Merge Verified Task Pull](#2-merge-verified-task-pull).
 
 #### 2. Merge Verified Task Pull
 
-- Where its base is an epic base, Apply [Update Epic Base](delivery-branches.md#update-epic-base) with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
-- Apply [Fetch Merge Readiness](#fetch-merge-readiness) for the task pull request and its base.
-- Apply [Merge Delivery Pull Request](#merge-delivery-pull-request) with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
+- Where its base is an epic base, [Update Epic Base](delivery-branches.md#update-epic-base) with the [project checkout](#project-checkout), that base and the epic's [initiative record](#initiative-record).
+- [Fetch Merge Readiness](#fetch-merge-readiness) for the task pull request and its base.
+- [Merge Delivery Pull Request](#merge-delivery-pull-request) with the verified head, target requirements, [Repository Prerequisite](#repository-prerequisite) and passing [Readiness Evidence](#readiness-evidence), without further confirmation.
 - Stop on `human-handoff`, `harness-denial` or an unconfirmed mutation outcome, returning the provided result to the caller.
 
 - Only for `github-refusal`, refresh once:
-  - Apply [Update Task Branch](delivery-branches.md#update-task-branch) with the [unit checkout](#unit-checkout), the task branch and its base.
-  - Apply [Fetch Merge Readiness](#fetch-merge-readiness) again for the updated task head.
-  - Apply [Merge Delivery Pull Request](#merge-delivery-pull-request) once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
+  - [Update Task Branch](delivery-branches.md#update-task-branch) with the [unit checkout](#unit-checkout), the task branch and its base.
+  - [Fetch Merge Readiness](#fetch-merge-readiness) again for the updated task head.
+  - [Merge Delivery Pull Request](#merge-delivery-pull-request) once more with that verified evidence. Continue to confirmation only for `confirmed-merge`; return any other result without another attempt. A conflict or repeated refusal leaves the pull request open with the blocker reported.
 
 #### 3. Confirm Task Merge Result
 
-- Only for `confirmed-merge`, Apply [Read Pull Request State](#read-pull-request-state) to confirm the merged state, head, base and merge commit.
+- Only for `confirmed-merge`, [Read Pull Request State](#read-pull-request-state) to confirm the merged state, head, base and merge commit.
 - Provide [Merge Result](#merge-result), or [Failure](#failure) with the unresolved conflict, refusal or handoff.
 
 ### Fetch Merge Readiness
@@ -339,16 +339,16 @@ The current pull request's readiness against its target requirements and head ch
 
 #### 1. Read Current Pull Head
 
-- Apply [Read Pull Request State](#read-pull-request-state) with the [pull request identity](#identity) and destination `epic-pr.json`.
+- [Read Pull Request State](#read-pull-request-state) with the [pull request identity](#identity) and destination `epic-pr.json`.
 - Retain the literal head SHA and target branch for the evidence calls.
 
 #### 2. Read Current Target Requirements
 
 - For the repository, use [Base Branch](#base-branch) as the [target branch](delivery-branches.md#target-branch), saving protection/rules evidence at [Output Files](#output-files).
 
-- Apply [Fetch Branch Protection](delivery-branches.md#fetch-branch-protection) for [Target Branch](delivery-branches.md#target-branch) in [Repository](delivery-branches.md#repository), using [Output Files](delivery-branches.md#output-files) for the evidence destinations.
+- [Fetch Branch Protection](delivery-branches.md#fetch-branch-protection) for [Target Branch](delivery-branches.md#target-branch) in [Repository](delivery-branches.md#repository), using [Output Files](delivery-branches.md#output-files) for the evidence destinations.
 
-- Apply [Fetch Active Branch Rules](delivery-branches.md#fetch-active-branch-rules) for the same target.
+- [Fetch Active Branch Rules](delivery-branches.md#fetch-active-branch-rules) for the same target.
 
 - Retain [Target Requirements](delivery-branches.md#target-requirements) with both records, or [Failure](delivery-branches.md#failure) when a requirement is unreadable. A protection 404 does not establish the absence of active rules.
 - Carry any unresolved requirement into the readiness result.
@@ -373,12 +373,12 @@ Command values follow [owner](#repository), [head sha](#verified-head), [check r
 `gh api --paginate 'repos/[<owner>](#repository)/[<repo>](#repository)/commits/[<head-sha>](#verified-head)/status?per_page=100' > '[<commit-status-file>](#output-files)'`
 
 - Retain [Head Checks](#head-checks) and [Head Status](#head-status), retaining missing or pending evidence as unresolved [Failure](#failure).
-- Apply [Read Pull Request State](#read-pull-request-state) for reviews with the pull request identity and reviews output path.
+- [Read Pull Request State](#read-pull-request-state) for reviews with the pull request identity and reviews output path.
 - Compare the check-run and status evidence with the target requirements and current reviews. A missing or pending check, blocked merge state or unmet required review leaves readiness unresolved.
 
 #### 4. Confirm Stable Pull Head
 
-- Apply [Read Pull Request State](#read-pull-request-state) again with the same identity and destination.
+- [Read Pull Request State](#read-pull-request-state) again with the same identity and destination.
 - Compare its head with the retained SHA; a changed head requires fresh evidence.
 - Provide [Verified Head](#verified-head), [Target Requirements](#target-requirements) and [Readiness Evidence](#readiness-evidence), retaining unresolved conditions as [Failure](#failure).
 
@@ -388,11 +388,11 @@ An open epic review held in draft while its handoff evidence is unresolved.
 
 #### 1. Mark Open Review Draft
 
-Apply [Read Pull Request State](#read-pull-request-state) for full metadata. For an open ready [pull request](#identity), Apply [Mark Review Draft](#mark-review-draft).
+[Read Pull Request State](#read-pull-request-state) for full metadata. For an open ready [pull request](#identity), [Mark Review Draft](#mark-review-draft).
 
 #### 2. Confirm Review Draft State
 
-Apply [Read Pull Request State](#read-pull-request-state) again with the same identity and provide [Review State](#review-state) with the confirmed draft state, or [Failure](#failure) with the discrepancy.
+[Read Pull Request State](#read-pull-request-state) again with the same identity and provide [Review State](#review-state) with the confirmed draft state, or [Failure](#failure) with the discrepancy.
 
 ### Find Review Pull Request
 

@@ -26,7 +26,7 @@ A new proposals board linked to the supplied repository.
 
 #### 1. Find Proposals Template
 
-Apply [Find Board Template](board.md#find-board-template) under [Board Owner](board.md#board-owner) with the exact [proposals-template title](../configuration.md#proposals-board).
+[Find Board Template](board.md#find-board-template) under [Board Owner](board.md#board-owner) with the exact [proposals-template title](../configuration.md#proposals-board).
 
 #### 2. Select Template Source
 
@@ -34,7 +34,7 @@ Use the provided number as the copy source.
 
 #### 3. Copy Proposals Template
 
-Apply [Copy Board Template](board.md#copy-board-template) with that template number, the owner and the [proposals title](../configuration.md#proposals-board).
+[Copy Board Template](board.md#copy-board-template) with that template number, the owner and the [proposals title](../configuration.md#proposals-board).
 
 #### 4. Retain New Board Number
 
@@ -42,7 +42,7 @@ Retain the new board number. The copy must meet [Proposal Status](proposal.md#pr
 
 #### 5. Link Copied Board
 
-Apply [Link Board to Repository](board.md#link-board-to-repository) with the owner, new board number and [repository](board.md#repository).
+[Link Board to Repository](board.md#link-board-to-repository) with the owner, new board number and [repository](board.md#repository).
 
 #### 6. Provide Linked Board
 

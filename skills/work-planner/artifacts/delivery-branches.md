@@ -10,11 +10,11 @@ The branches a task pull request targets.
 
 #### 1. Read Long-Lived Branches
 
-Apply [Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch), then Apply [List Long-Lived Branches](#list-long-lived-branches) with `--project` set to the checkout.
+[Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch), then [List Long-Lived Branches](#list-long-lived-branches) with `--project` set to the checkout.
 
 #### 2. List Existing Epic Bases
 
-Apply [List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
+[List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
 
 #### 3. Resolve Missing Branch Configuration
 
@@ -30,7 +30,7 @@ Require the caller's confirmed [prerequisite evidence](#prerequisite-evidence) b
 
 - Read each merge target from the [initiative record](#initiative-record).
 - For each base of a [Changed Branches](#changed-branches) long-lived branch that the [List Existing Epic Bases](#2-list-existing-epic-bases) listing lacks, with confirmed [Prerequisite Evidence](#prerequisite-evidence):
-  - Apply [Publish Missing Branch](#publish-missing-branch) in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
+  - [Publish Missing Branch](#publish-missing-branch) in the project checkout with its [merge target](#merge-target) as [source branch](#source-branch), such as `main`, or `i07/main` for an initiative declaring that [initiative branch](#initiative-branches), and the [Epic-Base Name](#epic-base-name) as [new branch](#new-branch), such as `i07/e00/main`, meeting [Epic Bases](#epic-bases).
   - Retain the [Branch Result](#branch-result) or [Failure](#failure) it provides.
 
 #### 6. Provide Prepare Delivery Bases
@@ -43,13 +43,13 @@ One epic base or [initiative branch](#initiative-branches) present on origin, pu
 
 #### 1. Find Destination Branch
 
-Apply [Find Remote Branch](#find-remote-branch) in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
+[Find Remote Branch](#find-remote-branch) in the [project checkout](#project-checkout) with the [new branch](#new-branch); stop on failure.
 
 #### 2. Publish Missing Destination
 
 - Keep a destination the listing names as it stands.
 - For a [Missing Destination](#missing-destination):
-  - Apply [Fetch Remote Branch](#fetch-remote-branch) in the project checkout with the [source branch](#source-branch); stop on failure.
+  - [Fetch Remote Branch](#fetch-remote-branch) in the project checkout with the [source branch](#source-branch); stop on failure.
   - After a successful fetch, publish the delivery branch in the project checkout with that source, the new branch and any required [Prerequisite Evidence](#prerequisite-evidence).
 
 Create a remote epic base or initiative branch from the fetched source branch and provide [Branch Result](#branch-result) to the requester, or [Failure](#failure) if the operation fails.
@@ -75,7 +75,7 @@ Take the [merge target](#merge-target) from the [initiative record](#initiative-
 
 #### 2. Fetch Current Epic Base
 
-Apply [Fetch Remote Branch](#fetch-remote-branch) in the [Project Checkout](#project-checkout) with that epic base; stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the [Project Checkout](#project-checkout) with that epic base; stop on failure.
 
 #### 3. Prepare Epic Base Checkout
 
@@ -93,11 +93,11 @@ Command values follow [worktree path](#worktree-path), [epic base](#epic-base-na
 
 #### 4. Fetch Merge Target
 
-Apply [Fetch Remote Branch](#fetch-remote-branch) in the epic base checkout with the merge target, such as `main` or `i07/main`; stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the epic base checkout with the merge target, such as `main` or `i07/main`; stop on failure.
 
 #### 5. Merge Current Target
 
-Apply [Merge Remote Branch](#merge-remote-branch) in the epic base checkout with the target branch name, such as `main`, to merge `origin/main`. A conflict stops the update, leaves the pull request open and is reported.
+[Merge Remote Branch](#merge-remote-branch) in the epic base checkout with the target branch name, such as `main`, to merge `origin/main`. A conflict stops the update, leaves the pull request open and is reported.
 
 #### 6. Publish Updated Epic Base
 
@@ -119,7 +119,7 @@ The current base merged into a unit's task branch.
 
 #### 1. Fetch Current Task Base
 
-Apply [Fetch Remote Branch](#fetch-remote-branch) in the [unit checkout](#unit-checkout) with [Base Branch](#base-branch), such as `i07/e00/main`.
+[Fetch Remote Branch](#fetch-remote-branch) in the [unit checkout](#unit-checkout) with [Base Branch](#base-branch), such as `i07/e00/main`.
 
 #### 2. Stop on Fetch Failure
 
@@ -127,7 +127,7 @@ Stop on failure.
 
 #### 3. Merge Current Task Base
 
-Apply [Merge Remote Branch](#merge-remote-branch) in the unit checkout with the base name, such as `i07/e00/main`, to merge `origin/i07/e00/main`. A conflict stops the update, leaves the pull request open and is reported.
+[Merge Remote Branch](#merge-remote-branch) in the unit checkout with the base name, such as `i07/e00/main`, to merge `origin/i07/e00/main`. A conflict stops the update, leaves the pull request open and is reported.
 
 #### 4. Publish Updated Task Branch
 
@@ -161,7 +161,7 @@ Command values follow [pull request number](#pull-request-number).
 
 #### 2. Resolve Fetched Review Commit
 
-Apply [Read Checkout Revision](#read-checkout-revision) on the project checkout for `FETCH_HEAD`.
+[Read Checkout Revision](#read-checkout-revision) on the project checkout for `FETCH_HEAD`.
 
 #### 3. Check Verified Head
 
@@ -174,7 +174,7 @@ Take the worktree path from the [pull request number](#pull-request-number), mee
 #### 5. Check Existing Review Worktree
 
 - If that worktree already exists:
-  - Apply [Read Checkout Revision](#read-checkout-revision) in that review checkout for `HEAD`.
+  - [Read Checkout Revision](#read-checkout-revision) in that review checkout for `HEAD`.
   - Read Checkout Status there.
 
 Report branch or detached-HEAD state and tracked and untracked changes in one checkout and provide [Checkout Status](#checkout-status) to the requester, or [Failure](#failure) if the operation fails.
@@ -202,7 +202,7 @@ Command values follow [worktree path](#worktree-path), [head commit](#verified-h
 
 #### 7. Confirm Review Checkout Head
 
-Apply [Read Checkout Revision](#read-checkout-revision) in the selected review checkout for `HEAD` to confirm its commit.
+[Read Checkout Revision](#read-checkout-revision) in the selected review checkout for `HEAD` to confirm its commit.
 
 #### 8. Provide Review Checkout
 
@@ -214,15 +214,15 @@ The configured long-lived branches and existing epic bases.
 
 #### 1. Fetch Tooling Branch
 
-Apply [Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch); stop on failure.
+[Fetch Remote Branch](#fetch-remote-branch) in the [project checkout](#project-checkout) with the [tooling branch](#tooling-branch); stop on failure.
 
 #### 2. Read Declared Branch Names
 
-Apply [List Long-Lived Branches](#list-long-lived-branches) with the supplied [checkout](#project-checkout), retaining unevaluable names with their source.
+[List Long-Lived Branches](#list-long-lived-branches) with the supplied [checkout](#project-checkout), retaining unevaluable names with their source.
 
 #### 3. List Current Epic Bases
 
-Apply [List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
+[List Epic Bases](#list-epic-bases) in the project checkout for [Epic Identity](#epic-identity).
 
 #### 4. Provide Delivery Branches
 

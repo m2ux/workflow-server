@@ -39,7 +39,7 @@ Command values follow [workspace](#workspace), [epic json file](#epic-record), [
 `cd "[<workspace>](#workspace)" && "[<workspace>](#workspace)/scripts/sbx" python3 skills/work-planner/scripts/sync.py '[<epic-json-file>](#epic-record)' --prs '[<pull-request-records-file>](#pull-request-records)' --links '[<issue-link-snapshot-file>](#issue-links)' --initiative '[<initiative-json-file>](#initiative-record)' --fix '[<epic-body-file>](#output-body)'`
 
 - A closed epic is normalized to the current Work Breakdown columns before its tasks are read, using the shared format rules. Ambiguous or unsupported table content is a blocker.
-- For reported table normalization, Apply [Save Tracker Issue](issue.md#save-tracker-issue), fetch the saved epic and repeat the match before returning its evidence.
+- For reported table normalization, [Save Tracker Issue](issue.md#save-tracker-issue), fetch the saved epic and repeat the match before returning its evidence.
 
 #### 2. Provide Delivery Findings
 
@@ -51,7 +51,7 @@ The epic's eligibility for integration from current delivery and criterion evide
 
 #### 1. Inspect Current Delivery
 
-Apply [Inspect Epic Delivery](#inspect-epic-delivery) for the selected epic and its [initiative record](#initiative-record).
+[Inspect Epic Delivery](#inspect-epic-delivery) for the selected epic and its [initiative record](#initiative-record).
 
 #### 2. Confirm Integration Conditions
 

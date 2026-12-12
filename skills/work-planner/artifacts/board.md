@@ -30,7 +30,7 @@ One issue's membership and initial status.
 
 #### 1. Read Status Options
 
-Apply [Fetch Board Fields](#fetch-board-fields) for the Status options at [Board Coordinates](#board-coordinates), using the supplied issue identity.
+[Fetch Board Fields](#fetch-board-fields) for the Status options at [Board Coordinates](#board-coordinates), using the supplied issue identity.
 
 #### 2. Add Supplied Issue
 
@@ -54,7 +54,7 @@ Command values follow [owner](#board-owner), [board number](#board-coordinates),
 
 #### 4. Read Saved Item
 
-Apply [Fetch Board Item](#fetch-board-item) for the saved item.
+[Fetch Board Item](#fetch-board-item) for the saved item.
 
 #### 5. Provide Place Issue on Board
 
@@ -92,11 +92,11 @@ One board's field definitions and requested item state.
 
 #### 1. Read Board Fields
 
-Apply [Fetch Board Fields](#fetch-board-fields) for [Board Coordinates](#board-coordinates), saving the records at [Output Files](#output-files).
+[Fetch Board Fields](#fetch-board-fields) for [Board Coordinates](#board-coordinates), saving the records at [Output Files](#output-files).
 
 #### 2. Read Requested Item
 
-When [Optional Item](#optional-item) requests a single item for write confirmation, Apply [Fetch Board Item](#fetch-board-item). A list snapshot may lag a write.
+When [Optional Item](#optional-item) requests a single item for write confirmation, [Fetch Board Item](#fetch-board-item). A list snapshot may lag a write.
 
 #### 3. Provide Current Configuration
 

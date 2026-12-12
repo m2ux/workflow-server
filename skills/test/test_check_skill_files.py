@@ -2108,6 +2108,25 @@ Keep the refreshed inventory.
                 self.inventory.write_text(document.replace(command, wrapper))
                 self.assertIn('command span required', self.kinds())
 
+    def test_operation_link_supplies_the_action_in_a_command_span_model(self):
+        model = json.loads(json.dumps(self.MODEL))
+        model['artifacts']['commands'] = 'span'
+        del model['artifacts']['calls']
+        del model['artifacts']['link_roles']
+        self.declare(model)
+        source = ('# Inventory\n\n## Operations\n\n### Read Inventory\n\n'
+                  '#### 1. Fetch Page\n\n[Fetch Inventory Page](#fetch-inventory-page).\n\n'
+                  '### Fetch Inventory Page\n\n`inventory_fetch`\n\n## Fields\n\n'
+                  '### Page\n\nThe returned inventory page.\n')
+        self.inventory.write_text(source)
+        self.assertEqual(self.findings(), [])
+        step_call = source.replace('### Fetch Inventory Page', '#### 2. Fetch Inventory Page').replace(
+            '](#fetch-inventory-page)', '](#2-fetch-inventory-page)')
+        for prefix in ('', 'Check the evidence. '):
+            with self.subTest(prefix=prefix):
+                self.inventory.write_text(step_call.replace('[Fetch Inventory Page]', prefix + '[Fetch Inventory Page]'))
+                self.assertIn('operation call verb', self.kinds())
+
     def test_a_fenced_markdown_template_is_specimen_text(self):
         self.replace(self.inventory, 'Fetch the requested page using [Limit](#limit "○").',
                      'Fetch the requested page using [Limit](#limit "○").\n\n' + FENCE + 'markdown\n<big><pre>\n[**missing**](#absent)\n' + FENCE)

@@ -277,9 +277,9 @@ class BoardDeliveryCallers(unittest.TestCase):
     def test_dispatch_and_review_statuses_come_from_board_status_and_are_read_back(self):
         found = operations(DELIVERY)
         self.assertEqual(set(found), {'Record Epic Review', 'Record Dispatch Status'})
-        self.assertIn('Apply [Compute Dispatch Status](board-status.md#compute-dispatch-status)',
+        self.assertIn('[Compute Dispatch Status](board-status.md#compute-dispatch-status)',
                       found['Record Dispatch Status'])
-        self.assertIn('Apply [Record Dispatch Status](#record-dispatch-status)', found['Record Epic Review'])
+        self.assertIn('[Record Dispatch Status](#record-dispatch-status)', found['Record Epic Review'])
         for name, body in found.items():
             with self.subTest(operation=name):
                 self.assertIn('(board.md#read-board-configuration)', body)

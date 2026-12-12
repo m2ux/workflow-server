@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / 'scripts'))
 import check_skill_files as checker
-from test_kind_operations import KIND, registration, registration_lines, selections
+from test_kind_operations import CALL, KIND, registration, registration_lines, selections
 
 
 def executable_scripts(paths):
@@ -285,10 +285,9 @@ Run [Run Selected Tool](#run-selected-tool).
 
 
 SYNC_EPIC_CALL = re.compile(
-    r'\b[Aa]pply\s+\[Sync Epic\]\(')
+    r'(?:^\s*(?:-\s+)?|[,:;.!?]\s+|\b(?:then|and|or)\s+)\[Sync Epic\]\(')
 
 
-CALL_LINK = re.compile(r'\b(?:Apply|Follow|Run) \[[^\]]*\]\(([^)\s]*)\)')
 # The field links naming the inputs an initiative branch is read from.
 INITIATIVE_FIELDS = ('#initiative-record', '#pull-request-records')
 # A call scoped to a hot-fix or a task issue reaches no initiative, so it names no initiative input.
@@ -316,7 +315,7 @@ def callables():
 
 def calls(path, line):
     """The (file, anchor) each call link on a line reaches."""
-    for target in CALL_LINK.findall(line):
+    for _, target in CALL.findall(line):
         file, _, anchor = target.partition('#')
         yield Path(file).name if file else path.name, anchor
 
@@ -425,7 +424,7 @@ class EpicDeliveryCallers(unittest.TestCase):
             if 'test' in path.relative_to(ROOT).parts:
                 continue
             for number, line in enumerate(path.read_text().splitlines(), 1):
-                if re.search(r'Apply \[Sync Initiative\]\(', line):
+                if any(name == 'Sync Initiative' for name, _ in CALL.findall(line)):
                     found.append((f'{path.relative_to(ROOT)}:{number}', line))
         self.assertTrue(found)
         for where, line in found:
@@ -457,7 +456,7 @@ class EpicDeliveryCallers(unittest.TestCase):
             self.assertIsNone(SYNC_EPIC_CALL.search(
                 f'{verb} [Sync Epic](x.md) with the saved epic.'))
         self.assertIsNotNone(SYNC_EPIC_CALL.search(
-            'Apply [Sync Epic](x.md) with the saved epic bases.'))
+            '[Sync Epic](x.md) with the saved epic bases.'))
 
 
 WORK_PRIORITY = ROOT / 'artifacts' / 'work-priority.md'

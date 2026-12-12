@@ -11,10 +11,10 @@ One issue body populated to its kind's template, providing the [Body](issue-body
 #### 1. Select Population Route
 
 - Use the [Operation Inputs](#operation-inputs): the body's scope, evidence and design, any current body and the output path, for the [Item Work Kind](#item-work-kind).
-- For an initiative, Apply [Populate Initiative Issue Body](initiative-issue-body.md#populate-initiative-issue-body) with them.
-- For an epic, Apply [Populate Epic Issue Body](epic-issue-body.md#populate-epic-issue-body) with them.
-- For a standalone issue, Apply [Populate Standalone Body](standalone-body.md#populate-standalone-body) with them.
-- For a hot-fix, Apply [Populate Hot-fix Body](hotfix-body.md#populate-hot-fix-body) with them.
+- For an initiative, [Populate Initiative Issue Body](initiative-issue-body.md#populate-initiative-issue-body) with them.
+- For an epic, [Populate Epic Issue Body](epic-issue-body.md#populate-epic-issue-body) with them.
+- For a standalone issue, [Populate Standalone Body](standalone-body.md#populate-standalone-body) with them.
+- For a hot-fix, [Populate Hot-fix Body](hotfix-body.md#populate-hot-fix-body) with them.
 - For any other kind, populate the template its body artifact's Fields state from them, meeting [Body](issue-body.md#body), at the output path.
 - Provide the populated body.
 
@@ -25,10 +25,10 @@ One issue body checked against its kind's template and conditions, providing [Fo
 #### 1. Select Validation Route
 
 - Use the [Operation Inputs](#operation-inputs): the issue record, its fetched related context, the project checkouts whose declarations the kind's checks read and the output files, for the [Item Work Kind](#item-work-kind).
-- For a proposal, Apply [Validate Proposal Body](proposal-body.md#validate-proposal-body) with them.
-- For an initiative, Apply [Validate Initiative Body](initiative-issue-body.md#validate-initiative-body) with them.
-- For an epic, Apply [Validate Epic Body](epic-issue-body.md#validate-epic-body) with them.
-- For any other kind, Apply [Validate Issue Body](issue-body.md#validate-issue-body) with them and the [kind conditions](issue-body.md#kind-conditions) its body artifact's Fields state.
+- For a proposal, [Validate Proposal Body](proposal-body.md#validate-proposal-body) with them.
+- For an initiative, [Validate Initiative Body](initiative-issue-body.md#validate-initiative-body) with them.
+- For an epic, [Validate Epic Body](epic-issue-body.md#validate-epic-body) with them.
+- For any other kind, [Validate Issue Body](issue-body.md#validate-issue-body) with them and the [kind conditions](issue-body.md#kind-conditions) its body artifact's Fields state.
 - Provide the findings and corrected body the applied operation provides.
 
 ## Fields

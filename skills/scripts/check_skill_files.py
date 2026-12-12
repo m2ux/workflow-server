@@ -821,7 +821,7 @@ def heading_model(path, lines, fenced, headings, entry):
         yield from html_commands(path, lines, fenced, headings, entry, specs, inside)
     elif entry.get('commands') == 'span':
         yield from span_commands(path, lines, fenced, headings, entry, inside)
-    if entry.get('calls'):
+    if entry.get('calls') or entry.get('commands') == 'span':
         yield from operation_calls(path, lines, fenced, headings, entry,
                                    procedure_spans(lines, fenced, headings, entry))
 
@@ -937,10 +937,7 @@ def html_commands(path, lines, fenced, headings, entry, specs, inside):
 
 
 def operation_calls(path, lines, fenced, headings, entry, inside):
-    """The declared routing verb on an actual operation call, excluding field
-    citations and the text of an operation specification, which names what it
-    links without calling it. A command specification standing as an
-    operation is applied, wherever it stands."""
+    """Check actual calls in steps, allowing command-span operations to supply the action."""
     commands = scan_blocks(lines).html_lines
     held = operation_lines(lines, headings, entry)
     for index, line in enumerate(lines):
@@ -948,14 +945,17 @@ def operation_calls(path, lines, fenced, headings, entry, inside):
             continue
         text = CODE_SPAN.sub('', line)
         for match in LINK.finditer(text):
+            before = text[:match.start()]
+            if entry.get('commands') == 'span':
+                if (re.search(r'(?:^\s*(?:-\s+)?|[,:;.!?]\s+|\b(?:then|and|or|Apply|Follow|Run)\s+)$', before)
+                        and step_command(path, match[1])):
+                    yield index, 'operation call verb', f'{match[0]} names a step command; give shared commands an operation'
+                    continue
+                if not entry.get('calls'):
+                    continue
             name, _, fragment = match[1].partition('#')
             destination = (path.parent / name).resolve() if name else path
             command = command_target(path, match[1])
-            before = text[:match.start()]
-            if (entry.get('commands') == 'span' and command and re.search(r'\b(?:Apply|Follow|Run)\s+$', before)
-                    and step_command(path, match[1])):
-                yield index, 'operation call verb', f'{match[0]} names a step command; give shared commands an operation'
-                continue
             verb = 'Apply' if command else entry['calls'].get(destination.parent.name)
             if not verb or not destination.is_file():
                 continue
