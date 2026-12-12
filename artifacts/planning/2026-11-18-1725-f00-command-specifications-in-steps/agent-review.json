@@ -153,5 +153,37 @@
         "evidence": "https://github.com/m2ux/workflow-server/commit/55018abd54a8f1cbb9e09188407df7d056f24c99"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1731",
+    "base": "76ee5efb880d44c0509476f692f4b8ab6fa151e4",
+    "base_ref": "workspace",
+    "head": "f37375abe01197ac8ae999d421b0bc9a2edaea31",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/agent-review.json",
+    "reviewer": "Codex independent F00 delivery reviewer",
+    "reviewed_at": "2026-12-12",
+    "scope": "Reviewed the follow-up from 55018abd5. Compared every changed Work Planner prose document's routing destinations and inspected command and protocol call sites for direct verb-led actions. Rechecked the epic integration prerequisite and fresh read, direct links after sentence punctuation, and explicit routing rules in the standalone command model. The focused shared checker case and all 16 merge-outcome cases passed.",
+    "criteria": "AC1 and AC3 accept verb-led operation links without a prefix. AC2 and AC4 retain their checked scope.",
+    "validation": "307 shared tests; 1279 Work Planner tests with one skip; 69 scoped files with no findings. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/test-results.md#linked-operation-validation",
+    "findings": [
+      {
+        "description": "One integration step joined its readiness prerequisite and live pull-request read as apparent objects of the same verb.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/f37375abe01197ac8ae999d421b0bc9a2edaea31"
+      },
+      {
+        "description": "A direct link after sentence punctuation could escape the checker and the merge-route test fixture.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/f37375abe01197ac8ae999d421b0bc9a2edaea31"
+      },
+      {
+        "description": "A skill that explicitly declares a routing map together with standalone commands could lose its declared routing checks.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/f37375abe01197ac8ae999d421b0bc9a2edaea31"
+      }
+    ]
   }
 ]

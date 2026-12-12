@@ -51,3 +51,11 @@ Reviewed revision [`55018abd54a8`](https://github.com/m2ux/workflow-server/commi
 | T2 · Skill tree check | 88 files checked. All 45 findings belong to the existing workflow-canon exclusion. |
 | T3 · Work Planner suite and command comparison | 1279 run, 1 skipped. All 120 Work Planner commands retain their shell syntax and Markdown argument destinations after normalization. |
 | T4 · Work Planner and Server in the Loop skill-file check | 69 files checked, 0 findings. Three Loop commands use standalone code spans in their original steps. |
+
+## Linked Operation Validation
+
+Reviewed revision [`f37375abe011`](https://github.com/m2ux/workflow-server/commit/f37375abe01197ac8ae999d421b0bc9a2edaea31) against `workspace` at `76ee5efb880d`. The [standalone command validation](#standalone-command-validation) continues to describe the command format.
+
+- Shared skill suite passed. The new case accepts a direct operation link and rejects a call to a step’s own command.
+- Work Planner suite passed with one skip. Focused checks cover plan publication, merge boundaries, initiative inputs and dispatch routing.
+- Skill-file check reported zero findings across 69 scoped files. The link and command comparison preserved destinations, order and command text across 38 Work Planner documents.
