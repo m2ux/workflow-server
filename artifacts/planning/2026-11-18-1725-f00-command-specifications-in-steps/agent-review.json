@@ -127,5 +127,31 @@
     "criteria": "AC1: skills/guidelines.md Commands rules write a single step's command in the step and make shared ones operations, with no Commands section; shared suite passes. AC2: test_a_commands_section_is_reported_wherever_it_stands and test_a_specifications_key_is_refused; the check over skills/ reports Commands sections in workflow-canon alone. AC3: every work-planner specification stands in its step or an operation its steps Apply, with its contract links; the work-planner suite and the check over it pass. AC4: the check reports no finding for server-in-the-loop, and the vendored gitnexus skills stand outside it by the rule skills/guidelines.md states.",
     "validation": "At 97c5e56d5: check_skill_files.py over skills/server-in-the-loop reports 3 files checked, 0 findings. The change touches no script, test or other skill.",
     "findings": []
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1731",
+    "base": "76ee5efb880d44c0509476f692f4b8ab6fa151e4",
+    "base_ref": "workspace",
+    "head": "55018abd54a8f1cbb9e09188407df7d056f24c99",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/agent-review.json",
+    "reviewer": "Codex independent F00 delivery reviewer",
+    "reviewed_at": "2026-12-12",
+    "scope": "Reviewed standalone command discovery, placement, argument links, interface evidence and the Server in the Loop migration. Compared workspace and candidate commands in eleven delivery artifacts affected by merge conflicts and traced initiative source selection, epic sync inputs and review pull request head and base bindings. Rechecked the multiline and unlinked placeholder corrections with the shared regression test. Live sidecar execution was outside the review scope.",
+    "criteria": "AC1–AC4 verified in the shared rules, checker tests, command comparison and Work Planner and Server in the Loop checks.",
+    "validation": "306 shared tests passed; 1279 Work Planner tests run with 1 skipped; 69 scoped files with zero findings. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-11-18-1725-f00-command-specifications-in-steps/test-results.md#standalone-command-validation",
+    "findings": [
+      {
+        "description": "A multiline single-backtick command could disappear from command discovery without a finding.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/55018abd54a8f1cbb9e09188407df7d056f24c99"
+      },
+      {
+        "description": "An argument could lose its Markdown field link and pass validation while its prose reference remained present.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/commit/55018abd54a8f1cbb9e09188407df7d056f24c99"
+      }
+    ]
   }
 ]

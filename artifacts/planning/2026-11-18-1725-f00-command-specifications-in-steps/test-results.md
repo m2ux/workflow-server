@@ -40,3 +40,14 @@ At fbecce7d8:
 - skills/guidelines.md Files > **Vendored.** states that the gitnexus skills under `skills/gitnexus/` stand outside the guidelines and the shared check. A run over skills/ checks none of their files, and naming `skills/gitnexus/gitnexus-cli` checks 0 files, as `test_a_vendored_skill_stands_outside_the_check` shows.
 
 Covers AC4.
+
+## Standalone Command Validation
+
+Reviewed revision [`55018abd54a8`](https://github.com/m2ux/workflow-server/commit/55018abd54a8f1cbb9e09188407df7d056f24c99) against `workspace` at `76ee5efb880d`.
+
+| Test | Result |
+| --- | --- |
+| T1 · Shared skill tests | 306 passed. The standalone-command case checks linked arguments, matching prose, former HTML and shell wrappers, and role titles. |
+| T2 · Skill tree check | 88 files checked. All 45 findings belong to the existing workflow-canon exclusion. |
+| T3 · Work Planner suite and command comparison | 1279 run, 1 skipped. All 120 Work Planner commands retain their shell syntax and Markdown argument destinations after normalization. |
+| T4 · Work Planner and Server in the Loop skill-file check | 69 files checked, 0 findings. Three Loop commands use standalone code spans in their original steps. |
