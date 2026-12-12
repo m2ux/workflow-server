@@ -1,0 +1,7 @@
+[
+  "workspace:skills/work-planner/artifacts/lane.md",
+  "workspace:skills/work-planner/scripts/deliver.py",
+  "workspace:skills/work-planner/scripts/lane.py",
+  "workspace:skills/work-planner/test/test_deliver.py",
+  "workspace:skills/work-planner/test/test_lane.py"
+]
