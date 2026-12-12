@@ -70,7 +70,7 @@ def admits(lane: str | None, requested: str | None) -> bool:
     """Whether a valid unit lane is admitted by the supplied request."""
     if requested is not None and not is_index(requested):
         raise ValueError('requested lane must be a bare decimal index')
-    return lane is None or lane == requested
+    return requested is None or lane is None or lane == requested
 
 
 def label(lane: str | None) -> str:

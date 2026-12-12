@@ -20,7 +20,7 @@ The run the user requests for one theme board.
 
 - Record the user's requested board, initiative, epic or unit boundary and requested lane as the [run authorization](../artifacts/dispatch-batch.md#authorization).
 
-- Take the optional lane index afresh from this request, following [Admission](../artifacts/lane.md#admission); a request naming none supplies none.
+- Take this request's optional [lane index](../artifacts/lane.md#requested-index) and apply [Admission](../artifacts/lane.md#admission).
 - An explicit delivery request supplies that authorization; retain any narrower scope already established in this session.
 - Resolve a missing scope decision through the [Interview](../guidelines.md#modes) before starting work.
 - Authorization covers successive eligible units within that boundary. Expanding it requires a new user decision.

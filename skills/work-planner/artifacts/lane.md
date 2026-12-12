@@ -79,7 +79,7 @@ The complete supplied unit task ids as a comma-separated list.
 
 ### Requested Index
 
-The optional lane index named by the request; absence selects an unlaned request.
+The optional [Index](#index) supplied to [Admission](#admission).
 
 ### Assignment Read Result
 
@@ -105,4 +105,4 @@ Every member of a unit carries the same index, or every member is unlaned. Missi
 
 ### Admission
 
-A request naming an index admits free units with that index and unlaned units. A request naming none admits only unlaned units. Malformed or inconsistent assignments admit no unit. Availability and [priority](work-priority.md#execution-order) are supplied by the caller; lane admission applies to free units and leaves other findings visible. A unit without task rows is unlaned.
+A request without an index admits all free units. A request naming an index admits free units with that index and unlaned units. Malformed or inconsistent assignments admit no unit. Lane admission preserves the caller's [priority order](work-priority.md#execution-order) and leaves other findings visible. A unit without task rows is unlaned.
