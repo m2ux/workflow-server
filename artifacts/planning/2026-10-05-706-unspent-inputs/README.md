@@ -21,6 +21,7 @@ This epic gives each of those inputs a source in the families that are still edi
 | [W05](w05.md) | The github, atlassian and git library contracts |
 | [W06](w06.md) | Prism's target content |
 | [W07](w07.md) | The guard in the standard sweep |
+| [W07 inventory](w07.files.json) | Exact branch-qualified files |
 
 ## Links
 

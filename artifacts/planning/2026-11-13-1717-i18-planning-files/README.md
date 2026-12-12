@@ -21,10 +21,15 @@ It matters because a record's rules sit in three files with other subjects, and 
 | [I18 body](bodies/i18.md) | The initiative body |
 | [E00 body](bodies/e00.md) | The Record Ownership epic body |
 | [E00 W01](e00/w01.md) | Engineering Branch owns where records land |
+| [E00 W01 inventory](e00/w01.files.json) | Exact branch-qualified files |
 | [E00 W02](e00/w02.md) | Planning Record holds the general record |
+| [E00 W02 inventory](e00/w02.files.json) | Exact branch-qualified files |
 | [E00 W03](e00/w03.md) | Plan-side owners define their record files |
+| [E00 W03 inventory](e00/w03.files.json) | Exact branch-qualified files |
 | [E00 W04](e00/w04.md) | Layout check gates a new record |
+| [E00 W04 inventory](e00/w04.files.json) | Exact branch-qualified files |
 | [E00 W05](e00/w05.md) | Delivery-side owners define their record files |
+| [E00 W05 inventory](e00/w05.files.json) | Exact branch-qualified files |
 
 ## Links
 

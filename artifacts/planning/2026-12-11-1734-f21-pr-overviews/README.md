@@ -13,6 +13,7 @@ Review overviews describe the integrated result. A merge that changes that resul
 | Artifact | What it holds |
 | --- | --- |
 | [Work item](f21.md) | Scope, target file and checks. |
+| [Work item inventory](f21.files.json) | Exact branch-qualified files |
 | [Overview specimens](overview-specimens.md) | Four examples with review notes on depth and structure. |
 | [Validation](validation.md) | Criterion evidence, caller audit and check results. |
 | [Agent review](agent-review.json) | Findings and validation bound to the proposed revision. |

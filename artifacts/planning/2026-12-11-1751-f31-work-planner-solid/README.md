@@ -13,6 +13,7 @@ A SOLID audit of the skill found nine structural defects in `workspace`: rules w
 | Artifact | What it holds |
 | --- | --- |
 | [F31 work item](f31.md) | Declared files, design and test plan |
+| [F31 work item inventory](f31.files.json) | Exact branch-qualified files |
 | [Agent Review](agent-review.json) | Exact-head review of PR #1753, its fixed findings and exclusions |
 | [Validation](validation.md) | Tested revision and each test plan row's result |
 | [Focused Results](focused.txt) | The criterion tests' verbose output |
