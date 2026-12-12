@@ -7,7 +7,7 @@
 | workflow-server | 8 | 122 | [Engineering commit](https://github.com/m2ux/workflow-server/commit/960da90570dd668cfcf829e9dc649f4dc58daefd) |
 | prosiform-skills | 28 | 28 | [Engineering commit](https://github.com/m2ux/prosiform-skills/commit/c5961bf7bb5d4b118a65f3960e2e8d33dc2ba4e5) |
 
-The baseline Work Planner reader returned the same ordered inventory for each of these work items as its companion JSON. Each planning README links its inventories. The cutover publishes the inventories before the reader changes and removes the opening declarations after the reader lands.
+The baseline Work Planner reader returned the same ordered inventory for each of these work items as its companion JSON. Each planning README links its inventories. The published cutover removed the opening declarations after the reader landed. All 36 work items start with Overview, preserve their narrative, and read successfully through the merged reader. [workflow-server cutover](https://github.com/m2ux/workflow-server/commit/de7e7196574c42b525e096477d22c4b49566ba24), [prosiform-skills cutover](https://github.com/m2ux/prosiform-skills/commit/75f5ecd8ed4c2bd64d3b48df404689a43a851a63)
 
 Fifteen linked work items on two older open epics have no original declaration. The baseline reader reports no files for those rows. See [Work Package Modes](https://github.com/m2ux/workflow-server/issues/1126) and [Harness Parity](https://github.com/m2ux/workflow-server/issues/1301).
 

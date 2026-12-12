@@ -62,3 +62,9 @@ Independent read-only review of the complete diff, then of each fix round, to a 
 **Pass 2.** A blank first Open Questions section masked questions in a later section. The board readiness fixture reproduced the regression before the fix. The shared predicate examines every matching section. The hot-fix validator also reproduced the original rejection after the fix, and the acceptance-criteria reader still uses its first section.
 
 **Pass 3.** At `1a068f377599eb3846bcb45f1febb51c4ca5485e`, the full Work Planner suite ran 1,309 tests with one opt-in live test skipped. All 314 shared skill tests passed. The scoped checker reported zero findings across 68 files. Repository-wide checking reported the same 16 Workflow Canon findings as the base. GitNexus confirmed the four direct Open Questions call sites in board, hot-fix and sync. The review covered the full diff and found no open issue against the current target.
+
+## Integration after F21, F22 and F28
+
+The `workspace` tree at `cf5817b3f8c08a8565c6113f5015343f38966a2f` matched the tested integration preview exactly. The resolved PR head `e839f9c13a97e25df2150097894d2eceabd23f0f` uses that live commit as a parent and matches the preview's conflict-free tree. The merge keeps F21's PR guidance, F22's file inventory and release checks, and F28's lane filter in the F31 module and document structure.
+
+The Work Planner suite ran 1,319 tests at the resolved head with one optional live test skipped. All 314 shared skill tests passed. The scoped skill check found zero findings across 68 files. The plan inventory matches the PR's 78 changed files against the live target.

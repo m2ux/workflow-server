@@ -74,5 +74,25 @@
         "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#review-and-fixes"
       }
     ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1753",
+    "head": "e839f9c13a97e25df2150097894d2eceabd23f0f",
+    "base": "cf5817b3f8c08a8565c6113f5015343f38966a2f",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/agent-review.json",
+    "reviewer": "Codex delivery coordinator",
+    "reviewed_at": "2026-12-12",
+    "scope": "Reviewed the seven conflicts created by the F22 and F28 merges, plus the F21 authoring change already present in the target. Compared the live target and resolved source trees to the tested preview, checked the shared lane and inventory readers, and ran the merged-head suites.",
+    "criteria": "AC1–AC6 hold at the resolved revision. File inventories feed dependency checking, release and delivery. The shared lane predicate admits every free eligible unit when the request omits a lane. Code and docs use the F31 operation and module owners.",
+    "validation": "1,319 Work Planner tests with one optional live test skipped. All 314 shared skill tests passed. The scoped checker passed 68 files. https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#integration-after-f21-f22-and-f28",
+    "findings": [
+      {
+        "description": "F31 overlapped with merged changes to inventory loading, lane selection and their authoring contracts. The merge keeps the merged behavior at the shared F31 owners.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-11-1751-f31-work-planner-solid/validation.md#integration-after-f21-f22-and-f28"
+      }
+    ]
   }
 ]
