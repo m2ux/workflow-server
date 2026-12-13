@@ -18,25 +18,32 @@ TRACKER = r'''import json, sys
 state_file = sys.argv[0] + '.json'
 state = json.load(open(state_file))
 args = sys.argv[1:]
-call = 'patch' if '--method' in args else 'fetch'
+ISSUE = 'repos/o/r/issues/943'
+if args == ['api', ISSUE]:
+    call = 'fetch'
+elif (len(args) == 8 and args[:4] == ['api', '--method', 'PATCH', ISSUE] and args[4] == '-F'
+        and args[5].startswith('body=@') and args[6:] == ['--jq', '.number']):
+    call = 'patch'
+else:
+    sys.stderr.write('unexpected gh call: ' + ' '.join(args))
+    sys.exit(2)
 if state['fail'] == call:
     sys.stderr.write('HTTP 502: Bad Gateway')
     sys.exit(1)
-if args[-1 if call == 'fetch' else 3] != 'repos/o/r/issues/943':
-    sys.stderr.write('HTTP 404: Not Found')
-    sys.exit(1)
 if call == 'patch':
-    state['body'] = open(args[args.index('-F') + 1].split('@', 1)[1]).read()
+    state['body'] = open(args[5].split('@', 1)[1]).read()
     state['patches'] += 1
     json.dump(state, open(state_file, 'w'))
     print(943)
 else:
-    print(json.dumps({'number': 943, 'body': state['body']}))
+    print(state['reply'] if 'reply' in state else json.dumps({'number': state['number'], 'body': state['body']}))
 '''
 
 
 class PatchBody(unittest.TestCase):
-    def run_patch(self, held: str, read: str, fail: str = '') -> tuple[subprocess.CompletedProcess, dict]:
+    def run_patch(self, held: str, read: str | None, fail: str = '', number: int = 943,
+                  reply: str | None = None, body_file: bool = True,
+                  raw: bytes | None = None) -> tuple[subprocess.CompletedProcess, dict]:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             gh = root / 'bin' / 'gh'
@@ -44,10 +51,17 @@ class PatchBody(unittest.TestCase):
             gh.write_text(f'#!{sys.executable}\n' + TRACKER)
             gh.chmod(0o755)
             state = Path(f'{gh}.json')
-            state.write_text(json.dumps({'body': held, 'fail': fail, 'patches': 0}))
+            held_state = {'body': held, 'number': 943, 'fail': fail, 'patches': 0}
+            if reply is not None:
+                held_state['reply'] = reply
+            state.write_text(json.dumps(held_state))
             record, body = root / 'issue-943.json', root / 'body.md'
-            record.write_text(json.dumps({'number': 943, 'body': read}))
-            body.write_text('The new body.\n')
+            if raw is not None:
+                record.write_bytes(raw)
+            elif read is not None:
+                record.write_text(json.dumps({'number': number, 'body': read}))
+            if body_file:
+                body.write_text('The new body.\n')
             env = {**os.environ, 'PATH': f'{gh.parent}{os.pathsep}{os.environ["PATH"]}',
                    'PYTHONDONTWRITEBYTECODE': '1'}
             done = subprocess.run([sys.executable, str(SCRIPTS / 'patch-body.py'), '--issue', 'o/r#943',
@@ -83,6 +97,36 @@ class PatchBody(unittest.TestCase):
         done, _ = self.run_patch('The read body.\n', 'The read body.\n', fail='patch')
         self.assertEqual(done.returncode, 1)
         self.assertIn('failed: patch: HTTP 502', done.stderr)
+
+    def test_a_missing_read_record_writes_nothing(self):
+        done, state = self.run_patch('The read body.\n', None)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('failed: read:', done.stderr)
+        self.assertEqual(state['patches'], 0)
+
+    def test_a_record_that_is_no_text_writes_nothing(self):
+        done, state = self.run_patch('The read body.\n', None, raw=b'\xff\xfe{')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('failed: read:', done.stderr)
+        self.assertEqual(state['patches'], 0)
+
+    def test_a_record_of_another_issue_writes_nothing(self):
+        done, state = self.run_patch('The read body.\n', 'The read body.\n', number=944)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('failed: read: not the record of issue #943', done.stderr)
+        self.assertEqual(state['patches'], 0)
+
+    def test_a_fetch_reply_that_is_no_record_writes_nothing(self):
+        done, state = self.run_patch('The read body.\n', 'The read body.\n', reply='<html>Unicorn</html>')
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('failed: fetch: not an issue record', done.stderr)
+        self.assertEqual(state['patches'], 0)
+
+    def test_a_missing_body_file_writes_nothing(self):
+        done, state = self.run_patch('The read body.\n', 'The read body.\n', body_file=False)
+        self.assertEqual(done.returncode, 1)
+        self.assertIn('failed: body: no file at', done.stderr)
+        self.assertEqual(state['patches'], 0)
 
 
 if __name__ == '__main__':

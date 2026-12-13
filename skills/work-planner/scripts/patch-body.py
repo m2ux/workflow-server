@@ -10,8 +10,9 @@ aside. A write landing between that fetch and the patch is not seen.
 
 Exit 0 prints the patched issue's number. Exit 1 prints `changed:` naming the issue and the record it no
 longer matches, so the caller reads the issue again and derives the change from what it holds, or
-`failed:` with the step and the tracker's error. The script calls `gh` itself, so it runs where `gh`
-reaches the tracker.
+`failed:` with the step and its error: a body file that is absent, a record that is unreadable, not
+JSON, or of another issue, or the tracker's error. Neither writes anything. Exit 2 is a malformed
+argument. The script calls `gh` itself, so it runs where `gh` reaches the tracker.
 """
 import argparse
 import json
@@ -42,6 +43,17 @@ def gh(step: str, *args: str) -> str:
     return out.stdout
 
 
+def record(step: str, text: str, number: int) -> dict:
+    """An issue record read as JSON, which must be the record of the issue at number."""
+    try:
+        found = json.loads(text)
+    except json.JSONDecodeError as error:
+        sys.exit(f'failed: {step}: not an issue record: {error}')
+    if not isinstance(found, dict) or found.get('number') != number:
+        sys.exit(f'failed: {step}: not the record of issue #{number}')
+    return found
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n', 1)[0])
     parser.add_argument('--issue', type=subject, required=True, help='the issue, as owner/repo#number')
@@ -49,8 +61,14 @@ def main() -> int:
     parser.add_argument('--body', required=True, help='the complete body to write')
     args = parser.parse_args()
     (repo, number), path = args.issue, f'repos/{args.issue[0]}/issues/{args.issue[1]}'
-    read = body_of(json.loads(Path(args.read).read_text()))
-    current = body_of(json.loads(gh('fetch', path)))
+    if not Path(args.body).is_file():
+        sys.exit(f'failed: body: no file at {args.body}')
+    try:
+        held = Path(args.read).read_text()
+    except (OSError, UnicodeDecodeError) as error:
+        sys.exit(f'failed: read: {error}')
+    read = body_of(record('read', held, number))
+    current = body_of(record('fetch', gh('fetch', path), number))
     if current != read:
         print(f'changed: {repo}#{number} has changed since {args.read} was read; '
               'read it again and derive the change from what it holds')
