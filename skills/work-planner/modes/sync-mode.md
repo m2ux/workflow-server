@@ -101,6 +101,8 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
     - [Fetch Pull Request Issue Links](../artifacts/pull-request.md#fetch-pull-request-issue-links) again.
   - **Note.**
     - Link the pull request as in [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks).
+  - **Unconverted.**
+    - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the linked issue's title prefix and type label as task [Titles](../artifacts/task-body.md#titles) state for its row.
   - **Unplaced.**
     - Draft the missing task row against [Work Breakdown](../artifacts/epic-issue-body.md#work-breakdown).
     - [Check Plan Change Autonomy](../artifacts/plan-change.md#check-plan-change-autonomy) for the row, which is a task creation, with the allowance the caller supplied.
@@ -130,7 +132,7 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
   - **Not checked.**
     - Report each check with the unevaluable sources that left it unread.
 
-- After applying the provided findings, [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Recording the epic's delivery is finished when unmatched, in flight, uncited, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
+- After applying the provided findings, [Sync Epic](../artifacts/epic-issue-body.md#sync-epic) again for the refreshed epic evidence in the project checkout with the fetched epic bases and the [initiative record](../artifacts/epic-issue-body.md#initiative-record). Recording the epic's delivery is finished when unmatched, in flight, uncited, unconverted, note, unchanged, and unplaced are clear, apart from a pull request the user leaves unmatched.
 
 ### 7. Verify
 
