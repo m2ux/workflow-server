@@ -102,7 +102,9 @@ Follow the [Procedure](#procedure), adhering to [Rules](../rules.md) and [Conven
   - **Note.**
     - Link the pull request as in [Match Pull Requests to Tasks](#4-match-pull-requests-to-tasks).
   - **Unconverted.**
-    - [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the linked issue's title prefix and type label as task [Titles](../artifacts/task-body.md#titles) state for its row.
+    - Put a linked issue whose title carries any tag other than its row's to the user, since the row's link may be what is wrong; leave the finding pending until they answer.
+    - Otherwise [Save Tracker Issue](../artifacts/issue.md#save-tracker-issue) with the linked issue's title prefix and type label as task [Titles](../artifacts/task-body.md#titles) state for its row, removing any other `type:` label it carries.
+    - [Read Tracker Issue](../artifacts/issue.md#read-tracker-issue) for the saved issue, so the next Sync Epic is given its current record.
   - **Unplaced.**
     - Draft the missing task row against [Work Breakdown](../artifacts/epic-issue-body.md#work-breakdown).
     - [Check Plan Change Autonomy](../artifacts/plan-change.md#check-plan-change-autonomy) for the row, which is a task creation, with the allowance the caller supplied.
