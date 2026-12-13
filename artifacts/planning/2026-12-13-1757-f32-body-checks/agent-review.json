@@ -1,0 +1,91 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1469",
+    "head": "c186fc432a6d4f95066200077c5dae1cd2549dd7",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/agent-review.json",
+    "reviewer": "Independent read-only review sub-agent, given the diff, the intent, the criteria and the kind-registry rule. Fixes made by the delivery session. reviewed_at is when this entry was written; the review itself finished earlier the same session.",
+    "reviewed_at": "2026-12-13T09:08:50+00:00",
+    "scope": "Complete diff 82941059..c186fc43, eight files under skills/work-planner. Inspected: unconverted() for untagged, wrongly tagged, unlabelled, string and dict labels and shallower tags; the report loop, closable and --fix in sync.py main; patch-body.py's fetch, compare, PATCH and error paths; the stand-in gh against the real calls; all 41 Save Tracker Issue call sites, six spot-checked; the Unconverted disposition and epic.md row. Excluded: a registry without a kind whose tag names a task would fail, and test_kinds pins one; align mode holds no Unconverted, Note or Uncited disposition, which predates this change.",
+    "criteria": "AC1: test_sync's four unconverted tests pass and test_kinds passes. AC2: test_patch_body passes; the script refuses a changed issue before writing.",
+    "validation": "No script other than patch-body.py writes an issue body. The command specification matches development-link.py's form.",
+    "findings": [
+      {
+        "description": "Procedures saving one body twice from one read would have the second save refused.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#review-and-fixes"
+      },
+      {
+        "description": "patch-body.py ended in a traceback on an unreadable or non-JSON record or fetch reply, and did not check the record's number.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#t2"
+      },
+      {
+        "description": "The stand-in gh accepted -f for -F and ignored --jq, so the tests could pass against a broken call.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#t2"
+      },
+      {
+        "description": "Patch Issue Body promised Identity and Content while the script prints the number.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#review-and-fixes"
+      },
+      {
+        "description": "The Unconverted disposition retitled an issue tagged for another row, kept a conflicting type label, and re-ran sync on a stale task record.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#review-and-fixes"
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1469",
+    "head": "3f104cceb6aa4135804c7053cf8fc4309a529ced",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/agent-review.json",
+    "reviewer": "The same independent read-only review sub-agent, on the first fix round. reviewed_at is when this entry was written; the review itself finished earlier the same session.",
+    "reviewed_at": "2026-12-13T09:08:50+00:00",
+    "scope": "Change since c186fc43: the fixes for the first review's findings. Inspected: the three double-save call sites against the new Issue Changes wording, Save Tracker Issue's step 8, patch-body.py's error paths and the stand-in gh.",
+    "criteria": "AC2's guard against the three call sites under the new wording.",
+    "validation": "test_patch_body and test_sync pass, run with no cache and no bytecode.",
+    "findings": [
+      {
+        "description": "Defining the read record as the latest a read or a save provided lets a body derived before the first save overwrite it at align-mode and sync-mode's double saves.",
+        "severity": "blocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#review-and-fixes"
+      },
+      {
+        "description": "A record that is not valid UTF-8 ends in a traceback.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#t2"
+      },
+      {
+        "description": "The Unconverted disposition named another row's or epic's tag, not another initiative's.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/validation.md#review-and-fixes"
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1469",
+    "head": "c60bade6b75a3a2c716706d3f53104249e225c08",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1757-f32-body-checks/agent-review.json",
+    "reviewer": "The same independent read-only review sub-agent, on the second fix round.",
+    "reviewed_at": "2026-12-13T09:08:50+00:00",
+    "scope": "Change since 3f104cce, which the branch replaced: 3f104cce..c60bade6 and c186fc43..c60bade6. Inspected: the Issue Changes wording, a search of the skill's Markdown for the reverted wording, the recovery at each double-save call site, patch-body.py's read handling and the Unconverted disposition. Excluded: Patch Issue Body's recovery bullet leaves each caller to find which of its steps to repeat; each of the three callers' second body comes from a step it can run again on a re-read record.",
+    "criteria": "AC2: Issue Changes names the record the body was derived from, and no surviving text names the latest record.",
+    "validation": "test_patch_body passes, ten tests.",
+    "findings": []
+  }
+]

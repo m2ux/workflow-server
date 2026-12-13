@@ -1,0 +1,10 @@
+[
+  "workspace:skills/work-planner/scripts/sync.py",
+  "workspace:skills/work-planner/test/test_sync.py",
+  "workspace:skills/work-planner/artifacts/epic.md",
+  "workspace:skills/work-planner/modes/sync-mode.md",
+  "workspace:skills/work-planner/scripts/patch-body.py",
+  "workspace:skills/work-planner/test/test_patch_body.py",
+  "workspace:skills/work-planner/artifacts/issue.md",
+  "workspace:skills/work-planner/test/README.md"
+]
