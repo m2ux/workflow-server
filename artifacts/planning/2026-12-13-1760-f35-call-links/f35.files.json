@@ -1,0 +1,5 @@
+[
+  "workspace:skills/scripts/check_skill_files.py",
+  "workspace:skills/work-planner/rules.json",
+  "workspace:skills/test/test_check_skill_files.py"
+]

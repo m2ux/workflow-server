@@ -1,0 +1,35 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1720",
+    "head": "c7c5e6cf4dc300437d4fd2f865ef00dae67e3bda",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1760-f35-call-links/agent-review.json",
+    "reviewer": "Independent read-only review sub-agent, given the diff, the intent and the criteria. Fixes made by the delivery session.",
+    "reviewed_at": "2026-12-13T08:19:00+00:00",
+    "scope": "Complete diff 82941059..c7c5e6cf: skills/scripts/check_skill_files.py, skills/work-planner/rules.json and skills/test/test_check_skill_files.py. Inspected: every remaining use of operation_target and step_command (operation_calls, Fields execution), link_role's remaining callers, the Sections tables of work-planner, workflow-canon and server-in-the-loop for the commands and link_roles options, and each deleted and changed test. Excluded observation: a link titled with the retired mark in a span-model file draws no command link title finding, since that check reports only titles ROLE_TITLES names; the mark is an ordinary title, as the word titles input and output are, and the reviewer withdrew the point.",
+    "criteria": "AC1: git grep -n 'ƒ' over skills prints nothing. AC2: python3 -m unittest discover -s test in skills runs 309 tests, OK, and no operation link role is defined or reported. AC3: the check over skills/work-planner reports 68 files, 0 findings.",
+    "validation": "No skill declares the HTML command model or link_roles, so the removed refusal of a titled call to a step's own command guarded test specimens alone; the span model's operation call verb check refuses that call without a title, and the added Apply subtest can only pass through that branch. The five deleted tests asserted the operation role alone. Surviving tests whose specimens lost the title still assert live behaviour.",
+    "findings": [
+      {
+        "description": "The deleted tests left two or three blank lines between methods at four places in skills/test/test_check_skill_files.py.",
+        "severity": "nonblocking",
+        "disposition": "fixed",
+        "evidence": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1760-f35-call-links/validation.md#review-and-fixes"
+      }
+    ]
+  },
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1720",
+    "head": "d5703a29c6f688b27d93dc8cd93cdf34e26ab04c",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1760-f35-call-links/agent-review.json",
+    "reviewer": "The same independent read-only review sub-agent, on the fix round.",
+    "reviewed_at": "2026-12-13T08:22:55+00:00",
+    "scope": "Change since the reviewed head, c7c5e6cf..d5703a29: five deleted blank lines in skills/test/test_check_skill_files.py, fixing the blank-line finding. The full diff 82941059..d5703a29 otherwise matches the reviewed one.",
+    "criteria": "AC1: git grep -n 'ƒ' over skills at d5703a29 prints nothing. The test file holds the same 25 runs of two or more blank lines as the base, and none the deletions left.",
+    "validation": "The shared suite at d5703a29 runs 309 tests, OK.",
+    "findings": []
+  }
+]
