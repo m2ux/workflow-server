@@ -1,0 +1,15 @@
+[
+  {
+    "pull_request": "https://github.com/m2ux/workflow-server/pull/1719",
+    "head": "dad72cf3fbac70442b0153cd1fa3d02edca94ae4",
+    "base": "8294105986d2524f29eaa5df0c099cc557e3fa46",
+    "base_ref": "workspace",
+    "url": "https://github.com/m2ux/workflow-server/blob/engineering/artifacts/planning/2026-12-13-1759-f34-merge-permission/agent-review.json",
+    "reviewer": "Independent read-only review sub-agent, given the diff and the criterion and not the delivery session's conclusions. It ran no tests.",
+    "reviewed_at": "2026-12-13T08:13:38+00:00",
+    "scope": "Complete diff 82941059..dad72cf3: one file, skills/work-planner/artifacts/pull-request.md, three deleted lines and none added. Inspected callers: every link to #merge-permission (pull-request.md lines 14 and 647, SKILL.md line 85, modes/sync-mode.md line 279, protocols/epic-integration.md line 57, protocols/unit-dispatch.md line 13), the tests under skills/work-planner/test and skills/scripts for any read of the removed text, and modes/deliver-mode.md for harness wording. Excluded observation: repository names such as m2ux/workflow-server stand in eg examples of pull-request.md, issue.md and initiative-issue-body.md; they are tracker-identity examples, not harness settings, and the criterion does not cover them.",
+    "criteria": "AC1: git grep -n -i -e 'claude code' -e automode over skills/work-planner at the head prints nothing and exits 1. A wider search for ~/.claude, .claude/, settings.json, auto mode, cursor, codex, CLAUDE.md, anthropic, copilot and gemini finds no harness setting: the hits are a list of files a tool does not write and GraphQL paging cursors.",
+    "validation": "The remaining Merge Permission paragraph states the requirement on its own: the user's authorization for the target and the harness capability to execute its mutation. The section's heading and anchor are unchanged and no list or sentence is orphaned. No test or script reads the removed bullet. The delivery session's suites and shared check are recorded in validation.md.",
+    "findings": []
+  }
+]
